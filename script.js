@@ -13,6 +13,13 @@ const STORAGE_KEYS = {
   PREFS: "pustaka_digital_prefs_v2"
 };
 
+const COVER_THEME_NAMES = [
+  "emerald", "navy", "burgundy", "amber", "teal",
+  "crimson", "indigo", "forest", "plum", "chocolate",
+  "slate", "sapphire", "olive", "maroon", "bronze",
+  "charcoal", "cobalt", "terracotta", "mahogany", "midnight"
+];
+
 const ALLOWED_THEME_COLORS = ["#ffffff", "#f2eeb8", "#f2d861", "#bfffc7", "#008f13", "#ad1c1c", "#167324"];
 const ALLOWED_FONT_COLORS = ["#ffffff", "#000000", "#ff0000", "#e5ff1f", "#095e00"];
 const DARK_BG_COLORS = ["#008f13", "#ad1c1c", "#167324"];
@@ -142,14 +149,10 @@ function escapeHtml(str) {
 
 function getCoverThemeClass(colorName) {
   const key = String(colorName || "emerald").toLowerCase().trim();
-  const map = {
-    emerald: "cover-emerald",
-    navy: "cover-navy",
-    burgundy: "cover-burgundy",
-    amber: "cover-amber",
-    teal: "cover-teal"
-  };
-  return map[key] || "cover-emerald";
+  if (COVER_THEME_NAMES.includes(key)) {
+    return `cover-${key}`;
+  }
+  return "cover-emerald";
 }
 
 function parsePlainTextToBlocks(text) {
@@ -168,6 +171,18 @@ function parsePlainTextToBlocks(text) {
       blocks.push({ type: "h2", text: clean.replace(/^##\s+/, "") });
     } else if (arabicRegex.test(clean) && clean.length > 15) {
       blocks.push({ type: "arabic", text: clean });
+    } else if (
+      blocks.length > 0 &&
+      clean.length <= 115 &&
+      /^(BAB\s+[IVX0-9]+|[A-Z]\.|[IVX]+\.|\d+\.\d+|\d+\.)\s+/i.test(clean)
+    ) {
+      if (/^(\d+\.\d+|[a-z]\.)\s+/i.test(clean)) {
+        blocks.push({ type: "h4", text: clean });
+      } else if (/^\d+\.\s+/.test(clean)) {
+        blocks.push({ type: "h3", text: clean });
+      } else {
+        blocks.push({ type: "h2", text: clean });
+      }
     } else {
       blocks.push({ type: "paragraph", text: clean });
     }
@@ -179,11 +194,34 @@ function parsePlainTextToBlocks(text) {
   return blocks;
 }
 
+function upgradeNumberedParagraphsToHeadings(blocks) {
+  const arabicRegex = /[\u0600-\u06FF]/;
+  return blocks.map((block, index) => {
+    if (block.type !== "paragraph" || index === 0) return block;
+    const text = String(block.text || "").trim();
+    if (text.length > 120 || arabicRegex.test(text)) return block;
+
+    // Deteksi otomatis paragraf berpola judul bab jika di Google Docs belum disetel Heading
+    if (/^(BAB\s+[IVX0-9]+|[A-Z]\.|[IVX]+\.)\s+/i.test(text)) {
+      return { type: "h2", text: text };
+    }
+    if (/^\d+\.\s+/.test(text) && !/[.?!]$/.test(text)) {
+      return { type: "h3", text: text };
+    }
+    if (/^(\d+\.\d+|[a-z]\.)\s+/i.test(text) && !/[.?!]$/.test(text)) {
+      return { type: "h4", text: text };
+    }
+    return block;
+  });
+}
+
 function normalizeRemoteBook(raw, idx) {
-  const colors = ["emerald", "navy", "burgundy", "amber", "teal"];
-  const blocks = Array.isArray(raw.blocks) && raw.blocks.length > 0
+  const rawBlocks = Array.isArray(raw.blocks) && raw.blocks.length > 0
     ? raw.blocks
     : parsePlainTextToBlocks(raw.isi || raw.content || raw.ringkasan || "");
+
+  const hasExplicitHeading = rawBlocks.some((b) => b.type === "h2" || b.type === "h3" || b.type === "h4");
+  const blocks = hasExplicitHeading ? rawBlocks : upgradeNumberedParagraphsToHeadings(rawBlocks);
 
   return {
     id: String(raw.id || `doc-${idx + 1}`),
@@ -193,7 +231,7 @@ function normalizeRemoteBook(raw, idx) {
     penulis: String(raw.penulis || raw.author || "Tim Kajian Pustaka"),
     tanggal: String(raw.tanggal || raw.date || ""),
     ringkasan: String(raw.ringkasan || raw.summary || raw.subjudul || ""),
-    warna_sampul: String(raw.warna_sampul || colors[idx % colors.length]),
+    warna_sampul: String(raw.warna_sampul || COVER_THEME_NAMES[idx % COVER_THEME_NAMES.length]),
     status: String(raw.status || "Publish"),
     blocks: blocks
   };
@@ -473,15 +511,12 @@ function detectHeadingLevel(block) {
   if (block.type === "h3") return 2;
 
   const text = String(block.text || "").trim();
-  // Judul tingkat 3: misalnya "1.1 ...", "a. ...", "b) ...", "(1) ..."
   if (/^(\d+\.\d+|[a-z]\.|[a-z]\)|\(\d+\))\s+/i.test(text)) {
     return 3;
   }
-  // Judul tingkat 2: misalnya "1. ...", "2. ..."
   if (/^\d+\.\s+/.test(text)) {
     return 2;
   }
-  // Judul tingkat 1: misalnya "A. ...", "B. ...", "BAB ...", atau Heading 2 utama
   return 1;
 }
 
@@ -829,7 +864,7 @@ function renderBookSpread(direction = "none") {
         <div class="${coverClass} text-[#FAF6EE] rounded-r-3xl rounded-l-lg p-5 sm:p-7 book-shadow border-2 border-[#C5A059]/65 min-h-[500px] sm:min-h-[580px] flex flex-col justify-between relative overflow-hidden">
           <div class="border border-[#C5A059]/50 rounded-2xl p-6 sm:p-8 flex-1 flex flex-col justify-between">
             <div class="flex items-center justify-between gap-2">
-              <span class="px-3 py-1 rounded-full bg-[#0C271C]/80 border border-[#C5A059]/40 text-[#E2C78E] text-[11px] font-semibold">
+              <span class="px-3 py-1 rounded-full bg-black/30 border border-[#C5A059]/40 text-[#E2C78E] text-[11px] font-semibold">
                 ${escapeHtml(book.kategori)}
               </span>
               <span class="text-xs text-[#C5A059] font-serif-display">❖</span>
@@ -1096,10 +1131,10 @@ function updateBookmarkButtonState() {
 function renderTocDrawer() {
   if (!state.activeBook) return;
 
-  // Sesuaikan warna sidebar Daftar Isi dengan warna sampul buku aktif
+  // Sesuaikan warna sidebar Daftar Isi dengan warna sampul buku aktif (dari 20 pilihan warna)
   const tocDrawer = document.getElementById("toc-drawer");
   if (tocDrawer) {
-    tocDrawer.classList.remove("cover-emerald", "cover-navy", "cover-burgundy", "cover-amber", "cover-teal");
+    COVER_THEME_NAMES.forEach((name) => tocDrawer.classList.remove(`cover-${name}`));
     tocDrawer.classList.add(getCoverThemeClass(state.activeBook.warna_sampul));
   }
 
