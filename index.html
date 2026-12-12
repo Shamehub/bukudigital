@@ -6,10 +6,10 @@
   <title>Pustaka Digital — Katalog &amp; Pembaca Buku Interaktif</title>
   <script src="https://cdn.tailwindcss.com"></script>
 
-  <!-- Google Fonts: Amiri (Arab Klasik), Playfair Display & Crimson Pro (Sastra/Buku), Plus Jakarta Sans (UI) -->
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400&family=Crimson+Pro:ital,wght@0,400;0,600;0,700;1,400&family=Playfair+Display:ital,wght@0,600;0,700;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <!-- Google Fonts: Amiri (Arab Klasik), Playfair Display & Lora (Judul & Sastra), Plus Jakarta Sans (UI & Isi) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400&family=Lora:ital,wght@0,400;0,600;0,700;1,400&family=Playfair+Display:ital,wght@0,600;0,700;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
 
   <style>
     :root {
@@ -32,7 +32,7 @@
     }
 
     .font-serif-book {
-      font-family: 'Crimson Pro', Georgia, serif;
+      font-family: 'Lora', Georgia, serif;
     }
 
     .font-arabic {
@@ -49,14 +49,14 @@
       background: transparent;
     }
     .custom-scroll::-webkit-scrollbar-thumb {
-      background: rgba(197, 160, 89, 0.4);
+      background: rgba(197, 160, 89, 0.45);
       border-radius: 9999px;
     }
     .custom-scroll::-webkit-scrollbar-thumb:hover {
-      background: rgba(197, 160, 89, 0.7);
+      background: rgba(197, 160, 89, 0.75);
     }
 
-    /* Variasi Tema Sampul Buku (emerald, navy, burgundy, amber, teal) */
+    /* Tema Sampul Buku (emerald, navy, burgundy, amber, teal) */
     .cover-emerald {
       background-color: #133A2A;
       background-image:
@@ -95,7 +95,7 @@
     /* 3D Mini Book Card Effect */
     .book-card-3d {
       box-shadow:
-        -4px 0 0 rgba(0, 0, 0, 0.22) inset,
+        -4px 0 0 rgba(0, 0, 0, 0.24) inset,
         4px 4px 0 #EFE8D8,
         6px 6px 0 #D8CEB8,
         0 14px 28px -8px rgba(19, 58, 42, 0.28);
@@ -105,13 +105,13 @@
     .group:hover .book-card-3d {
       transform: translateY(-6px) rotateY(-4deg);
       box-shadow:
-        -4px 0 0 rgba(0, 0, 0, 0.22) inset,
+        -4px 0 0 rgba(0, 0, 0, 0.24) inset,
         5px 5px 0 #EFE8D8,
         8px 8px 0 #D8CEB8,
         0 22px 36px -8px rgba(19, 58, 42, 0.38);
     }
 
-    /* Reader Mode Background & Realistic Book Effects */
+    /* Reader Stage Background & Realistic Book Effects */
     .reader-stage-bg {
       background-color: #181613;
       background-image:
@@ -210,28 +210,37 @@
         11px 2px 10px rgba(0, 0, 0, 0.55);
     }
 
+    .dark-theme .dark-title {
+      color: #E2C78E;
+    }
+
+    .dark-theme .dark-arabic {
+      color: #F3E7CC;
+      background-color: rgba(197, 160, 89, 0.14);
+    }
+
     @keyframes flipNext {
-      0% { opacity: 0.35; transform: rotateY(-11deg) scale(0.985); }
+      0% { opacity: 0.35; transform: rotateY(-10deg) scale(0.985); }
       100% { opacity: 1; transform: rotateY(0deg) scale(1); }
     }
 
     @keyframes flipPrev {
-      0% { opacity: 0.35; transform: rotateY(11deg) scale(0.985); }
+      0% { opacity: 0.35; transform: rotateY(10deg) scale(0.985); }
       100% { opacity: 1; transform: rotateY(0deg) scale(1); }
     }
 
     .animate-flip-next {
-      animation: flipNext 0.4s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+      animation: flipNext 0.38s cubic-bezier(0.22, 1, 0.36, 1) forwards;
     }
 
     .animate-flip-prev {
-      animation: flipPrev 0.4s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+      animation: flipPrev 0.38s cubic-bezier(0.22, 1, 0.36, 1) forwards;
     }
 
-    /* Typography Scale inside Reader */
-    .text-scale-sm .book-body-text { font-size: 0.92rem; line-height: 1.72; }
-    .text-scale-md .book-body-text { font-size: 1.03rem; line-height: 1.8; }
-    .text-scale-lg .book-body-text { font-size: 1.15rem; line-height: 1.88; }
+    /* Skala Ukuran Huruf Pembaca */
+    .text-scale-sm .book-body-text { font-size: 0.9rem; line-height: 1.72; }
+    .text-scale-md .book-body-text { font-size: 1rem; line-height: 1.8; }
+    .text-scale-lg .book-body-text { font-size: 1.12rem; line-height: 1.88; }
 
     .text-scale-sm .book-arabic-text { font-size: 1.35rem; }
     .text-scale-md .book-arabic-text { font-size: 1.55rem; }
@@ -244,9 +253,9 @@
 </head>
 <body class="min-h-screen flex flex-col antialiased selection:bg-[#C5A059]/30">
 
-  <!-- GLOBAL TOAST NOTIFICATION -->
+  <!-- NOTIFIKASI TOAST GLOBAL -->
   <div id="toast-msg"
-    class="fixed top-5 left-1/2 -translate-x-1/2 z-[70] pointer-events-none opacity-0 -translate-y-2 transition-all duration-300 bg-[#133A2A] text-[#FAF6EE] border border-[#C5A059] px-4 py-2.5 rounded-full shadow-2xl text-xs sm:text-sm flex items-center gap-2.5">
+    class="fixed top-5 left-1/2 -translate-x-1/2 z-[75] pointer-events-none opacity-0 -translate-y-2 transition-all duration-300 bg-[#133A2A] text-[#FAF6EE] border border-[#C5A059] px-4 py-2.5 rounded-full shadow-2xl text-xs sm:text-sm flex items-center gap-2.5">
     <span class="w-2 h-2 rounded-full bg-[#C5A059] shrink-0"></span>
     <span id="toast-text">Notifikasi</span>
   </div>
@@ -255,16 +264,15 @@
   <!-- VIEW 1: KATALOG BUKU (RAK PUSTAKA DIGITAL)                            -->
   <!-- ===================================================================== -->
   <div id="view-catalog" class="min-h-screen flex flex-col">
-    <!-- Elegant Library Header -->
+    <!-- Header Pustaka -->
     <header class="bg-[#133A2A] text-[#FAF6EE] border-b-2 border-[#C5A059]/60 relative overflow-hidden">
-      <!-- Subtle geometric ornament -->
       <div class="absolute inset-0 opacity-10 pointer-events-none"
         style="background-image: url('data:image/svg+xml,%3Csvg width=\'80\' height=\'80\' viewBox=\'0 0 80 80\' xmlns=\'http://www.w3.org/2000/svg\'%3E%3Cg fill=\'none\' stroke=\'%23C5A059\' stroke-width=\'1\'%3E%3Cpath d=\'M40 0L51.7 28.3L80 40L51.7 51.7L40 80L28.3 51.7L0 40L28.3 28.3Z\'/%3E%3Ccircle cx=\'40\' cy=\'40\' r=\'14\'/%3E%3C/g%3E%3C/svg%3E');">
       </div>
 
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 relative z-10">
         <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-5">
-          <!-- Brand & Title -->
+          <!-- Identitas Katalog -->
           <div>
             <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#0C271C] border border-[#C5A059]/40 text-[#E2C78E] text-xs font-medium mb-2.5">
               <span class="w-1.5 h-1.5 rounded-full bg-[#C5A059]"></span>
@@ -278,7 +286,7 @@
             </p>
           </div>
 
-          <!-- Action Controls: Sync & Google Sheets + Docs Config -->
+          <!-- Tombol Status & Pengaturan Database -->
           <div class="flex flex-wrap items-center gap-2.5 shrink-0">
             <div id="data-source-badge"
               class="px-3 py-2 rounded-xl bg-[#0C271C]/90 border border-[#C5A059]/30 text-xs text-[#E2C78E] flex items-center gap-2">
@@ -300,7 +308,7 @@
           </div>
         </div>
 
-        <!-- Library Stats Bar -->
+        <!-- Bar Statistik Koleksi -->
         <div class="mt-6 pt-5 border-t border-[#C5A059]/25 flex flex-wrap items-center justify-between gap-4 text-xs sm:text-sm">
           <div class="flex flex-wrap items-center gap-4 sm:gap-6">
             <div class="flex items-center gap-2">
@@ -323,34 +331,27 @@
       </div>
     </header>
 
-    <!-- Filter & Search Toolbar -->
-    <section class="bg-white/80 backdrop-blur-sm border-b border-[#E5DEC9] sticky top-0 z-20">
+    <!-- Toolbar Filter Kategori & Pencarian -->
+    <section class="bg-white/85 backdrop-blur-sm border-b border-[#E5DEC9] sticky top-0 z-20">
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5 flex flex-col md:flex-row md:items-center justify-between gap-3">
-        <!-- Category Filter Tabs -->
+        <!-- Tab Kategori -->
         <div id="category-tabs" class="flex items-center gap-1.5 overflow-x-auto custom-scroll pb-1 md:pb-0">
-          <!-- Populated dynamically -->
+          <!-- Diisi dinamis -->
         </div>
 
-        <!-- Search Input -->
+        <!-- Input Pencarian -->
         <div class="relative w-full md:w-72 shrink-0">
-          <input id="catalog-search" type="search" placeholder="Cari judul, penulis, atau topik..."
-            class="w-full pl-9 pr-3.5 py-2 rounded-xl bg-[#FAF8F5] border border-[#D8CEB8] focus:border-[#133A2A] focus:ring-2 focus:ring-[#133A2A]/15 outline-none text-xs sm:text-sm text-[#231F1A]" />
-          <svg class="w-4 h-4 text-[#8A7D68] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M17 11a6 6 0 11-12 0 6 6 0 0112 0z" />
-          </svg>
+          <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-[#8A7D68] text-xs pointer-events-none">🔍</span>
+          <input id="catalog-search" type="search"
+            placeholder="Cari judul, penulis, atau topik..."
+            class="w-full pl-9 pr-3.5 py-2 rounded-xl bg-[#FAF8F5] border border-[#D8CEB8] focus:border-[#133A2A] focus:ring-2 focus:ring-[#133A2A]/15 outline-none text-xs sm:text-sm text-[#231F1A] placeholder:text-[#8A7D68]" />
         </div>
       </div>
     </section>
 
-    <!-- Main Catalog Content -->
+    <!-- Konten Utama Katalog -->
     <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8">
-      <!-- Loading State -->
-      <div id="catalog-loading" class="hidden py-16 text-center space-y-3">
-        <div class="w-10 h-10 border-4 border-[#C5A059]/30 border-t-[#133A2A] rounded-full animate-spin mx-auto"></div>
-        <p class="text-xs sm:text-sm text-[#6E6352] font-medium">Memuat data katalog dari Google Sheets &amp; Docs...</p>
-      </div>
-
-      <!-- Error Banner (if fetch fails) -->
+      <!-- Banner Error -->
       <div id="catalog-error-banner" class="hidden mb-6 p-4 rounded-2xl bg-red-50 border border-red-300 text-red-950 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div class="text-xs sm:text-sm">
           <p class="font-semibold">Gagal memuat data dari Google Sheets + Docs</p>
@@ -362,7 +363,13 @@
         </button>
       </div>
 
-      <!-- Setup Required State (When GAS URL is not configured yet) -->
+      <!-- Indikator Memuat -->
+      <div id="catalog-loading" class="hidden py-16 text-center space-y-3">
+        <div class="w-10 h-10 border-4 border-[#C5A059]/30 border-t-[#133A2A] rounded-full animate-spin mx-auto"></div>
+        <p class="text-sm font-medium text-[#133A2A]">Menyinkronkan katalog dari Google Sheets &amp; Docs...</p>
+      </div>
+
+      <!-- State Belum Terhubung Database -->
       <div id="catalog-setup-state" class="hidden py-14 px-6 rounded-3xl bg-white border border-[#E5DEC9] text-center max-w-2xl mx-auto shadow-sm space-y-4">
         <div class="w-14 h-14 rounded-2xl bg-[#133A2A] text-[#C5A059] flex items-center justify-center mx-auto text-2xl shadow">
           📚
@@ -384,7 +391,7 @@
         </div>
       </div>
 
-      <!-- Empty Catalog / Search State -->
+      <!-- State Katalog Kosong / Pencarian Tidak Cocok -->
       <div id="catalog-empty" class="hidden py-16 text-center space-y-3">
         <div class="w-14 h-14 rounded-2xl bg-[#EFE8D8] text-[#133A2A] flex items-center justify-center mx-auto text-2xl">
           📖
@@ -399,13 +406,13 @@
         </button>
       </div>
 
-      <!-- Books Grid -->
+      <!-- Grid Kartu Buku -->
       <div id="catalog-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-7">
-        <!-- Book cards injected dynamically -->
+        <!-- Kartu buku di-render di sini -->
       </div>
     </main>
 
-    <!-- Catalog Footer -->
+    <!-- Footer Katalog -->
     <footer class="bg-white border-t border-[#E5DEC9] py-5 px-4 sm:px-6 text-center text-xs text-[#6E6352]">
       <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-2">
         <p>Pustaka Digital — Sistem Katalog &amp; Pembaca Buku Interaktif</p>
@@ -418,10 +425,10 @@
   <!-- VIEW 2: PEMBACA BUKU DIGITAL (INTERACTIVE FLIPBOOK READER)            -->
   <!-- ===================================================================== -->
   <div id="view-reader" class="hidden min-h-screen reader-stage-bg text-stone-200 flex flex-col">
-    <!-- Top Reader Header Bar -->
+    <!-- Header Pembaca -->
     <header class="bg-[#111413]/90 backdrop-blur-md border-b border-[#C5A059]/30 px-3 sm:px-6 py-3 sticky top-0 z-30">
       <div class="max-w-7xl mx-auto flex items-center justify-between gap-3">
-        <!-- Left: Back to Catalog & TOC -->
+        <!-- Kiri: Kembali ke Katalog & Daftar Isi -->
         <div class="flex items-center gap-2 min-w-0">
           <button id="btn-back-catalog" type="button"
             class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-[#133A2A] hover:bg-[#1B4D38] text-[#FAF6EE] border border-[#C5A059]/45 text-xs sm:text-sm font-medium transition shrink-0">
@@ -440,9 +447,8 @@
           </h2>
         </div>
 
-        <!-- Right: Share, Font Size, Paper Theme & Bookmark -->
+        <!-- Kanan: Bagikan, Ukuran Huruf, Tema Kertas & Bookmark -->
         <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
-          <!-- Share Book Link -->
           <button id="btn-share-reader" type="button" title="Bagikan Tautan Buku Ini"
             class="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-xl bg-[#133A2A] hover:bg-[#1B4D38] text-[#E2C78E] border border-[#C5A059]/45 text-xs font-medium transition">
             <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -451,21 +457,21 @@
             <span class="hidden sm:inline">Bagikan</span>
           </button>
 
-          <!-- Font Size -->
+          <!-- Ukuran Huruf -->
           <div class="hidden md:flex items-center bg-stone-900/90 border border-stone-700/80 rounded-xl p-1 gap-0.5">
             <button type="button" data-font="sm" class="font-btn px-2 py-1 rounded-lg text-xs font-semibold text-stone-400 hover:text-stone-200 transition">A-</button>
             <button type="button" data-font="md" class="font-btn px-2 py-1 rounded-lg text-xs font-semibold bg-[#C5A059] text-[#133A2A] transition">A</button>
             <button type="button" data-font="lg" class="font-btn px-2 py-1 rounded-lg text-xs font-semibold text-stone-400 hover:text-stone-200 transition">A+</button>
           </div>
 
-          <!-- Paper Theme -->
+          <!-- Tema Kertas -->
           <div class="flex items-center bg-stone-900/90 border border-stone-700/80 rounded-xl p-1 gap-1">
-            <button type="button" data-theme="cream" title="Kertas Krem" class="theme-btn w-6 h-6 rounded-lg bg-[#FAF6EE] border-2 border-[#C5A059] transition"></button>
+            <button type="button" data-theme="cream" title="Krem Klasik" class="theme-btn w-6 h-6 rounded-lg bg-[#FAF6EE] border-2 border-[#C5A059] transition"></button>
             <button type="button" data-theme="white" title="Putih Bersih" class="theme-btn w-6 h-6 rounded-lg bg-white border-2 border-transparent transition"></button>
             <button type="button" data-theme="dark" title="Mode Malam" class="theme-btn w-6 h-6 rounded-lg bg-[#1C1F1E] border-2 border-transparent transition"></button>
           </div>
 
-          <!-- Bookmark -->
+          <!-- Penanda Halaman -->
           <button id="btn-bookmark" type="button" title="Tandai Halaman"
             class="inline-flex items-center gap-1 px-2.5 sm:px-3 py-1.5 rounded-xl bg-stone-800/90 hover:bg-stone-700 text-[#E2C78E] border border-[#C5A059]/35 text-xs font-medium transition">
             <svg id="bookmark-icon" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -477,17 +483,17 @@
       </div>
     </header>
 
-    <!-- Main Book Stage -->
-    <main class="flex-1 flex flex-col items-center justify-center px-3 sm:px-6 py-4 sm:py-6 relative overflow-hidden">
+    <!-- Area Halaman Buku (Mendukung Swipe Sentuh & Klik Tepi Halaman) -->
+    <main id="reader-main-area" class="flex-1 flex flex-col items-center justify-center px-3 sm:px-6 py-4 sm:py-6 relative overflow-hidden">
       <div id="book-stage" class="book-wrapper w-full max-w-6xl mx-auto">
-        <!-- Rendered dynamically by JS -->
+        <!-- Halaman buku di-render dinamis -->
       </div>
     </main>
 
-    <!-- Bottom Reader Navigation & Progress Bar -->
+    <!-- Navigasi Bawah & Progres Baca -->
     <footer class="bg-[#111413]/95 backdrop-blur-md border-t border-[#C5A059]/30 px-4 sm:px-6 py-3">
       <div class="max-w-4xl mx-auto space-y-2.5">
-        <!-- Progress Track -->
+        <!-- Bilah Progres -->
         <div class="flex items-center gap-3">
           <button id="btn-go-cover" type="button" class="text-[11px] text-stone-400 hover:text-[#E2C78E] transition shrink-0">
             Sampul
@@ -498,7 +504,7 @@
           <span id="progress-percent" class="text-[11px] font-semibold text-[#C5A059] w-9 text-right shrink-0">0%</span>
         </div>
 
-        <!-- Prev / Page Indicator / Next -->
+        <!-- Tombol Sebelumnya / Indikator / Berikutnya -->
         <div class="flex items-center justify-between gap-3">
           <button id="btn-prev" type="button"
             class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-stone-800 hover:bg-stone-700 disabled:opacity-35 disabled:pointer-events-none text-stone-100 text-xs sm:text-sm font-medium border border-stone-700 transition">
@@ -521,7 +527,7 @@
   </div>
 
   <!-- ===================================================================== -->
-  <!-- TABLE OF CONTENTS (DAFTAR ISI) SLIDE-OVER DRAWER                      -->
+  <!-- PANEL SLIDE-OVER DAFTAR ISI (TABLE OF CONTENTS)                       -->
   <!-- ===================================================================== -->
   <div id="toc-overlay" class="fixed inset-0 z-50 hidden">
     <div id="toc-backdrop" class="absolute inset-0 bg-black/65 backdrop-blur-sm"></div>
@@ -538,18 +544,18 @@
         </button>
       </div>
 
-      <!-- Bookmarks inside TOC -->
+      <!-- Daftar Penanda Halaman -->
       <div id="toc-bookmarks-section" class="hidden px-5 py-3 bg-[#0C1D16]/80 border-b border-[#C5A059]/25">
         <p class="text-[11px] font-semibold text-[#C5A059] mb-2">Halaman Ditandai</p>
         <div id="toc-bookmarks-list" class="flex flex-wrap gap-1.5"></div>
       </div>
 
-      <!-- Chapters List -->
+      <!-- Daftar Bab -->
       <nav id="toc-list" class="flex-1 overflow-y-auto custom-scroll p-3 space-y-1">
-        <!-- Populated dynamically -->
+        <!-- Diisi dinamis -->
       </nav>
 
-      <!-- Author & Date Metadata -->
+      <!-- Metadata Penulis & Tanggal -->
       <div class="p-4 border-t border-[#C5A059]/25 bg-[#0C1D16]/60 text-[11px] text-[#E2C78E]/80 space-y-1">
         <p id="toc-author-label" class="font-semibold text-[#FAF6EE]"></p>
         <p id="toc-date-label"></p>
@@ -558,13 +564,12 @@
   </div>
 
   <!-- ===================================================================== -->
-  <!-- MODAL KONFIGURASI GOOGLE APPS SCRIPT (GOOGLE SHEETS + DOCS)           -->
+  <!-- MODAL PENGATURAN "HUBUNGKAN SHEETS + DOCS"                            -->
   <!-- ===================================================================== -->
   <div id="gas-modal" class="fixed inset-0 z-[60] hidden flex items-center justify-center p-4">
     <div id="gas-modal-backdrop" class="absolute inset-0 bg-black/65 backdrop-blur-sm"></div>
 
     <div class="relative w-full max-w-2xl bg-[#FAF8F5] text-[#231F1A] rounded-2xl border-2 border-[#C5A059]/60 shadow-2xl overflow-hidden flex flex-col max-h-[90vh]">
-      <!-- Modal Header -->
       <div class="bg-[#133A2A] text-[#FAF6EE] px-6 py-4 border-b border-[#C5A059]/40 flex items-center justify-between">
         <div>
           <p class="text-[11px] uppercase tracking-[0.2em] text-[#C5A059] font-semibold">Kontrol via Google Sheets + Docs</p>
@@ -576,7 +581,6 @@
         </button>
       </div>
 
-      <!-- Modal Body -->
       <div class="p-6 overflow-y-auto custom-scroll space-y-5 text-xs sm:text-sm">
         <div>
           <label for="input-gas-url" class="block font-semibold text-[#133A2A] mb-1.5">
@@ -586,24 +590,22 @@
             placeholder="https://script.google.com/macros/s/AKfycb.../exec"
             class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-[#D8CEB8] focus:border-[#133A2A] focus:ring-2 focus:ring-[#133A2A]/15 outline-none text-xs sm:text-sm font-mono text-[#231F1A]" />
           <p class="text-xs text-[#6E6352] mt-1.5">
-            Script sudah terhubung ke <strong>Folder Drive</strong> &amp; <strong>Google Sheets</strong> Anda. Kolom identitas buku akan dibuat otomatis dan setiap file Google Docs baru di folder otomatis masuk sebagai baris baru di Spreadsheet.
+            Script sudah tertanam dengan <strong>Folder ID</strong> dan <strong>Spreadsheet ID</strong> Anda. Kolom identitas buku otomatis dibuat saat script dijalankan.
           </p>
         </div>
 
-        <!-- Cara Kerja Kontrol Sheets + Docs -->
         <div class="p-4 rounded-xl bg-[#F3EDE0] border border-[#D8CEB8] space-y-2">
           <h3 class="font-semibold text-[#133A2A] flex items-center gap-2">
             <span>📊</span>
-            <span>Kolom Identitas Otomatis &amp; Kontrol Publikasi</span>
+            <span>Alur Kerja Otomatis Google Sheets + Docs</span>
           </h3>
           <ul class="space-y-1 text-xs text-[#3D3529] list-disc pl-5">
-            <li><strong>Kolom Otomatis:</strong> Script otomatis membuat header <code>ID Dokumen | Judul Buku | Subjudul | Kategori | Penulis | Tanggal | Ringkasan | Warna Sampul | Urutan | Status</code> pada sheet <em>Katalog_Buku</em>.</li>
-            <li><strong>Deteksi File Baru:</strong> Setiap file Google Docs yang Anda simpan di folder otomatis didaftarkan ke baris baru Spreadsheet beserta judul &amp; ringkasannya.</li>
-            <li><strong>Kendali Penuh di Sheets:</strong> Anda bebas mengubah <em>Kategori</em>, <em>Warna Sampul</em> (<code>emerald</code>, <code>navy</code>, <code>burgundy</code>, <code>amber</code>, <code>teal</code>), <em>Urutan</em> tampil, atau mengganti <em>Status</em> menjadi <code>Draft</code> agar tidak tampil di web.</li>
+            <li><strong>Kolom Identitas Otomatis:</strong> Membuat header <code>ID Dokumen | Judul Buku | Subjudul | Kategori | Penulis | Tanggal | Ringkasan | Warna Sampul | Urutan | Status</code> pada sheet <em>Katalog_Buku</em> beserta validasi dropdown.</li>
+            <li><strong>Deteksi File Docs Baru:</strong> Setiap file Google Docs di folder otomatis didaftarkan ke baris baru Spreadsheet.</li>
+            <li><strong>Share Link Otomatis:</strong> Tautan bagikan buku otomatis menyertakan alamat database (<code>?book=...&amp;db=...</code>) agar penerima langsung membuka buku tanpa pengaturan tambahan.</li>
           </ul>
         </div>
 
-        <!-- Kode Google Apps Script Siap Pakai -->
         <div class="space-y-2">
           <div class="flex items-center justify-between">
             <span class="font-semibold text-[#133A2A] text-xs">Kode Google Apps Script (Salin ke script.google.com)</span>
@@ -612,208 +614,11 @@
               Salin Kode Script
             </button>
           </div>
-          <textarea id="gas-script-template" readonly rows="10"
-            class="w-full p-3 rounded-xl bg-[#181C1A] text-[#E2C78E] font-mono text-[11px] leading-relaxed border border-[#C5A059]/40 outline-none custom-scroll">var FOLDER_ID = "1eXJdxNR61w8vE768LzzM16K4Gdpw6rM1";
-var SPREADSHEET_ID = "1NHtLrvWBqZ5gWPWzkfOU9Tf7IHF1JoA0BKDfQoUrj0I";
-var SHEET_NAME = "Katalog_Buku";
-
-function onOpen() {
-  SpreadsheetApp.getUi()
-    .createMenu("Pustaka Digital")
-    .addItem("Sinkronkan Folder Docs Sekarang", "setupAndSyncCatalog")
-    .addToUi();
-}
-
-function setupAndSyncCatalog() {
-  var ss = SpreadsheetApp.openById(SPREADSHEET_ID);
-  var sheet = ss.getSheetByName(SHEET_NAME);
-  if (!sheet) {
-    sheet = ss.insertSheet(SHEET_NAME);
-  }
-
-  var headers = [
-    "ID Dokumen",
-    "Judul Buku",
-    "Subjudul",
-    "Kategori",
-    "Penulis",
-    "Tanggal",
-    "Ringkasan",
-    "Warna Sampul",
-    "Urutan",
-    "Status"
-  ];
-
-  // Buat kolom identitas buku secara otomatis jika belum ada
-  if (sheet.getLastRow() === 0 || String(sheet.getRange(1, 1).getValue()).trim() !== "ID Dokumen") {
-    sheet.getRange(1, 1, 1, headers.length).setValues([headers]);
-    sheet.getRange(1, 1, 1, headers.length)
-      .setBackground("#133A2A")
-      .setFontColor("#FAF6EE")
-      .setFontWeight("bold");
-    sheet.setFrozenRows(1);
-
-    // Tambahkan dropdown validasi untuk Warna Sampul & Status
-    var colorRule = SpreadsheetApp.newDataValidation()
-      .requireValueInList(["emerald", "navy", "burgundy", "amber", "teal"], true)
-      .build();
-    var statusRule = SpreadsheetApp.newDataValidation()
-      .requireValueInList(["Publish", "Draft"], true)
-      .build();
-    sheet.getRange("H2:H500").setDataValidation(colorRule);
-    sheet.getRange("J2:J500").setDataValidation(statusRule);
-  }
-
-  // Kumpulkan ID Dokumen yang sudah terdaftar di Spreadsheet
-  var lastRow = sheet.getLastRow();
-  var existingIds = {};
-  if (lastRow > 1) {
-    var idValues = sheet.getRange(2, 1, lastRow - 1, 1).getValues();
-    for (var r = 0; r < idValues.length; r++) {
-      var docId = String(idValues[r][0]).trim();
-      if (docId) existingIds[docId] = true;
-    }
-  }
-
-  // Pindai Folder Google Drive & tambahkan file Google Docs baru secara otomatis
-  var folder = DriveApp.getFolderById(FOLDER_ID);
-  var files = folder.getFilesByType(MimeType.GOOGLE_DOCS);
-  var colors = ["emerald", "navy", "burgundy", "amber", "teal"];
-  var nextOrder = lastRow;
-  var newRows = [];
-
-  while (files.hasNext()) {
-    var file = files.next();
-    var fileId = file.getId();
-    if (existingIds[fileId]) continue;
-
-    var parsed = parseGoogleDocContent(fileId, file.getName());
-    var updated = Utilities.formatDate(file.getLastUpdated(), Session.getScriptTimeZone(), "dd MMM yyyy");
-    var colorChoice = colors[(nextOrder - 1) % colors.length];
-
-    newRows.push([
-      fileId,
-      parsed.judul,
-      parsed.subjudul,
-      parsed.kategori,
-      "Tim Kajian Pustaka",
-      updated,
-      parsed.ringkasan || parsed.subjudul,
-      colorChoice,
-      nextOrder,
-      "Publish"
-    ]);
-    nextOrder++;
-  }
-
-  if (newRows.length > 0) {
-    sheet.getRange(lastRow + 1, 1, newRows.length, headers.length).setValues(newRows);
-    sheet.autoResizeColumns(1, headers.length);
-  }
-
-  return sheet;
-}
-
-function parseGoogleDocContent(docId, fallbackName) {
-  var doc = DocumentApp.openById(docId);
-  var body = doc.getBody();
-  var kategori = "Kajian & Risalah";
-  var judul = fallbackName || doc.getName();
-
-  var tagMatch = judul.match(/^\[([^\]]+)\]\s*(.+)$/);
-  if (tagMatch) {
-    kategori = tagMatch[1].trim();
-    judul = tagMatch[2].trim();
-  }
-
-  var blocks = [];
-  var subjudul = "";
-  var ringkasan = "";
-  var arabicRegex = /[\u0600-\u06FF]/;
-  var numChildren = body.getNumChildren();
-
-  for (var i = 0; i < numChildren; i++) {
-    var child = body.getChild(i);
-    var type = child.getType();
-    if (type === DocumentApp.ElementType.PARAGRAPH) {
-      var p = child.asParagraph();
-      var text = p.getText().trim();
-      if (!text) continue;
-      var heading = p.getHeading();
-      if (heading === DocumentApp.ParagraphHeading.HEADING1) {
-        judul = text;
-      } else if (heading === DocumentApp.ParagraphHeading.HEADING2 || heading === DocumentApp.ParagraphHeading.HEADING3) {
-        blocks.push({ type: "h2", text: text });
-      } else if (arabicRegex.test(text) && text.length > 15) {
-        blocks.push({ type: "arabic", text: text });
-      } else {
-        if (!subjudul && blocks.length === 0) subjudul = text;
-        else if (!ringkasan) ringkasan = text;
-        blocks.push({ type: "paragraph", text: text });
-      }
-    } else if (type === DocumentApp.ElementType.LIST_ITEM) {
-      var liText = child.asListItem().getText().trim();
-      if (liText) {
-        if (blocks.length > 0 && blocks[blocks.length - 1].type === "list") {
-          blocks[blocks.length - 1].items.push(liText);
-        } else {
-          blocks.push({ type: "list", items: [liText] });
-        }
-      }
-    }
-  }
-
-  return { judul: judul, subjudul: subjudul, kategori: kategori, ringkasan: ringkasan, blocks: blocks };
-}
-
-function doGet() {
-  var sheet = setupAndSyncCatalog();
-  var lastRow = sheet.getLastRow();
-  var books = [];
-
-  if (lastRow > 1) {
-    var rows = sheet.getRange(2, 1, lastRow - 1, 10).getValues();
-    rows.sort(function(a, b) {
-      return (Number(a[8]) || 9999) - (Number(b[8]) || 9999);
-    });
-
-    for (var i = 0; i < rows.length; i++) {
-      var row = rows[i];
-      var docId = String(row[0]).trim();
-      var status = String(row[9] || "Publish").trim();
-      if (!docId || status.toLowerCase() !== "publish") continue;
-
-      try {
-        var parsed = parseGoogleDocContent(docId, String(row[1]));
-        books.push({
-          id: docId,
-          judul: String(row[1] || parsed.judul).trim(),
-          subjudul: String(row[2] || parsed.subjudul).trim(),
-          kategori: String(row[3] || parsed.kategori).trim(),
-          penulis: String(row[4] || "Tim Kajian Pustaka").trim(),
-          tanggal: row[5] instanceof Date
-            ? Utilities.formatDate(row[5], Session.getScriptTimeZone(), "dd MMM yyyy")
-            : String(row[5] || "").trim(),
-          ringkasan: String(row[6] || parsed.ringkasan).trim(),
-          warna_sampul: String(row[7] || "emerald").trim().toLowerCase(),
-          urutan: Number(row[8]) || (i + 1),
-          status: status,
-          blocks: parsed.blocks
-        });
-      } catch (e) {
-        // Lewati jika file dokumen dihapus atau tidak dapat diakses
-      }
-    }
-  }
-
-  return ContentService
-    .createTextOutput(JSON.stringify({ books: books }))
-    .setMimeType(ContentService.MimeType.JSON);
-}</textarea>
+          <textarea id="gas-script-textarea" readonly rows="10"
+            class="w-full p-3 rounded-xl bg-[#181C1A] text-[#E2C78E] font-mono text-[11px] leading-relaxed border border-[#C5A059]/40 outline-none custom-scroll"></textarea>
         </div>
       </div>
 
-      <!-- Modal Footer -->
       <div class="px-6 py-4 bg-white border-t border-[#E5DEC9] flex flex-wrap items-center justify-between gap-2">
         <button id="btn-reset-gas-url" type="button"
           class="px-3.5 py-2 rounded-xl border border-red-200 hover:bg-red-50 text-red-700 text-xs font-medium transition">
@@ -851,7 +656,7 @@ function doGet() {
       </div>
       <div class="p-5 space-y-4 text-xs sm:text-sm">
         <p class="text-[#5C5141] leading-relaxed">
-          Salin tautan langsung di bawah ini agar pembaca dapat langsung membuka judul buku ini secara otomatis:
+          Tautan di bawah sudah memuat alamat database dan ID buku ini. Siapa pun yang membukanya akan langsung masuk ke halaman buku secara otomatis:
         </p>
         <div class="flex items-center gap-2">
           <input id="share-url-input" type="text" readonly
@@ -875,29 +680,224 @@ function doGet() {
     </div>
   </div>
 
+  <!-- ===================================================================== -->
+  <!-- TEMPLATE KODE GOOGLE APPS SCRIPT (TERPISAH DARI JS AGAR BEBAS ERROR)  -->
+  <!-- ===================================================================== -->
+  <script type="text/plain" id="apps-script-source">const FOLDER_ID = "1eXJdxNR61w8vE768LzzM16K4Gdpw6rM1";
+const SPREADSHEET_ID = "1NHtLrvWBqZ5gWPWzkfOU9Tf7IHF1JoA0BKDfQoUrj0I";
+const SHEET_NAME = "Katalog_Buku";
+
+function onOpen() {
+  SpreadsheetApp.getUi()
+    .createMenu("Pustaka Digital")
+    .addItem("Sinkronkan Folder Docs Sekarang", "setupAndSyncCatalog")
+    .addToUi();
+}
+
+function setupAndSyncCatalog() {
+  const ss = SpreadsheetApp.openById(SPREADSHEET_ID);
+  let sheet = ss.getSheetByName(SHEET_NAME);
+  if (!sheet) {
+    sheet = ss.insertSheet(SHEET_NAME);
+  }
+
+  const headers = [
+    "ID Dokumen",
+    "Judul Buku",
+    "Subjudul",
+    "Kategori",
+    "Penulis",
+    "Tanggal",
+    "Ringkasan",
+    "Warna Sampul",
+    "Urutan",
+    "Status"
+  ];
+
+  // Buat 10 kolom identitas buku secara otomatis jika belum tersedia
+  if (sheet.getLastRow() === 0 || String(sheet.getRange(1, 1).getValue()).trim() !== "ID Dokumen") {
+    sheet.getRange(1, 1, 1, headers.length).setValues([headers]);
+    sheet.getRange(1, 1, 1, headers.length)
+      .setBackground("#133A2A")
+      .setFontColor("#FAF6EE")
+      .setFontWeight("bold");
+    sheet.setFrozenRows(1);
+
+    const colorRule = SpreadsheetApp.newDataValidation()
+      .requireValueInList(["emerald", "navy", "burgundy", "amber", "teal"], true)
+      .build();
+    const statusRule = SpreadsheetApp.newDataValidation()
+      .requireValueInList(["Publish", "Draft"], true)
+      .build();
+    sheet.getRange("H2:H500").setDataValidation(colorRule);
+    sheet.getRange("J2:J500").setDataValidation(statusRule);
+  }
+
+  // Kumpulkan ID Dokumen yang sudah ada
+  const lastRow = sheet.getLastRow();
+  const existingIds = {};
+  if (lastRow > 1) {
+    const idValues = sheet.getRange(2, 1, lastRow - 1, 1).getValues();
+    for (let r = 0; r < idValues.length; r++) {
+      const docId = String(idValues[r][0]).trim();
+      if (docId) existingIds[docId] = true;
+    }
+  }
+
+  // Pindai Folder Google Drive & tambahkan Google Docs baru otomatis
+  const folder = DriveApp.getFolderById(FOLDER_ID);
+  const files = folder.getFilesByType(MimeType.GOOGLE_DOCS);
+  const colors = ["emerald", "navy", "burgundy", "amber", "teal"];
+  let nextOrder = Math.max(1, lastRow);
+  const newRows = [];
+
+  while (files.hasNext()) {
+    const file = files.next();
+    const fileId = file.getId();
+    if (existingIds[fileId]) continue;
+
+    const parsed = parseGoogleDocContent(fileId, file.getName());
+    const updated = Utilities.formatDate(file.getLastUpdated(), Session.getScriptTimeZone(), "dd MMM yyyy");
+    const colorChoice = colors[(nextOrder - 1) % colors.length];
+
+    newRows.push([
+      fileId,
+      parsed.judul,
+      parsed.subjudul,
+      parsed.kategori,
+      "Tim Kajian Pustaka",
+      updated,
+      parsed.ringkasan || parsed.subjudul,
+      colorChoice,
+      nextOrder,
+      "Publish"
+    ]);
+    nextOrder++;
+  }
+
+  if (newRows.length > 0) {
+    sheet.getRange(lastRow + 1, 1, newRows.length, headers.length).setValues(newRows);
+    sheet.autoResizeColumns(1, headers.length);
+  }
+
+  return sheet;
+}
+
+function parseGoogleDocContent(docId, fallbackName) {
+  const doc = DocumentApp.openById(docId);
+  const body = doc.getBody();
+  let kategori = "Kajian & Risalah";
+  let judul = fallbackName || doc.getName();
+
+  const tagMatch = judul.match(/^\[([^\]]+)\]\s*(.+)$/);
+  if (tagMatch) {
+    kategori = tagMatch[1].trim();
+    judul = tagMatch[2].trim();
+  }
+
+  const blocks = [];
+  let subjudul = "";
+  let ringkasan = "";
+  const arabicRegex = /[\u0600-\u06FF]/;
+  const numChildren = body.getNumChildren();
+
+  for (let i = 0; i < numChildren; i++) {
+    const child = body.getChild(i);
+    const type = child.getType();
+    if (type === DocumentApp.ElementType.PARAGRAPH) {
+      const p = child.asParagraph();
+      const text = p.getText().trim();
+      if (!text) continue;
+
+      const heading = p.getHeading();
+      if (heading === DocumentApp.ParagraphHeading.HEADING1) {
+        judul = text;
+      } else if (heading === DocumentApp.ParagraphHeading.HEADING2 || heading === DocumentApp.ParagraphHeading.HEADING3) {
+        blocks.push({ type: "h2", text: text });
+      } else if (arabicRegex.test(text) && text.length > 15) {
+        blocks.push({ type: "arabic", text: text });
+      } else {
+        if (!subjudul && blocks.length === 0) subjudul = text;
+        else if (!ringkasan) ringkasan = text;
+        blocks.push({ type: "paragraph", text: text });
+      }
+    } else if (type === DocumentApp.ElementType.LIST_ITEM) {
+      const liText = child.asListItem().getText().trim();
+      if (liText) {
+        if (blocks.length > 0 && blocks[blocks.length - 1].type === "list") {
+          blocks[blocks.length - 1].items.push(liText);
+        } else {
+          blocks.push({ type: "list", items: [liText] });
+        }
+      }
+    }
+  }
+
+  return { judul: judul, subjudul: subjudul, kategori: kategori, ringkasan: ringkasan, blocks: blocks };
+}
+
+function doGet(e) {
+  const sheet = setupAndSyncCatalog();
+  const lastRow = sheet.getLastRow();
+  const books = [];
+
+  if (lastRow > 1) {
+    const rows = sheet.getRange(2, 1, lastRow - 1, 10).getValues();
+    rows.sort(function(a, b) {
+      return (Number(a[8]) || 9999) - (Number(b[8]) || 9999);
+    });
+
+    for (let i = 0; i < rows.length; i++) {
+      const row = rows[i];
+      const docId = String(row[0]).trim();
+      const status = String(row[9] || "Publish").trim();
+      if (!docId || status.toLowerCase() !== "publish") continue;
+
+      try {
+        const parsed = parseGoogleDocContent(docId, String(row[1]));
+        books.push({
+          id: docId,
+          judul: String(row[1] || parsed.judul).trim(),
+          subjudul: String(row[2] || parsed.subjudul).trim(),
+          kategori: String(row[3] || parsed.kategori).trim(),
+          penulis: String(row[4] || "Tim Kajian Pustaka").trim(),
+          tanggal: row[5] instanceof Date
+            ? Utilities.formatDate(row[5], Session.getScriptTimeZone(), "dd MMM yyyy")
+            : String(row[5] || "").trim(),
+          ringkasan: String(row[6] || parsed.ringkasan).trim(),
+          warna_sampul: String(row[7] || "emerald").trim().toLowerCase(),
+          urutan: Number(row[8]) || (i + 1),
+          status: status,
+          blocks: parsed.blocks
+        });
+      } catch (err) {
+        // Lewati jika file Google Docs tidak dapat diakses
+      }
+    }
+  }
+
+  return ContentService
+    .createTextOutput(JSON.stringify({ books: books }))
+    .setMimeType(ContentService.MimeType.JSON);
+}</script>
+
+  <!-- ===================================================================== -->
+  <!-- LOGIKA APLIKASI UTAMA (JAVASCRIPT BERSIH & TERSTRUKTUR)               -->
+  <!-- ===================================================================== -->
   <script>
-    /**
-     * =========================================================================
-     * 1. KONFIGURASI DATABASE GOOGLE SHEETS & FOLDER DOCS
-     * =========================================================================
-     * Tempelkan URL Web App Google Apps Script Anda di WEB_APP_URL agar semua
-     * pengunjung website otomatis terhubung tanpa perlu pengaturan manual.
-     */
+    // Tempelkan URL Web App Google Apps Script Anda di sini jika ingin tertanam permanen di GitHub Pages:
+    const DEFAULT_WEB_APP_URL = "https://script.google.com/macros/s/AKfycbyy1Vy_pR_DWxGILxE-9rdMCwg3mA45CV4XEIoywKqIX10QmkCxv6avW7UCpCp-JhwK/exec";
+
     const DRIVE_CONFIG = {
       FOLDER_ID: "1eXJdxNR61w8vE768LzzM16K4Gdpw6rM1",
-      SPREADSHEET_ID: "1NHtLrvWBqZ5gWPWzkfOU9Tf7IHF1JoA0BKDfQoUrj0I",
-      WEB_APP_URL: "https://script.google.com/macros/s/AKfycbyy1Vy_pR_DWxGILxE-9rdMCwg3mA45CV4XEIoywKqIX10QmkCxv6avW7UCpCp-JhwK/exec"
+      SPREADSHEET_ID: "1NHtLrvWBqZ5gWPWzkfOU9Tf7IHF1JoA0BKDfQoUrj0I"
+    };
 
-    /**
-     * =========================================================================
-     * 2. STATE APLIKASI & PENYIMPANAN LOKAL
-     * =========================================================================
-     */
     const STORAGE_KEYS = {
-      GAS_URL: "pustaka_digital_gas_url_v1",
-      PROGRESS: "pustaka_digital_progress_v1",
-      BOOKMARKS: "pustaka_digital_bookmarks_v1",
-      PREFS: "pustaka_digital_prefs_v1"
+      GAS_URL: "pustaka_digital_gas_url_v2",
+      PROGRESS: "pustaka_digital_progress_v2",
+      BOOKMARKS: "pustaka_digital_bookmarks_v2",
+      PREFS: "pustaka_digital_prefs_v2"
     };
 
     const state = {
@@ -908,7 +908,6 @@ function doGet() {
       gasUrl: "",
       isRemoteData: false,
 
-      // Reader State
       activeBook: null,
       pages: [],
       chapters: [],
@@ -918,37 +917,37 @@ function doGet() {
       theme: "cream",
       bookmarksMap: {},
       progressMap: {},
+      pendingBookId: "",
       initialDeepLinkHandled: false
     };
 
-    function resolveGasUrlFromQuery() {
+    function getQueryParams() {
+      const result = { book: "", db: "" };
       try {
         const params = new URLSearchParams(window.location.search);
-        const dbParam = (params.get("db") || "").trim();
-        if (!dbParam) return "";
-        if (dbParam.startsWith("https://")) return dbParam;
-        return `https://script.google.com/macros/s/${encodeURIComponent(dbParam)}/exec`;
+        result.book = (params.get("book") || "").trim();
+        result.db = (params.get("db") || "").trim();
       } catch (e) {
-        return "";
+        // Abaikan jika URLSearchParams gagal
       }
-    }
 
-    function extractGasDeploymentId(url) {
-      const match = String(url || "").match(/\/macros\/s\/([^/]+)\/exec/);
-      return match ? match[1] : "";
+      if ((!result.book || !result.db) && window.location.hash.length > 1) {
+        try {
+          const hashParams = new URLSearchParams(window.location.hash.substring(1));
+          if (!result.book) result.book = (hashParams.get("book") || "").trim();
+          if (!result.db) result.db = (hashParams.get("db") || "").trim();
+        } catch (e) {
+          // Abaikan hash non-query
+        }
+      }
+      return result;
     }
 
     function loadPersistedState() {
+      const query = getQueryParams();
+      state.pendingBookId = query.book;
+
       try {
-        const queryGasUrl = resolveGasUrlFromQuery();
-        const savedGasUrl = localStorage.getItem(STORAGE_KEYS.GAS_URL) || "";
-        state.gasUrl = queryGasUrl || DRIVE_CONFIG.WEB_APP_URL.trim() || savedGasUrl;
-
-        // Simpan URL dari tautan bagikan ke penyimpanan lokal agar kunjungan berikutnya tetap terhubung
-        if (queryGasUrl) {
-          localStorage.setItem(STORAGE_KEYS.GAS_URL, queryGasUrl);
-        }
-
         state.progressMap = JSON.parse(localStorage.getItem(STORAGE_KEYS.PROGRESS) || "{}");
         state.bookmarksMap = JSON.parse(localStorage.getItem(STORAGE_KEYS.BOOKMARKS) || "{}");
         const prefs = JSON.parse(localStorage.getItem(STORAGE_KEYS.PREFS) || "{}");
@@ -956,6 +955,22 @@ function doGet() {
         if (prefs.theme) state.theme = prefs.theme;
       } catch (e) {
         console.warn("Gagal membaca localStorage:", e);
+      }
+
+      // Prioritas URL Database: 1. Parameter ?db=...  2. DEFAULT_WEB_APP_URL  3. localStorage
+      if (query.db && /^https:\/\/script\.google\.com\//i.test(query.db)) {
+        state.gasUrl = query.db;
+        try {
+          localStorage.setItem(STORAGE_KEYS.GAS_URL, query.db);
+        } catch (e) {}
+      } else if (DEFAULT_WEB_APP_URL && DEFAULT_WEB_APP_URL.trim() !== "") {
+        state.gasUrl = DEFAULT_WEB_APP_URL.trim();
+      } else {
+        try {
+          state.gasUrl = localStorage.getItem(STORAGE_KEYS.GAS_URL) || "";
+        } catch (e) {
+          state.gasUrl = "";
+        }
       }
     }
 
@@ -972,11 +987,6 @@ function doGet() {
       }
     }
 
-    /**
-     * =========================================================================
-     * 3. UTILITAS UMUM & TOAST NOTIFICATION
-     * =========================================================================
-     */
     let toastTimer = null;
 
     function showToast(message) {
@@ -1016,31 +1026,6 @@ function doGet() {
       return map[key] || "cover-emerald";
     }
 
-    /**
-     * =========================================================================
-     * 4. SINKRONISASI DATA FOLDER GOOGLE DRIVE (APPS SCRIPT)
-     * =========================================================================
-     */
-    function normalizeRemoteBook(raw, idx) {
-      const colors = ["emerald", "navy", "burgundy", "amber", "teal"];
-      const blocks = Array.isArray(raw.blocks) && raw.blocks.length > 0
-        ? raw.blocks
-        : parsePlainTextToBlocks(raw.isi || raw.content || raw.ringkasan || "");
-
-      return {
-        id: String(raw.id || `doc-${idx + 1}`),
-        judul: String(raw.judul || raw.title || `Risalah #${idx + 1}`),
-        subjudul: String(raw.subjudul || raw.subtitle || ""),
-        kategori: String(raw.kategori || raw.category || "Kajian & Risalah"),
-        penulis: String(raw.penulis || raw.author || "Pustaka Google Drive"),
-        tanggal: String(raw.tanggal || raw.date || ""),
-        ringkasan: String(raw.ringkasan || raw.summary || raw.subjudul || ""),
-        warna_sampul: String(raw.warna_sampul || colors[idx % colors.length]),
-        status: String(raw.status || "Publish"),
-        blocks: blocks
-      };
-    }
-
     function parsePlainTextToBlocks(text) {
       const lines = String(text || "").split(/\r?\n/);
       const blocks = [];
@@ -1062,6 +1047,26 @@ function doGet() {
         blocks.push({ type: "paragraph", text: "Naskah belum memiliki isi paragraf." });
       }
       return blocks;
+    }
+
+    function normalizeRemoteBook(raw, idx) {
+      const colors = ["emerald", "navy", "burgundy", "amber", "teal"];
+      const blocks = Array.isArray(raw.blocks) && raw.blocks.length > 0
+        ? raw.blocks
+        : parsePlainTextToBlocks(raw.isi || raw.content || raw.ringkasan || "");
+
+      return {
+        id: String(raw.id || `doc-${idx + 1}`),
+        judul: String(raw.judul || raw.title || `Risalah #${idx + 1}`),
+        subjudul: String(raw.subjudul || raw.subtitle || ""),
+        kategori: String(raw.kategori || raw.category || "Kajian & Risalah"),
+        penulis: String(raw.penulis || raw.author || "Tim Kajian Pustaka"),
+        tanggal: String(raw.tanggal || raw.date || ""),
+        ringkasan: String(raw.ringkasan || raw.summary || raw.subjudul || ""),
+        warna_sampul: String(raw.warna_sampul || colors[idx % colors.length]),
+        status: String(raw.status || "Publish"),
+        blocks: blocks
+      };
     }
 
     function updateDataSourceBadge() {
@@ -1097,7 +1102,9 @@ function doGet() {
         renderCatalog();
         setupState.classList.remove("hidden");
         emptyEl.classList.add("hidden");
-        if (forceToast) showToast("Silakan masukkan URL Web App Google Apps Script terlebih dahulu.");
+        if (forceToast) {
+          showToast("Silakan masukkan URL Web App Google Apps Script terlebih dahulu.");
+        }
         return;
       }
 
@@ -1145,18 +1152,12 @@ function doGet() {
       }
     }
 
-    /**
-     * =========================================================================
-     * 5. RENDER KATALOG RAK BUKU
-     * =========================================================================
-     */
     function renderCatalog() {
       const categories = ["Semua", ...new Set(state.books.map((b) => b.kategori).filter(Boolean))];
       if (!categories.includes(state.selectedCategory)) {
         state.selectedCategory = "Semua";
       }
 
-      // Render Category Tabs
       const tabsEl = document.getElementById("category-tabs");
       tabsEl.innerHTML = categories
         .map((cat) => {
@@ -1181,11 +1182,9 @@ function doGet() {
         });
       });
 
-      // Filter Books
       const q = state.searchQuery.trim().toLowerCase();
       state.filteredBooks = state.books.filter((book) => {
-        const matchCat =
-          state.selectedCategory === "Semua" || book.kategori === state.selectedCategory;
+        const matchCat = state.selectedCategory === "Semua" || book.kategori === state.selectedCategory;
         if (!matchCat) return false;
         if (!q) return true;
         return (
@@ -1197,7 +1196,6 @@ function doGet() {
         );
       });
 
-      // Update Stats
       document.getElementById("stat-total-books").textContent = `${state.books.length} Buku`;
       document.getElementById("stat-total-categories").textContent = `${Math.max(0, categories.length - 1)} Topik`;
       const readingCount = Object.values(state.progressMap).filter((p) => p && p.percent > 0).length;
@@ -1240,9 +1238,7 @@ function doGet() {
             <article data-book-id="${escapeHtml(book.id)}"
               class="book-catalog-card group bg-white rounded-2xl border border-[#E5DEC9] hover:border-[#C5A059] p-5 flex flex-col justify-between shadow-sm hover:shadow-xl transition-all duration-300 cursor-pointer">
               <div>
-                <!-- Top Mini Book Cover + Metadata -->
                 <div class="flex gap-4 items-start">
-                  <!-- 3D Mini Cover -->
                   <div class="w-24 sm:w-28 aspect-[2/3] rounded-r-xl rounded-l-sm ${coverClass} book-card-3d shrink-0 p-2.5 flex flex-col justify-between text-[#FAF6EE] relative overflow-hidden border border-[#C5A059]/60">
                     <div class="border border-[#C5A059]/45 rounded-md h-full p-2 flex flex-col justify-between">
                       <span class="text-[8px] uppercase tracking-widest text-[#E2C78E] font-semibold line-clamp-1">
@@ -1255,7 +1251,6 @@ function doGet() {
                     </div>
                   </div>
 
-                  <!-- Book Info -->
                   <div class="flex-1 min-w-0">
                     <span class="inline-block px-2.5 py-0.5 rounded-full bg-[#F3EDE0] text-[#133A2A] border border-[#D8CEB8] text-[10px] font-semibold mb-2">
                       ${escapeHtml(book.kategori)}
@@ -1274,7 +1269,6 @@ function doGet() {
                   </div>
                 </div>
 
-                <!-- Summary Excerpt -->
                 ${
                   book.ringkasan
                     ? `<p class="mt-4 text-xs text-[#4A4135] leading-relaxed line-clamp-3 font-serif-book text-sm">
@@ -1284,7 +1278,6 @@ function doGet() {
                 }
               </div>
 
-              <!-- Card Footer -->
               <div class="mt-5 pt-3.5 border-t border-[#EFE8D8] flex items-center justify-between gap-2">
                 <div class="flex-1 min-w-0">
                   ${
@@ -1345,17 +1338,11 @@ function doGet() {
       renderCatalog();
     }
 
-    /**
-     * =========================================================================
-     * 6. PAGINASI BUKU & PEMBACA INTERAKTIF (FLIPBOOK READER)
-     * =========================================================================
-     */
     function paginateBookBlocks(book) {
       const blocks = Array.isArray(book.blocks) ? book.blocks : [];
       const pages = [];
       const chapters = [{ title: "Sampul Depan", pageIndex: 0 }];
 
-      // Page 0: Cover
       pages.push({ type: "cover" });
 
       let currentBlocks = [];
@@ -1401,7 +1388,6 @@ function doGet() {
 
       flushPage();
 
-      // Back Cover
       chapters.push({ title: "Sampul Belakang", pageIndex: pages.length });
       pages.push({ type: "backcover" });
 
@@ -1443,24 +1429,13 @@ function doGet() {
       renderCatalog();
     }
 
-    /**
-     * =========================================================================
-     * 6B. DEEP LINKING & SHARE MODAL (BERBAGI TAUTAN SETIAP JUDUL BUKU)
-     * =========================================================================
-     */
     function buildBookShareUrl(bookId) {
       const baseUrl = window.location.href.split("#")[0].split("?")[0];
       const params = new URLSearchParams();
       params.set("book", bookId);
-
-      // Sertakan ID deployment Apps Script jika belum di-hardcode di WEB_APP_URL
-      // agar penerima tautan otomatis terhubung ke database tanpa konfigurasi ulang
-      const activeGasUrl = state.gasUrl || DRIVE_CONFIG.WEB_APP_URL.trim();
-      if (activeGasUrl && !DRIVE_CONFIG.WEB_APP_URL.trim()) {
-        const deployId = extractGasDeploymentId(activeGasUrl);
-        params.set("db", deployId || activeGasUrl);
+      if (state.gasUrl && (!DEFAULT_WEB_APP_URL || state.gasUrl !== DEFAULT_WEB_APP_URL.trim())) {
+        params.set("db", state.gasUrl);
       }
-
       return `${baseUrl}?${params.toString()}`;
     }
 
@@ -1469,16 +1444,16 @@ function doGet() {
         const url = new URL(window.location.href);
         if (bookId) {
           url.searchParams.set("book", bookId);
+          if (state.gasUrl && (!DEFAULT_WEB_APP_URL || state.gasUrl !== DEFAULT_WEB_APP_URL.trim())) {
+            url.searchParams.set("db", state.gasUrl);
+          }
         } else {
           url.searchParams.delete("book");
+          url.searchParams.delete("db");
         }
         window.history.replaceState({}, "", url.toString());
       } catch (e) {
-        if (bookId) {
-          window.location.hash = `book=${encodeURIComponent(bookId)}`;
-        } else if (window.location.hash.startsWith("#book=")) {
-          window.location.hash = "";
-        }
+        // Abaikan jika history API dibatasi
       }
     }
 
@@ -1486,18 +1461,8 @@ function doGet() {
       if (state.initialDeepLinkHandled) return;
       state.initialDeepLinkHandled = true;
 
-      let targetBookId = "";
-      try {
-        const params = new URLSearchParams(window.location.search);
-        targetBookId = params.get("book") || "";
-      } catch (e) {}
-
-      if (!targetBookId && window.location.hash.startsWith("#book=")) {
-        targetBookId = decodeURIComponent(window.location.hash.replace("#book=", ""));
-      }
-
-      if (targetBookId) {
-        const found = state.books.find((b) => b.id === targetBookId);
+      if (state.pendingBookId) {
+        const found = state.books.find((b) => b.id === state.pendingBookId);
         if (found) {
           openBookInReader(found.id);
         }
@@ -1526,7 +1491,6 @@ function doGet() {
       if (state.isMobile) {
         return state.pages.length;
       }
-      // Desktop: 0 = Cover, 1 = pages[1..2], 2 = pages[3..4], ...
       const innerCount = Math.max(0, state.pages.length - 1);
       return 1 + Math.ceil(innerCount / 2);
     }
@@ -1662,18 +1626,15 @@ function doGet() {
 
       return `
         <div class="h-full min-h-[520px] sm:min-h-[600px] ${paperBg} ${spineClass} p-6 sm:p-9 flex flex-col justify-between relative">
-          <!-- Running Header -->
           <div class="flex items-center justify-between text-[10px] uppercase tracking-wider opacity-55 pb-3 mb-3 border-b border-[#C5A059]/25">
             <span class="truncate max-w-[70%]">${escapeHtml(book.judul)}</span>
             <span>${escapeHtml(book.kategori)}</span>
           </div>
 
-          <!-- Body Content -->
           <div class="flex-1 space-y-3.5 overflow-y-auto custom-scroll pr-1">
             ${contentHtml}
           </div>
 
-          <!-- Running Footer -->
           <div class="pt-3 mt-3 border-t border-[#C5A059]/25 flex items-center justify-between text-xs opacity-65 font-serif-book">
             <span>Pustaka Digital</span>
             <span class="font-semibold">Halaman ${pageObj.pageNumber}</span>
@@ -1841,11 +1802,6 @@ function doGet() {
       closeTocDrawer();
     }
 
-    /**
-     * =========================================================================
-     * 7. PENGATURAN TEMA KERTAS, UKURAN HURUF, BOOKMARK & DAFTAR ISI
-     * =========================================================================
-     */
     function applyReaderPrefs() {
       const stage = document.getElementById("book-stage");
       if (!stage) return;
@@ -1978,13 +1934,13 @@ function doGet() {
       document.getElementById("toc-overlay").classList.add("hidden");
     }
 
-    /**
-     * =========================================================================
-     * 8. MODAL KONFIGURASI GOOGLE DRIVE APPS SCRIPT
-     * =========================================================================
-     */
     function openGasModal() {
       document.getElementById("input-gas-url").value = state.gasUrl || "";
+      const sourceEl = document.getElementById("apps-script-source");
+      const textareaEl = document.getElementById("gas-script-textarea");
+      if (sourceEl && textareaEl) {
+        textareaEl.value = sourceEl.textContent.trim();
+      }
       document.getElementById("gas-modal").classList.remove("hidden");
     }
 
@@ -1992,13 +1948,55 @@ function doGet() {
       document.getElementById("gas-modal").classList.add("hidden");
     }
 
-    /**
-     * =========================================================================
-     * 9. INISIALISASI EVENT LISTENERS
-     * =========================================================================
-     */
+    function initTouchAndEdgeNavigation() {
+      const readerMain = document.getElementById("reader-main-area");
+      if (!readerMain) return;
+
+      let touchStartX = 0;
+      let touchStartY = 0;
+
+      readerMain.addEventListener(
+        "touchstart",
+        (e) => {
+          if (e.touches.length === 1) {
+            touchStartX = e.touches[0].clientX;
+            touchStartY = e.touches[0].clientY;
+          }
+        },
+        { passive: true }
+      );
+
+      readerMain.addEventListener(
+        "touchend",
+        (e) => {
+          if (e.changedTouches.length === 1) {
+            const dx = e.changedTouches[0].clientX - touchStartX;
+            const dy = e.changedTouches[0].clientY - touchStartY;
+            if (Math.abs(dx) > 55 && Math.abs(dx) > Math.abs(dy) * 1.4) {
+              if (dx < 0) goNextSpread();
+              else goPrevSpread();
+            }
+          }
+        },
+        { passive: true }
+      );
+
+      readerMain.addEventListener("click", (e) => {
+        if (e.target.closest("button, a, input, .selectable-text")) return;
+        const selection = window.getSelection();
+        if (selection && selection.toString().trim().length > 0) return;
+
+        const rect = readerMain.getBoundingClientRect();
+        const clickRatio = (e.clientX - rect.left) / rect.width;
+        if (clickRatio < 0.14) {
+          goPrevSpread();
+        } else if (clickRatio > 0.86) {
+          goNextSpread();
+        }
+      });
+    }
+
     function initEventListeners() {
-      // Catalog Search & Sync
       document.getElementById("catalog-search").addEventListener("input", (e) => {
         state.searchQuery = e.target.value;
         renderCatalog();
@@ -2014,7 +2012,7 @@ function doGet() {
       document.getElementById("gas-modal-backdrop").addEventListener("click", closeGasModal);
 
       document.getElementById("btn-copy-gas-code").addEventListener("click", () => {
-        const textarea = document.getElementById("gas-script-template");
+        const textarea = document.getElementById("gas-script-textarea");
         textarea.select();
         textarea.setSelectionRange(0, 99999);
         try {
@@ -2028,20 +2026,23 @@ function doGet() {
       document.getElementById("btn-save-gas-url").addEventListener("click", () => {
         const val = document.getElementById("input-gas-url").value.trim();
         state.gasUrl = val;
-        localStorage.setItem(STORAGE_KEYS.GAS_URL, val);
+        try {
+          localStorage.setItem(STORAGE_KEYS.GAS_URL, val);
+        } catch (e) {}
         closeGasModal();
         loadBooksCatalog(true);
       });
 
       document.getElementById("btn-reset-gas-url").addEventListener("click", () => {
-        state.gasUrl = DRIVE_CONFIG.WEB_APP_URL.trim() || "";
-        localStorage.removeItem(STORAGE_KEYS.GAS_URL);
-        document.getElementById("input-gas-url").value = state.gasUrl;
+        state.gasUrl = "";
+        try {
+          localStorage.removeItem(STORAGE_KEYS.GAS_URL);
+        } catch (e) {}
+        document.getElementById("input-gas-url").value = "";
         closeGasModal();
         loadBooksCatalog(true);
       });
 
-      // Reader Navigation
       document.getElementById("btn-back-catalog").addEventListener("click", closeReaderToCatalog);
       document.getElementById("btn-go-cover").addEventListener("click", () => {
         state.currentSpread = 0;
@@ -2054,7 +2055,6 @@ function doGet() {
         if (state.activeBook) openShareModal(state.activeBook.id);
       });
 
-      // Progress Bar Click Jump
       document.getElementById("progress-track").addEventListener("click", (e) => {
         const rect = e.currentTarget.getBoundingClientRect();
         const ratio = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
@@ -2063,7 +2063,6 @@ function doGet() {
         renderBookSpread("next");
       });
 
-      // Font & Theme Controls
       document.querySelectorAll(".font-btn").forEach((btn) => {
         btn.addEventListener("click", () => {
           state.fontSize = btn.getAttribute("data-font");
@@ -2079,7 +2078,6 @@ function doGet() {
         });
       });
 
-      // Share Modal Listeners
       document.getElementById("btn-close-share-modal").addEventListener("click", closeShareModal);
       document.getElementById("btn-done-share-modal").addEventListener("click", closeShareModal);
       document.getElementById("share-modal-backdrop").addEventListener("click", closeShareModal);
@@ -2095,12 +2093,10 @@ function doGet() {
         }
       });
 
-      // TOC Drawer
       document.getElementById("btn-open-toc").addEventListener("click", openTocDrawer);
       document.getElementById("btn-close-toc").addEventListener("click", closeTocDrawer);
       document.getElementById("toc-backdrop").addEventListener("click", closeTocDrawer);
 
-      // Keyboard Arrows inside Reader
       document.addEventListener("keydown", (e) => {
         const readerVisible = !document.getElementById("view-reader").classList.contains("hidden");
         if (!readerVisible) return;
@@ -2108,7 +2104,6 @@ function doGet() {
         else if (e.key === "ArrowLeft") goPrevSpread();
       });
 
-      // Responsive Resize Handler
       window.addEventListener("resize", () => {
         const mobileNow = window.innerWidth < 768;
         if (mobileNow !== state.isMobile) {
@@ -2119,10 +2114,17 @@ function doGet() {
           }
         }
       });
+
+      initTouchAndEdgeNavigation();
     }
 
-    // Bootstrap App
     window.addEventListener("DOMContentLoaded", () => {
+      const sourceEl = document.getElementById("apps-script-source");
+      const textareaEl = document.getElementById("gas-script-textarea");
+      if (sourceEl && textareaEl) {
+        textareaEl.value = sourceEl.textContent.trim();
+      }
+
       loadPersistedState();
       initEventListeners();
       loadBooksCatalog(false);
