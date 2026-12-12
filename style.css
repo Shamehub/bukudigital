@@ -1,0 +1,281 @@
+:root {
+  --bg-catalog: #FAF8F5;
+  --emerald-deep: #133A2A;
+  --gold-antique: #C5A059;
+  --gold-light: #E2C78E;
+  --paper-cream: #FAF6EE;
+  --reader-bg-color: #ffffff;
+  --reader-font-color: #000000;
+}
+
+html, body {
+  overscroll-behavior-y: none;
+  overscroll-behavior: none;
+}
+
+body {
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  background-color: var(--bg-catalog);
+  color: #231F1A;
+  overflow-x: hidden;
+}
+
+.font-serif-display {
+  font-family: 'Playfair Display', Georgia, serif;
+}
+
+.font-serif-book {
+  font-family: 'Lora', Georgia, serif;
+}
+
+.font-arabic {
+  font-family: 'Amiri', 'Traditional Arabic', serif;
+  line-height: 2.1;
+}
+
+/* Custom Scrollbar */
+.custom-scroll::-webkit-scrollbar {
+  width: 5px;
+  height: 5px;
+}
+.custom-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+.custom-scroll::-webkit-scrollbar-thumb {
+  background: rgba(197, 160, 89, 0.45);
+  border-radius: 9999px;
+}
+.custom-scroll::-webkit-scrollbar-thumb:hover {
+  background: rgba(197, 160, 89, 0.75);
+}
+
+/* Tema Sampul Buku (emerald, navy, burgundy, amber, teal) */
+.cover-emerald {
+  background-color: #133A2A;
+  background-image:
+    radial-gradient(circle at 50% 35%, rgba(197, 160, 89, 0.18) 0%, transparent 65%),
+    url("data:image/svg+xml,%3Csvg width='72' height='72' viewBox='0 0 72 72' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' stroke='%23C5A059' stroke-width='0.75' stroke-opacity='0.14'%3E%3Cpath d='M36 0L46.5 25.5L72 36L46.5 46.5L36 72L25.5 46.5L0 36L25.5 25.5Z'/%3E%3Ccircle cx='36' cy='36' r='12'/%3E%3C/g%3E%3C/svg%3E");
+}
+
+.cover-navy {
+  background-color: #16263E;
+  background-image:
+    radial-gradient(circle at 50% 35%, rgba(197, 160, 89, 0.18) 0%, transparent 65%),
+    url("data:image/svg+xml,%3Csvg width='72' height='72' viewBox='0 0 72 72' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' stroke='%23C5A059' stroke-width='0.75' stroke-opacity='0.14'%3E%3Cpath d='M36 0L46.5 25.5L72 36L46.5 46.5L36 72L25.5 46.5L0 36L25.5 25.5Z'/%3E%3Ccircle cx='36' cy='36' r='12'/%3E%3C/g%3E%3C/svg%3E");
+}
+
+.cover-burgundy {
+  background-color: #4A1925;
+  background-image:
+    radial-gradient(circle at 50% 35%, rgba(197, 160, 89, 0.2) 0%, transparent 65%),
+    url("data:image/svg+xml,%3Csvg width='72' height='72' viewBox='0 0 72 72' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' stroke='%23C5A059' stroke-width='0.75' stroke-opacity='0.14'%3E%3Cpath d='M36 0L46.5 25.5L72 36L46.5 46.5L36 72L25.5 46.5L0 36L25.5 25.5Z'/%3E%3Ccircle cx='36' cy='36' r='12'/%3E%3C/g%3E%3C/svg%3E");
+}
+
+.cover-amber {
+  background-color: #5C3A16;
+  background-image:
+    radial-gradient(circle at 50% 35%, rgba(226, 199, 142, 0.22) 0%, transparent 65%),
+    url("data:image/svg+xml,%3Csvg width='72' height='72' viewBox='0 0 72 72' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' stroke='%23E2C78E' stroke-width='0.75' stroke-opacity='0.16'%3E%3Cpath d='M36 0L46.5 25.5L72 36L46.5 46.5L36 72L25.5 46.5L0 36L25.5 25.5Z'/%3E%3Ccircle cx='36' cy='36' r='12'/%3E%3C/g%3E%3C/svg%3E");
+}
+
+.cover-teal {
+  background-color: #134043;
+  background-image:
+    radial-gradient(circle at 50% 35%, rgba(197, 160, 89, 0.18) 0%, transparent 65%),
+    url("data:image/svg+xml,%3Csvg width='72' height='72' viewBox='0 0 72 72' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' stroke='%23C5A059' stroke-width='0.75' stroke-opacity='0.14'%3E%3Cpath d='M36 0L46.5 25.5L72 36L46.5 46.5L36 72L25.5 46.5L0 36L25.5 25.5Z'/%3E%3Ccircle cx='36' cy='36' r='12'/%3E%3C/g%3E%3C/svg%3E");
+}
+
+/* 3D Mini Book Card Effect */
+.book-card-3d {
+  box-shadow:
+    -4px 0 0 rgba(0, 0, 0, 0.24) inset,
+    4px 4px 0 #EFE8D8,
+    6px 6px 0 #D8CEB8,
+    0 14px 28px -8px rgba(19, 58, 42, 0.28);
+  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.35s ease;
+}
+
+.group:hover .book-card-3d {
+  transform: translateY(-6px) rotateY(-4deg);
+  box-shadow:
+    -4px 0 0 rgba(0, 0, 0, 0.24) inset,
+    5px 5px 0 #EFE8D8,
+    8px 8px 0 #D8CEB8,
+    0 22px 36px -8px rgba(19, 58, 42, 0.38);
+}
+
+/* Reader Stage Background & Realistic Book Effects */
+.reader-stage-bg {
+  background-color: #181613;
+  background-image:
+    radial-gradient(circle at 50% 25%, rgba(19, 58, 42, 0.36), rgba(14, 13, 11, 0.96)),
+    url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23C5A059' fill-opacity='0.04'%3E%3Cpath d='M30 0l8.66 15H21.34L30 0zm0 60l8.66-15H21.34L30 60zM0 30l15-8.66v17.32L0 30zm60 0L45 21.34v17.32L60 30z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+}
+
+.book-wrapper {
+  perspective: 2200px;
+}
+
+.book-shadow {
+  box-shadow:
+    0 28px 60px -12px rgba(0, 0, 0, 0.78),
+    0 12px 24px -8px rgba(0, 0, 0, 0.6),
+    0 0 0 1px rgba(197, 160, 89, 0.28);
+}
+
+.page-left-spine {
+  background-image: linear-gradient(
+    to right,
+    rgba(0, 0, 0, 0.04) 0%,
+    rgba(0, 0, 0, 0) 6%,
+    rgba(0, 0, 0, 0) 90%,
+    rgba(0, 0, 0, 0.06) 96%,
+    rgba(0, 0, 0, 0.16) 100%
+  );
+}
+
+.page-right-spine {
+  background-image: linear-gradient(
+    to left,
+    rgba(0, 0, 0, 0.04) 0%,
+    rgba(0, 0, 0, 0) 6%,
+    rgba(0, 0, 0, 0) 90%,
+    rgba(0, 0, 0, 0.06) 96%,
+    rgba(0, 0, 0, 0.16) 100%
+  );
+}
+
+.dark-theme .page-left-spine {
+  background-image: linear-gradient(
+    to right,
+    rgba(0, 0, 0, 0.22) 0%,
+    rgba(0, 0, 0, 0) 7%,
+    rgba(0, 0, 0, 0) 90%,
+    rgba(0, 0, 0, 0.22) 96%,
+    rgba(0, 0, 0, 0.4) 100%
+  );
+}
+
+.dark-theme .page-right-spine {
+  background-image: linear-gradient(
+    to left,
+    rgba(0, 0, 0, 0.22) 0%,
+    rgba(0, 0, 0, 0) 7%,
+    rgba(0, 0, 0, 0) 90%,
+    rgba(0, 0, 0, 0.22) 96%,
+    rgba(0, 0, 0, 0.4) 100%
+  );
+}
+
+.paper-stack-left {
+  box-shadow:
+    -3px 0 0 #E6DEC8,
+    -4px 0 0 #C9BEA5,
+    -7px 0 0 #DFD6BE,
+    -8px 0 0 #BFB398,
+    -11px 2px 10px rgba(0, 0, 0, 0.35);
+}
+
+.paper-stack-right {
+  box-shadow:
+    3px 0 0 #E6DEC8,
+    4px 0 0 #C9BEA5,
+    7px 0 0 #DFD6BE,
+    8px 0 0 #BFB398,
+    11px 2px 10px rgba(0, 0, 0, 0.35);
+}
+
+.dark-theme .paper-stack-left {
+  box-shadow:
+    -3px 0 0 rgba(0, 0, 0, 0.35),
+    -4px 0 0 rgba(0, 0, 0, 0.5),
+    -7px 0 0 rgba(0, 0, 0, 0.3),
+    -8px 0 0 rgba(0, 0, 0, 0.45),
+    -11px 2px 10px rgba(0, 0, 0, 0.55);
+}
+
+.dark-theme .paper-stack-right {
+  box-shadow:
+    3px 0 0 rgba(0, 0, 0, 0.35),
+    4px 0 0 rgba(0, 0, 0, 0.5),
+    7px 0 0 rgba(0, 0, 0, 0.3),
+    8px 0 0 rgba(0, 0, 0, 0.45),
+    11px 2px 10px rgba(0, 0, 0, 0.55);
+}
+
+/* Penerapan Warna Kertas & Warna Font Dinamis */
+.custom-paper-surface {
+  background-color: var(--reader-bg-color);
+  color: var(--reader-font-color);
+}
+
+.custom-paper-surface .dynamic-text-color {
+  color: var(--reader-font-color) !important;
+}
+
+.custom-paper-surface .book-arabic-box {
+  background-color: rgba(197, 160, 89, 0.15);
+}
+
+/* Item Daftar Isi Hover */
+.toc-item-btn:hover {
+  background-color: rgba(255, 255, 255, 0.12);
+}
+
+@keyframes flipNext {
+  0% { opacity: 0.35; transform: rotateY(-10deg) scale(0.985); }
+  100% { opacity: 1; transform: rotateY(0deg) scale(1); }
+}
+
+@keyframes flipPrev {
+  0% { opacity: 0.35; transform: rotateY(10deg) scale(0.985); }
+  100% { opacity: 1; transform: rotateY(0deg) scale(1); }
+}
+
+.animate-flip-next {
+  animation: flipNext 0.38s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.animate-flip-prev {
+  animation: flipPrev 0.38s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+/* Skala Ukuran Huruf Pembaca (3x Perkecil: -3,-2,-1 | Normal: 0 | 3x Perbesar: +1,+2,+3) */
+.text-level--3 .book-body-text { font-size: 0.78rem; line-height: 1.62; }
+.text-level--2 .book-body-text { font-size: 0.85rem; line-height: 1.68; }
+.text-level--1 .book-body-text { font-size: 0.92rem; line-height: 1.74; }
+.text-level-0  .book-body-text { font-size: 1rem;    line-height: 1.8; }
+.text-level-1  .book-body-text { font-size: 1.08rem; line-height: 1.85; }
+.text-level-2  .book-body-text { font-size: 1.16rem; line-height: 1.9; }
+.text-level-3  .book-body-text { font-size: 1.25rem; line-height: 1.95; }
+
+.text-level--3 .book-arabic-text { font-size: 1.15rem; }
+.text-level--2 .book-arabic-text { font-size: 1.28rem; }
+.text-level--1 .book-arabic-text { font-size: 1.4rem; }
+.text-level-0  .book-arabic-text { font-size: 1.55rem; }
+.text-level-1  .book-arabic-text { font-size: 1.7rem; }
+.text-level-2  .book-arabic-text { font-size: 1.85rem; }
+.text-level-3  .book-arabic-text { font-size: 2rem; }
+
+/* Penyesuaian Proporsional Khusus Mode HP (< 768px) */
+@media (max-width: 767px) {
+  .text-level--3 .book-body-text { font-size: 0.76rem; line-height: 1.6; }
+  .text-level--2 .book-body-text { font-size: 0.82rem; line-height: 1.66; }
+  .text-level--1 .book-body-text { font-size: 0.88rem; line-height: 1.72; }
+  .text-level-0  .book-body-text { font-size: 0.9375rem; line-height: 1.76; }
+  .text-level-1  .book-body-text { font-size: 1.02rem; line-height: 1.82; }
+  .text-level-2  .book-body-text { font-size: 1.1rem;  line-height: 1.86; }
+  .text-level-3  .book-body-text { font-size: 1.18rem; line-height: 1.92; }
+
+  .text-level--3 .book-arabic-text { font-size: 1.1rem; }
+  .text-level--2 .book-arabic-text { font-size: 1.2rem; }
+  .text-level--1 .book-arabic-text { font-size: 1.3rem; }
+  .text-level-0  .book-arabic-text { font-size: 1.42rem; }
+  .text-level-1  .book-arabic-text { font-size: 1.54rem; }
+  .text-level-2  .book-arabic-text { font-size: 1.66rem; }
+  .text-level-3  .book-arabic-text { font-size: 1.78rem; }
+}
+
+.selectable-text {
+  user-select: text;
+}
