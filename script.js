@@ -1,0 +1,1434 @@
+// Tempelkan URL Web App Google Apps Script Anda di sini jika ingin tertanam permanen di GitHub Pages:
+const DEFAULT_WEB_APP_URL = "https://script.google.com/macros/s/AKfycbyy1Vy_pR_DWxGILxE-9rdMCwg3mA45CV4XEIoywKqIX10QmkCxv6avW7UCpCp-JhwK/exec";
+
+const DRIVE_CONFIG = {
+  FOLDER_ID: "1eXJdxNR61w8vE768LzzM16K4Gdpw6rM1",
+  SPREADSHEET_ID: "1NHtLrvWBqZ5gWPWzkfOU9Tf7IHF1JoA0BKDfQoUrj0I"
+};
+
+const STORAGE_KEYS = {
+  GAS_URL: "pustaka_digital_gas_url_v2",
+  PROGRESS: "pustaka_digital_progress_v2",
+  BOOKMARKS: "pustaka_digital_bookmarks_v2",
+  PREFS: "pustaka_digital_prefs_v2"
+};
+
+const ALLOWED_THEME_COLORS = ["#ffffff", "#f2eeb8", "#f2d861", "#bfffc7", "#008f13", "#ad1c1c", "#167324"];
+const ALLOWED_FONT_COLORS = ["#ffffff", "#000000", "#ff0000", "#e5ff1f", "#095e00"];
+const DARK_BG_COLORS = ["#008f13", "#ad1c1c", "#167324"];
+
+const state = {
+  books: [],
+  filteredBooks: [],
+  selectedCategory: "Semua",
+  searchQuery: "",
+  gasUrl: "",
+  isRemoteData: false,
+
+  activeBook: null,
+  pages: [],
+  chapters: [],
+  currentSpread: 0,
+  isMobile: window.innerWidth < 768,
+  fontLevel: 0, // -3 s/d +3 (3x perkecil dan 3x perbesar)
+  themeColor: "#ffffff",
+  fontColor: "#000000",
+  mobileSettingsOpen: false,
+  bookmarksMap: {},
+  progressMap: {},
+  pendingBookId: "",
+  initialDeepLinkHandled: false
+};
+
+function getQueryParams() {
+  const result = { book: "", db: "" };
+  try {
+    const params = new URLSearchParams(window.location.search);
+    result.book = (params.get("book") || "").trim();
+    result.db = (params.get("db") || "").trim();
+  } catch (e) {}
+
+  if ((!result.book || !result.db) && window.location.hash.length > 1) {
+    try {
+      const hashParams = new URLSearchParams(window.location.hash.substring(1));
+      if (!result.book) result.book = (hashParams.get("book") || "").trim();
+      if (!result.db) result.db = (hashParams.get("db") || "").trim();
+    } catch (e) {}
+  }
+  return result;
+}
+
+function loadPersistedState() {
+  const query = getQueryParams();
+  state.pendingBookId = query.book;
+
+  try {
+    state.progressMap = JSON.parse(localStorage.getItem(STORAGE_KEYS.PROGRESS) || "{}");
+    state.bookmarksMap = JSON.parse(localStorage.getItem(STORAGE_KEYS.BOOKMARKS) || "{}");
+    const prefs = JSON.parse(localStorage.getItem(STORAGE_KEYS.PREFS) || "{}");
+
+    if (typeof prefs.fontLevel === "number") {
+      state.fontLevel = Math.max(-3, Math.min(3, prefs.fontLevel));
+    }
+    if (prefs.themeColor && ALLOWED_THEME_COLORS.includes(prefs.themeColor.toLowerCase())) {
+      state.themeColor = prefs.themeColor.toLowerCase();
+    }
+    if (prefs.fontColor && ALLOWED_FONT_COLORS.includes(prefs.fontColor.toLowerCase())) {
+      state.fontColor = prefs.fontColor.toLowerCase();
+    }
+  } catch (e) {
+    console.warn("Gagal membaca localStorage:", e);
+  }
+
+  if (query.db && /^https:\/\/script\.google\.com\//i.test(query.db)) {
+    state.gasUrl = query.db;
+    try {
+      localStorage.setItem(STORAGE_KEYS.GAS_URL, query.db);
+    } catch (e) {}
+  } else if (DEFAULT_WEB_APP_URL && DEFAULT_WEB_APP_URL.trim() !== "") {
+    state.gasUrl = DEFAULT_WEB_APP_URL.trim();
+  } else {
+    try {
+      state.gasUrl = localStorage.getItem(STORAGE_KEYS.GAS_URL) || "";
+    } catch (e) {
+      state.gasUrl = "";
+    }
+  }
+}
+
+function savePersistedState() {
+  try {
+    localStorage.setItem(STORAGE_KEYS.PROGRESS, JSON.stringify(state.progressMap));
+    localStorage.setItem(STORAGE_KEYS.BOOKMARKS, JSON.stringify(state.bookmarksMap));
+    localStorage.setItem(
+      STORAGE_KEYS.PREFS,
+      JSON.stringify({
+        fontLevel: state.fontLevel,
+        themeColor: state.themeColor,
+        fontColor: state.fontColor
+      })
+    );
+  } catch (e) {
+    console.warn("Gagal menyimpan localStorage:", e);
+  }
+}
+
+let toastTimer = null;
+
+function showToast(message) {
+  const toastEl = document.getElementById("toast-msg");
+  const textEl = document.getElementById("toast-text");
+  if (!toastEl || !textEl) return;
+
+  textEl.textContent = message;
+  toastEl.classList.remove("opacity-0", "-translate-y-2");
+  toastEl.classList.add("opacity-100", "translate-y-0");
+
+  if (toastTimer) clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => {
+    toastEl.classList.remove("opacity-100", "translate-y-0");
+    toastEl.classList.add("opacity-0", "-translate-y-2");
+  }, 3000);
+}
+
+function escapeHtml(str) {
+  return String(str || "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#039;");
+}
+
+function getCoverThemeClass(colorName) {
+  const key = String(colorName || "emerald").toLowerCase().trim();
+  const map = {
+    emerald: "cover-emerald",
+    navy: "cover-navy",
+    burgundy: "cover-burgundy",
+    amber: "cover-amber",
+    teal: "cover-teal"
+  };
+  return map[key] || "cover-emerald";
+}
+
+function parsePlainTextToBlocks(text) {
+  const lines = String(text || "").split(/\r?\n/);
+  const blocks = [];
+  const arabicRegex = /[\u0600-\u06FF]/;
+
+  lines.forEach((line) => {
+    const clean = line.trim();
+    if (!clean) return;
+    if (clean.startsWith("#### ")) {
+      blocks.push({ type: "h4", text: clean.replace(/^####\s+/, "") });
+    } else if (clean.startsWith("### ")) {
+      blocks.push({ type: "h3", text: clean.replace(/^###\s+/, "") });
+    } else if (clean.startsWith("## ")) {
+      blocks.push({ type: "h2", text: clean.replace(/^##\s+/, "") });
+    } else if (arabicRegex.test(clean) && clean.length > 15) {
+      blocks.push({ type: "arabic", text: clean });
+    } else {
+      blocks.push({ type: "paragraph", text: clean });
+    }
+  });
+
+  if (blocks.length === 0) {
+    blocks.push({ type: "paragraph", text: "Naskah belum memiliki isi paragraf." });
+  }
+  return blocks;
+}
+
+function normalizeRemoteBook(raw, idx) {
+  const colors = ["emerald", "navy", "burgundy", "amber", "teal"];
+  const blocks = Array.isArray(raw.blocks) && raw.blocks.length > 0
+    ? raw.blocks
+    : parsePlainTextToBlocks(raw.isi || raw.content || raw.ringkasan || "");
+
+  return {
+    id: String(raw.id || `doc-${idx + 1}`),
+    judul: String(raw.judul || raw.title || `Risalah #${idx + 1}`),
+    subjudul: String(raw.subjudul || raw.subtitle || ""),
+    kategori: String(raw.kategori || raw.category || "Kajian & Risalah"),
+    penulis: String(raw.penulis || raw.author || "Tim Kajian Pustaka"),
+    tanggal: String(raw.tanggal || raw.date || ""),
+    ringkasan: String(raw.ringkasan || raw.summary || raw.subjudul || ""),
+    warna_sampul: String(raw.warna_sampul || colors[idx % colors.length]),
+    status: String(raw.status || "Publish"),
+    blocks: blocks
+  };
+}
+
+function updateDataSourceBadge() {
+  const dot = document.getElementById("source-dot");
+  const label = document.getElementById("source-label");
+  if (!dot || !label) return;
+
+  if (state.isRemoteData) {
+    dot.className = "w-2 h-2 rounded-full bg-emerald-400";
+    label.textContent = "Terhubung Sheets + Docs";
+  } else {
+    dot.className = "w-2 h-2 rounded-full bg-amber-400";
+    label.textContent = "Belum Terhubung Database";
+  }
+}
+
+async function loadBooksCatalog(forceToast = false) {
+  const loadingEl = document.getElementById("catalog-loading");
+  const gridEl = document.getElementById("catalog-grid");
+  const errBanner = document.getElementById("catalog-error-banner");
+  const errDetail = document.getElementById("catalog-error-detail");
+  const setupState = document.getElementById("catalog-setup-state");
+  const emptyEl = document.getElementById("catalog-empty");
+  const syncIcon = document.getElementById("sync-icon");
+
+  errBanner.classList.add("hidden");
+  emptyEl.classList.add("hidden");
+
+  if (!state.gasUrl) {
+    state.books = [];
+    state.isRemoteData = false;
+    updateDataSourceBadge();
+    renderCatalog();
+    setupState.classList.remove("hidden");
+    emptyEl.classList.add("hidden");
+    if (forceToast) {
+      showToast("Silakan masukkan URL Web App Google Apps Script terlebih dahulu.");
+    }
+    return;
+  }
+
+  setupState.classList.add("hidden");
+  loadingEl.classList.remove("hidden");
+  gridEl.classList.add("hidden");
+  if (syncIcon) syncIcon.classList.add("animate-spin");
+
+  try {
+    const res = await fetch(state.gasUrl, { method: "GET" });
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    const data = await res.json();
+
+    const rawList = Array.isArray(data) ? data : Array.isArray(data.books) ? data.books : [];
+    const published = rawList
+      .filter((item) => String(item.status || "Publish").trim().toLowerCase() === "publish")
+      .map((item, idx) => normalizeRemoteBook(item, idx));
+
+    state.books = published;
+    state.isRemoteData = true;
+    updateDataSourceBadge();
+    renderCatalog();
+    handleInitialDeepLink();
+
+    if (forceToast) {
+      showToast(
+        published.length > 0
+          ? `Berhasil memuat ${published.length} buku dari Google Sheets + Docs.`
+          : "Terhubung ke database, belum ada buku berstatus Publish."
+      );
+    }
+  } catch (err) {
+    console.error("Error fetch GAS:", err);
+    state.books = [];
+    state.isRemoteData = false;
+    updateDataSourceBadge();
+    errDetail.textContent = `Detail: ${err.message}. Pastikan deployment Apps Script disetel ke "Anyone".`;
+    errBanner.classList.remove("hidden");
+    renderCatalog();
+    if (forceToast) showToast("Gagal terhubung ke Google Sheets + Docs.");
+  } finally {
+    loadingEl.classList.add("hidden");
+    gridEl.classList.remove("hidden");
+    if (syncIcon) syncIcon.classList.remove("animate-spin");
+  }
+}
+
+function renderCatalog() {
+  const categories = ["Semua", ...new Set(state.books.map((b) => b.kategori).filter(Boolean))];
+  if (!categories.includes(state.selectedCategory)) {
+    state.selectedCategory = "Semua";
+  }
+
+  const tabsEl = document.getElementById("category-tabs");
+  tabsEl.innerHTML = categories
+    .map((cat) => {
+      const isActive = cat === state.selectedCategory;
+      return `
+        <button type="button" data-cat="${escapeHtml(cat)}"
+          class="cat-tab-btn px-3.5 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap transition ${
+            isActive
+              ? "bg-[#133A2A] text-[#FAF6EE] shadow-sm border border-[#C5A059]/50"
+              : "bg-[#FAF8F5] hover:bg-[#EFE8D8] text-[#5C5141] border border-[#E5DEC9]"
+          }">
+          ${escapeHtml(cat)}
+        </button>
+      `;
+    })
+    .join("");
+
+  tabsEl.querySelectorAll(".cat-tab-btn").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      state.selectedCategory = btn.getAttribute("data-cat");
+      renderCatalog();
+    });
+  });
+
+  const q = state.searchQuery.trim().toLowerCase();
+  state.filteredBooks = state.books.filter((book) => {
+    const matchCat = state.selectedCategory === "Semua" || book.kategori === state.selectedCategory;
+    if (!matchCat) return false;
+    if (!q) return true;
+    return (
+      book.judul.toLowerCase().includes(q) ||
+      book.subjudul.toLowerCase().includes(q) ||
+      book.penulis.toLowerCase().includes(q) ||
+      book.kategori.toLowerCase().includes(q) ||
+      book.ringkasan.toLowerCase().includes(q)
+    );
+  });
+
+  document.getElementById("stat-total-books").textContent = `${state.books.length} Buku`;
+  document.getElementById("stat-total-categories").textContent = `${Math.max(0, categories.length - 1)} Topik`;
+  const readingCount = Object.values(state.progressMap).filter((p) => p && p.percent > 0).length;
+  document.getElementById("stat-reading-count").textContent = `${readingCount} Buku`;
+
+  const gridEl = document.getElementById("catalog-grid");
+  const emptyEl = document.getElementById("catalog-empty");
+  const emptyTitle = document.getElementById("catalog-empty-title");
+  const emptyDesc = document.getElementById("catalog-empty-desc");
+  const resetFiltersBtn = document.getElementById("btn-reset-filters");
+
+  if (!state.gasUrl) {
+    gridEl.innerHTML = "";
+    emptyEl.classList.add("hidden");
+    return;
+  }
+
+  if (state.filteredBooks.length === 0) {
+    gridEl.innerHTML = "";
+    if (state.books.length === 0) {
+      emptyTitle.textContent = "Database masih kosong";
+      emptyDesc.textContent = "Tambahkan file Google Docs ke folder Drive Anda dan pastikan kolom Status pada Google Sheets bernilai Publish.";
+      resetFiltersBtn.classList.add("hidden");
+    } else {
+      emptyTitle.textContent = "Buku tidak ditemukan";
+      emptyDesc.textContent = "Tidak ada judul yang sesuai dengan kata kunci pencarian atau filter kategori yang dipilih.";
+      resetFiltersBtn.classList.remove("hidden");
+    }
+    emptyEl.classList.remove("hidden");
+    return;
+  }
+
+  emptyEl.classList.add("hidden");
+  gridEl.innerHTML = state.filteredBooks
+    .map((book) => {
+      const coverClass = getCoverThemeClass(book.warna_sampul);
+      const prog = state.progressMap[book.id] || { percent: 0 };
+
+      return `
+        <article data-book-id="${escapeHtml(book.id)}"
+          class="book-catalog-card group bg-white rounded-2xl border border-[#E5DEC9] hover:border-[#C5A059] p-5 flex flex-col justify-between shadow-sm hover:shadow-xl transition-all duration-300 cursor-pointer">
+          <div>
+            <div class="flex gap-4 items-start">
+              <div class="w-24 sm:w-28 aspect-[2/3] rounded-r-xl rounded-l-sm ${coverClass} book-card-3d shrink-0 p-2.5 flex flex-col justify-between text-[#FAF6EE] relative overflow-hidden border border-[#C5A059]/60">
+                <div class="border border-[#C5A059]/45 rounded-md h-full p-2 flex flex-col justify-between">
+                  <span class="text-[8px] uppercase tracking-widest text-[#E2C78E] font-semibold line-clamp-1">
+                    ${escapeHtml(book.kategori)}
+                  </span>
+                  <p class="font-serif-display text-[11px] sm:text-xs font-bold leading-snug line-clamp-4 text-[#FAF6EE]">
+                    ${escapeHtml(book.judul)}
+                  </p>
+                  <div class="w-6 h-0.5 bg-[#C5A059]/80 rounded-full"></div>
+                </div>
+              </div>
+
+              <div class="flex-1 min-w-0">
+                <span class="inline-block px-2.5 py-0.5 rounded-full bg-[#F3EDE0] text-[#133A2A] border border-[#D8CEB8] text-[10px] font-semibold mb-2">
+                  ${escapeHtml(book.kategori)}
+                </span>
+                <h3 class="font-serif-display text-base sm:text-lg font-bold text-[#133A2A] group-hover:text-[#8E6B23] transition leading-snug line-clamp-2">
+                  ${escapeHtml(book.judul)}
+                </h3>
+                ${
+                  book.subjudul
+                    ? `<p class="text-xs text-[#6E6352] mt-1 line-clamp-2 leading-relaxed">${escapeHtml(book.subjudul)}</p>`
+                    : ""
+                }
+                <p class="text-[11px] text-[#8A7D68] mt-2 font-medium">
+                  ${escapeHtml(book.penulis)}
+                </p>
+              </div>
+            </div>
+
+            ${
+              book.ringkasan
+                ? `<p class="mt-4 text-xs text-[#4A4135] leading-relaxed line-clamp-3 font-serif-book text-sm">
+                    ${escapeHtml(book.ringkasan)}
+                  </p>`
+                : ""
+            }
+          </div>
+
+          <div class="mt-5 pt-3.5 border-t border-[#EFE8D8] flex items-center justify-between gap-2">
+            <div class="flex-1 min-w-0">
+              ${
+                prog.percent > 0
+                  ? `<div class="space-y-1">
+                      <div class="flex items-center justify-between text-[11px]">
+                        <span class="text-[#133A2A] font-semibold">Progres Baca</span>
+                        <span class="text-[#8E6B23] font-bold">${prog.percent}%</span>
+                      </div>
+                      <div class="w-full h-1.5 bg-[#EFE8D8] rounded-full overflow-hidden">
+                        <div class="h-full bg-[#C5A059] rounded-full" style="width: ${prog.percent}%"></div>
+                      </div>
+                    </div>`
+                  : `<span class="text-[11px] text-[#8A7D68]">${escapeHtml(book.tanggal || "Siap Dibaca")}</span>`
+              }
+            </div>
+
+            <div class="flex items-center gap-1.5 shrink-0">
+              <button type="button" data-share-book-id="${escapeHtml(book.id)}" title="Bagikan Tautan Buku"
+                class="btn-card-share p-2 rounded-xl bg-[#FAF8F5] hover:bg-[#EFE8D8] text-[#133A2A] border border-[#D8CEB8] transition">
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z"/>
+                </svg>
+              </button>
+
+              <span class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#133A2A] group-hover:bg-[#C5A059] text-[#FAF6EE] group-hover:text-[#133A2A] text-xs font-semibold transition">
+                <span>${prog.percent > 0 && prog.percent < 100 ? "Lanjut Baca" : "Baca Buku"}</span>
+                <span>&rarr;</span>
+              </span>
+            </div>
+          </div>
+        </article>
+      `;
+    })
+    .join("");
+
+  gridEl.querySelectorAll(".btn-card-share").forEach((btn) => {
+    btn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      const shareId = btn.getAttribute("data-share-book-id");
+      openShareModal(shareId);
+    });
+  });
+
+  gridEl.querySelectorAll(".book-catalog-card").forEach((card) => {
+    card.addEventListener("click", () => {
+      const id = card.getAttribute("data-book-id");
+      openBookInReader(id);
+    });
+  });
+}
+
+function resetCatalogFilters() {
+  state.selectedCategory = "Semua";
+  state.searchQuery = "";
+  const searchInput = document.getElementById("catalog-search");
+  if (searchInput) searchInput.value = "";
+  renderCatalog();
+}
+
+function detectHeadingLevel(block) {
+  if (block.type === "h4") return 3;
+  if (block.type === "h3") return 2;
+
+  const text = String(block.text || "").trim();
+  // Judul tingkat 3: misalnya "1.1 ...", "a. ...", "b) ...", "(1) ..."
+  if (/^(\d+\.\d+|[a-z]\.|[a-z]\)|\(\d+\))\s+/i.test(text)) {
+    return 3;
+  }
+  // Judul tingkat 2: misalnya "1. ...", "2. ..."
+  if (/^\d+\.\s+/.test(text)) {
+    return 2;
+  }
+  // Judul tingkat 1: misalnya "A. ...", "B. ...", "BAB ...", atau Heading 2 utama
+  return 1;
+}
+
+function isHeadingBlock(block) {
+  return block.type === "h2" || block.type === "h3" || block.type === "h4";
+}
+
+function paginateBookBlocks(book) {
+  const blocks = Array.isArray(book.blocks) ? book.blocks : [];
+  const pages = [];
+  const chapters = [{ title: "Sampul Depan", pageIndex: 0, level: 1 }];
+
+  pages.push({ type: "cover" });
+
+  let currentBlocks = [];
+  let currentWeight = 0;
+  const MAX_WEIGHT = 620;
+
+  function flushPage() {
+    if (currentBlocks.length > 0) {
+      pages.push({
+        type: "content",
+        pageNumber: pages.length,
+        blocks: currentBlocks
+      });
+      currentBlocks = [];
+      currentWeight = 0;
+    }
+  }
+
+  blocks.forEach((block) => {
+    let weight = 120;
+    if (isHeadingBlock(block)) weight = 100;
+    else if (block.type === "arabic") weight = Math.max(150, (block.text || "").length * 0.85);
+    else if (block.type === "list") weight = (block.items || []).length * 65 + 40;
+    else if (block.type === "closing") weight = 140;
+    else weight = Math.max(95, (block.text || "").length * 0.52);
+
+    if (isHeadingBlock(block) && currentWeight > MAX_WEIGHT * 0.62) {
+      flushPage();
+    } else if (currentWeight + weight > MAX_WEIGHT && currentBlocks.length > 0) {
+      flushPage();
+    }
+
+    if (isHeadingBlock(block)) {
+      chapters.push({
+        title: block.text,
+        pageIndex: pages.length,
+        level: detectHeadingLevel(block)
+      });
+    }
+
+    currentBlocks.push(block);
+    currentWeight += weight;
+  });
+
+  flushPage();
+
+  chapters.push({ title: "Sampul Belakang", pageIndex: pages.length, level: 1 });
+  pages.push({ type: "backcover" });
+
+  return { pages, chapters };
+}
+
+function openBookInReader(bookId) {
+  const book = state.books.find((b) => b.id === bookId);
+  if (!book) return;
+
+  state.activeBook = book;
+  const paginated = paginateBookBlocks(book);
+  state.pages = paginated.pages;
+  state.chapters = paginated.chapters;
+
+  const saved = state.progressMap[book.id];
+  state.currentSpread = saved && typeof saved.spread === "number" ? saved.spread : 0;
+
+  syncBookUrlParam(book.id);
+
+  document.getElementById("reader-book-title").textContent = book.judul;
+  document.getElementById("toc-drawer-book-title").textContent = book.judul;
+  document.getElementById("toc-author-label").textContent = book.penulis;
+  document.getElementById("toc-date-label").textContent = book.tanggal;
+
+  document.getElementById("view-catalog").classList.add("hidden");
+  document.getElementById("view-reader").classList.remove("hidden");
+  window.scrollTo({ top: 0, behavior: "instant" });
+
+  applyReaderPrefs();
+  renderTocDrawer();
+  renderBookSpread("none");
+}
+
+function closeReaderToCatalog() {
+  syncBookUrlParam(null);
+  setMobileSettingsOpen(false);
+  document.getElementById("view-reader").classList.add("hidden");
+  document.getElementById("view-catalog").classList.remove("hidden");
+  renderCatalog();
+}
+
+function buildBookShareUrl(bookId) {
+  const baseUrl = window.location.href.split("#")[0].split("?")[0];
+  const params = new URLSearchParams();
+  params.set("book", bookId);
+  if (state.gasUrl && (!DEFAULT_WEB_APP_URL || state.gasUrl !== DEFAULT_WEB_APP_URL.trim())) {
+    params.set("db", state.gasUrl);
+  }
+  return `${baseUrl}?${params.toString()}`;
+}
+
+function syncBookUrlParam(bookId) {
+  try {
+    const url = new URL(window.location.href);
+    if (bookId) {
+      url.searchParams.set("book", bookId);
+      if (state.gasUrl && (!DEFAULT_WEB_APP_URL || state.gasUrl !== DEFAULT_WEB_APP_URL.trim())) {
+        url.searchParams.set("db", state.gasUrl);
+      }
+    } else {
+      url.searchParams.delete("book");
+      url.searchParams.delete("db");
+    }
+    window.history.replaceState({}, "", url.toString());
+  } catch (e) {}
+}
+
+function handleInitialDeepLink() {
+  if (state.initialDeepLinkHandled) return;
+  state.initialDeepLinkHandled = true;
+
+  if (state.pendingBookId) {
+    const found = state.books.find((b) => b.id === state.pendingBookId);
+    if (found) {
+      openBookInReader(found.id);
+    }
+  }
+}
+
+function openShareModal(bookId) {
+  const book = state.books.find((b) => b.id === bookId) || state.activeBook;
+  if (!book) return;
+
+  const shareUrl = buildBookShareUrl(book.id);
+  document.getElementById("share-modal-title").textContent = book.judul;
+  document.getElementById("share-url-input").value = shareUrl;
+
+  const waText = encodeURIComponent(`Baca risalah "${book.judul}" di Pustaka Digital:\n${shareUrl}`);
+  document.getElementById("btn-share-whatsapp").href = `https://wa.me/?text=${waText}`;
+
+  document.getElementById("share-modal").classList.remove("hidden");
+}
+
+function closeShareModal() {
+  document.getElementById("share-modal").classList.add("hidden");
+}
+
+function getTotalSpreads() {
+  if (state.isMobile) {
+    return state.pages.length;
+  }
+  const innerCount = Math.max(0, state.pages.length - 1);
+  return 1 + Math.ceil(innerCount / 2);
+}
+
+function spreadIndexForPage(pageIndex) {
+  if (state.isMobile) return pageIndex;
+  if (pageIndex <= 0) return 0;
+  return Math.ceil(pageIndex / 2);
+}
+
+function renderSingleBlock(block) {
+  if (isHeadingBlock(block)) {
+    const level = detectHeadingLevel(block);
+    if (level === 3) {
+      return `
+        <div class="pt-0.5 pb-0.5 pl-6 sm:pl-8">
+          <h4 class="font-serif-display text-sm sm:text-[15px] font-semibold dynamic-text-color leading-snug">
+            ${escapeHtml(block.text)}
+          </h4>
+        </div>
+      `;
+    }
+    if (level === 2) {
+      return `
+        <div class="pt-0.5 pb-1 pl-3 sm:pl-4 border-b border-[#C5A059]/30">
+          <h3 class="font-serif-display text-[15px] sm:text-base font-bold dynamic-text-color leading-snug">
+            ${escapeHtml(block.text)}
+          </h3>
+        </div>
+      `;
+    }
+    return `
+      <div class="pt-1 pb-1 border-b border-[#C5A059]/45">
+        <h2 class="font-serif-display text-base sm:text-lg font-bold dynamic-text-color leading-snug">
+          ${escapeHtml(block.text)}
+        </h2>
+      </div>
+    `;
+  }
+  if (block.type === "arabic") {
+    return `
+      <div dir="rtl" lang="ar"
+        class="my-2 p-3.5 sm:p-4 rounded-xl book-arabic-box border-r-4 border-[#C5A059] font-arabic book-arabic-text text-right dynamic-text-color selectable-text">
+        ${escapeHtml(block.text)}
+      </div>
+    `;
+  }
+  if (block.type === "quote") {
+    return `
+      <blockquote class="pl-3.5 border-l-2 border-[#C5A059] italic font-serif-book book-body-text dynamic-text-color opacity-90 selectable-text">
+        ${escapeHtml(block.text)}
+      </blockquote>
+    `;
+  }
+  if (block.type === "list") {
+    const itemsHtml = (block.items || [])
+      .map(
+        (item, i) => `
+          <li class="flex items-start gap-2.5">
+            <span class="w-5 h-5 rounded-full bg-[#133A2A] text-[#E2C78E] text-[10px] font-bold flex items-center justify-center shrink-0 mt-1">
+              ${i + 1}
+            </span>
+            <span class="font-serif-book book-body-text dynamic-text-color selectable-text">${escapeHtml(item)}</span>
+          </li>
+        `
+      )
+      .join("");
+    return `<ol class="space-y-1.5 my-1">${itemsHtml}</ol>`;
+  }
+  if (block.type === "closing") {
+    return `
+      <div class="mt-4 pt-3 border-t border-[#C5A059]/40 text-center space-y-1">
+        <p class="font-serif-display italic font-semibold text-base dynamic-text-color">
+          ${escapeHtml(block.text)}
+        </p>
+        ${
+          block.location
+            ? `<p class="text-xs opacity-80 font-serif-book dynamic-text-color">${escapeHtml(block.location)}</p>`
+            : ""
+        }
+      </div>
+    `;
+  }
+  return `
+    <p class="font-serif-book book-body-text dynamic-text-color text-justify leading-relaxed selectable-text">
+      ${escapeHtml(block.text)}
+    </p>
+  `;
+}
+
+function renderPaperPageHtml(pageObj, side) {
+  const book = state.activeBook;
+
+  if (!pageObj) {
+    return `
+      <div class="h-full min-h-[500px] sm:min-h-[600px] custom-paper-surface ${
+      side === "left" ? "page-left-spine rounded-l-2xl" : "page-right-spine rounded-r-2xl"
+    } p-5 sm:p-9 flex flex-col justify-between">
+        <div></div>
+        <div class="text-center opacity-50 font-serif-display text-xs tracking-widest uppercase dynamic-text-color">
+          — Akhir Risalah —
+        </div>
+        <div></div>
+      </div>
+    `;
+  }
+
+  if (pageObj.type === "backcover") {
+    const coverClass = getCoverThemeClass(book.warna_sampul);
+    return `
+      <div class="h-full min-h-[500px] sm:min-h-[600px] ${coverClass} text-[#FAF6EE] rounded-2xl md:rounded-l-none md:rounded-r-2xl p-5 sm:p-10 flex flex-col justify-between border-2 border-[#C5A059]/60">
+        <div class="border border-[#C5A059]/45 rounded-xl p-5 sm:p-6 h-full flex flex-col justify-between">
+          <div class="space-y-2">
+            <span class="text-[10px] uppercase tracking-[0.25em] text-[#C5A059] font-semibold">
+              Penutup Risalah
+            </span>
+            <h3 class="font-serif-display text-xl sm:text-2xl font-bold text-[#FAF6EE]">
+              ${escapeHtml(book.judul)}
+            </h3>
+          </div>
+
+          <p class="font-serif-book text-sm sm:text-base text-[#E2C78E]/90 leading-relaxed">
+            ${escapeHtml(book.ringkasan || "Semoga risalah ini menjadi ilmu yang bermanfaat dan pemberat timbangan amal saleh.")}
+          </p>
+
+          <div class="pt-4 border-t border-[#C5A059]/30 flex items-center justify-between text-xs text-[#E2C78E]/80">
+            <span>${escapeHtml(book.penulis)}</span>
+            <button type="button" onclick="closeReaderToCatalog()"
+              class="px-3.5 py-1.5 rounded-xl bg-[#C5A059] text-[#133A2A] font-bold hover:bg-[#d4b068] transition">
+              Kembali ke Katalog
+            </button>
+          </div>
+        </div>
+      </div>
+    `;
+  }
+
+  const spineClass =
+    side === "left"
+      ? "page-left-spine rounded-l-2xl"
+      : side === "right"
+      ? "page-right-spine rounded-r-2xl"
+      : "rounded-2xl";
+
+  const contentHtml = (pageObj.blocks || []).map(renderSingleBlock).join("");
+
+  return `
+    <div class="h-full min-h-[500px] sm:min-h-[600px] custom-paper-surface ${spineClass} p-5 sm:p-9 flex flex-col justify-between relative">
+      <div class="flex items-center justify-between text-[10px] uppercase tracking-wider opacity-75 pb-2.5 mb-3 border-b border-[#C5A059]/35 dynamic-text-color">
+        <span class="truncate max-w-[68%] font-semibold">${escapeHtml(book.judul)}</span>
+        <span class="truncate max-w-[30%]">${escapeHtml(book.kategori)}</span>
+      </div>
+
+      <div class="flex-1 space-y-2.5 overflow-y-auto custom-scroll pr-1">
+        ${contentHtml}
+      </div>
+
+      <div class="pt-2.5 mt-3 border-t border-[#C5A059]/35 flex items-center justify-between text-xs opacity-80 font-serif-book dynamic-text-color">
+        <span>Pustaka Digital</span>
+        <span class="font-semibold">Halaman ${pageObj.pageNumber}</span>
+      </div>
+    </div>
+  `;
+}
+
+function renderBookSpread(direction = "none") {
+  const stage = document.getElementById("book-stage");
+  const book = state.activeBook;
+  if (!stage || !book) return;
+
+  const totalSpreads = getTotalSpreads();
+  state.currentSpread = Math.max(0, Math.min(state.currentSpread, totalSpreads - 1));
+
+  const animClass =
+    direction === "next"
+      ? "animate-flip-next"
+      : direction === "prev"
+      ? "animate-flip-prev"
+      : "";
+
+  if (state.currentSpread === 0) {
+    const coverClass = getCoverThemeClass(book.warna_sampul);
+    stage.innerHTML = `
+      <div class="max-w-md mx-auto ${animClass}">
+        <div class="${coverClass} text-[#FAF6EE] rounded-r-3xl rounded-l-lg p-5 sm:p-7 book-shadow border-2 border-[#C5A059]/65 min-h-[500px] sm:min-h-[580px] flex flex-col justify-between relative overflow-hidden">
+          <div class="border border-[#C5A059]/50 rounded-2xl p-6 sm:p-8 flex-1 flex flex-col justify-between">
+            <div class="flex items-center justify-between gap-2">
+              <span class="px-3 py-1 rounded-full bg-[#0C271C]/80 border border-[#C5A059]/40 text-[#E2C78E] text-[11px] font-semibold">
+                ${escapeHtml(book.kategori)}
+              </span>
+              <span class="text-xs text-[#C5A059] font-serif-display">❖</span>
+            </div>
+
+            <div class="my-6 space-y-4">
+              <div class="w-12 h-0.5 bg-[#C5A059]"></div>
+              <h1 class="font-serif-display text-2xl sm:text-3xl font-bold leading-tight text-[#FAF6EE]">
+                ${escapeHtml(book.judul)}
+              </h1>
+              ${
+                book.subjudul
+                  ? `<p class="font-serif-book text-sm sm:text-base text-[#E2C78E]/90 leading-relaxed">
+                      ${escapeHtml(book.subjudul)}
+                    </p>`
+                  : ""
+              }
+            </div>
+
+            <div class="space-y-4 pt-4 border-t border-[#C5A059]/30">
+              <div class="text-xs text-[#E2C78E]/85 space-y-0.5">
+                <p class="font-semibold text-[#FAF6EE]">${escapeHtml(book.penulis)}</p>
+                ${book.tanggal ? `<p>${escapeHtml(book.tanggal)}</p>` : ""}
+              </div>
+
+              <button type="button" onclick="goNextSpread()"
+                class="w-full py-3 rounded-xl bg-[#C5A059] hover:bg-[#d4b068] text-[#133A2A] font-bold text-sm transition shadow-lg">
+                Mulai Membaca &rarr;
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    `;
+  } else if (state.isMobile) {
+    const pageObj = state.pages[state.currentSpread];
+    stage.innerHTML = `
+      <div class="max-w-lg mx-auto book-shadow rounded-2xl ${animClass}">
+        ${renderPaperPageHtml(pageObj, "single")}
+      </div>
+    `;
+  } else {
+    const leftIdx = state.currentSpread * 2 - 1;
+    const rightIdx = state.currentSpread * 2;
+    const leftPage = state.pages[leftIdx];
+    const rightPage = state.pages[rightIdx];
+
+    stage.innerHTML = `
+      <div class="grid grid-cols-2 book-shadow rounded-2xl paper-stack-left paper-stack-right ${animClass}">
+        <div class="border-r border-black/15">
+          ${renderPaperPageHtml(leftPage, "left")}
+        </div>
+        <div>
+          ${renderPaperPageHtml(rightPage, "right")}
+        </div>
+      </div>
+    `;
+  }
+
+  updateReaderControls();
+  saveReadingProgress();
+}
+
+function updateReaderControls() {
+  const totalSpreads = getTotalSpreads();
+  const prevBtn = document.getElementById("btn-prev");
+  const nextBtn = document.getElementById("btn-next");
+  const nextLabel = document.getElementById("btn-next-label");
+  const indicator = document.getElementById("page-indicator");
+  const progressFill = document.getElementById("progress-fill");
+  const progressPercent = document.getElementById("progress-percent");
+
+  prevBtn.disabled = state.currentSpread <= 0;
+  nextBtn.disabled = state.currentSpread >= totalSpreads - 1;
+
+  if (state.currentSpread === 0) {
+    nextLabel.textContent = "Buka Buku";
+    indicator.textContent = "Sampul Depan";
+  } else {
+    nextLabel.textContent = "Berikutnya";
+    if (state.isMobile) {
+      indicator.textContent = `Halaman ${state.currentSpread} / ${totalSpreads - 1}`;
+    } else {
+      const leftNum = state.currentSpread * 2 - 1;
+      const rightNum = Math.min(state.currentSpread * 2, state.pages.length - 1);
+      indicator.textContent = `Hal. ${leftNum}–${rightNum} dari ${state.pages.length - 1}`;
+    }
+  }
+
+  const pct =
+    totalSpreads <= 1
+      ? 100
+      : Math.round((state.currentSpread / (totalSpreads - 1)) * 100);
+  progressFill.style.width = `${pct}%`;
+  progressPercent.textContent = `${pct}%`;
+
+  updateBookmarkButtonState();
+}
+
+function saveReadingProgress() {
+  if (!state.activeBook) return;
+  const totalSpreads = getTotalSpreads();
+  const pct =
+    totalSpreads <= 1
+      ? 100
+      : Math.round((state.currentSpread / (totalSpreads - 1)) * 100);
+
+  state.progressMap[state.activeBook.id] = {
+    spread: state.currentSpread,
+    percent: pct,
+    updatedAt: Date.now()
+  };
+  savePersistedState();
+}
+
+function goNextSpread() {
+  const totalSpreads = getTotalSpreads();
+  if (state.currentSpread < totalSpreads - 1) {
+    state.currentSpread++;
+    renderBookSpread("next");
+  }
+}
+
+function goPrevSpread() {
+  if (state.currentSpread > 0) {
+    state.currentSpread--;
+    renderBookSpread("prev");
+  }
+}
+
+function goToPageIndex(pageIndex) {
+  state.currentSpread = spreadIndexForPage(pageIndex);
+  renderBookSpread("next");
+  closeTocDrawer();
+}
+
+function changeFontLevel(delta) {
+  const nextLevel = Math.max(-3, Math.min(3, state.fontLevel + delta));
+  if (nextLevel === state.fontLevel) {
+    showToast(delta < 0 ? "Batas minimal ukuran huruf (3x perkecil)." : "Batas maksimal ukuran huruf (3x perbesar).");
+    return;
+  }
+  state.fontLevel = nextLevel;
+  applyReaderPrefs();
+}
+
+function resetFontLevel() {
+  state.fontLevel = 0;
+  applyReaderPrefs();
+  showToast("Ukuran huruf dikembalikan ke normal.");
+}
+
+function applyReaderPrefs() {
+  const stage = document.getElementById("book-stage");
+  if (!stage) return;
+
+  for (let lvl = -3; lvl <= 3; lvl++) {
+    stage.classList.remove(`text-level-${lvl}`);
+  }
+  stage.classList.add(`text-level-${state.fontLevel}`);
+
+  document.documentElement.style.setProperty("--reader-bg-color", state.themeColor);
+  document.documentElement.style.setProperty("--reader-font-color", state.fontColor);
+
+  if (DARK_BG_COLORS.includes(state.themeColor.toLowerCase())) {
+    stage.classList.add("dark-theme");
+  } else {
+    stage.classList.remove("dark-theme");
+  }
+
+  const levelText = state.fontLevel === 0 ? "A" : (state.fontLevel > 0 ? `+${state.fontLevel}` : `${state.fontLevel}`);
+  document.querySelectorAll(".btn-font-reset").forEach((btn) => {
+    btn.textContent = levelText;
+  });
+  const mobileBadge = document.getElementById("mobile-font-level-badge");
+  if (mobileBadge) {
+    mobileBadge.textContent = state.fontLevel === 0 ? "Normal" : `Level ${levelText}`;
+  }
+
+  document.querySelectorAll(".btn-font-dec").forEach((btn) => {
+    btn.disabled = state.fontLevel <= -3;
+    btn.classList.toggle("opacity-40", state.fontLevel <= -3);
+  });
+  document.querySelectorAll(".btn-font-inc").forEach((btn) => {
+    btn.disabled = state.fontLevel >= 3;
+    btn.classList.toggle("opacity-40", state.fontLevel >= 3);
+  });
+
+  document.querySelectorAll(".theme-swatch-btn").forEach((btn) => {
+    const isActive = (btn.getAttribute("data-bg") || "").toLowerCase() === state.themeColor.toLowerCase();
+    if (isActive) {
+      btn.classList.add("border-[#C5A059]", "scale-110", "ring-2", "ring-[#C5A059]/60");
+      btn.classList.remove("border-transparent");
+    } else {
+      btn.classList.remove("border-[#C5A059]", "scale-110", "ring-2", "ring-[#C5A059]/60");
+      btn.classList.add("border-transparent");
+    }
+  });
+
+  document.querySelectorAll(".font-swatch-btn").forEach((btn) => {
+    const isActive = (btn.getAttribute("data-fg") || "").toLowerCase() === state.fontColor.toLowerCase();
+    if (isActive) {
+      btn.classList.add("border-[#C5A059]", "scale-110", "ring-2", "ring-[#C5A059]/60");
+      btn.classList.remove("border-transparent");
+    } else {
+      btn.classList.remove("border-[#C5A059]", "scale-110", "ring-2", "ring-[#C5A059]/60");
+      btn.classList.add("border-transparent");
+    }
+  });
+
+  savePersistedState();
+}
+
+function setMobileSettingsOpen(isOpen) {
+  state.mobileSettingsOpen = Boolean(isOpen);
+  const drawer = document.getElementById("mobile-right-settings-drawer");
+  const arrow = document.getElementById("mobile-settings-toggle-arrow");
+  if (!drawer || !arrow) return;
+
+  if (state.mobileSettingsOpen) {
+    drawer.classList.remove("hidden");
+    arrow.textContent = "▶";
+  } else {
+    drawer.classList.add("hidden");
+    arrow.textContent = "◀";
+  }
+}
+
+function toggleBookmark() {
+  if (!state.activeBook) return;
+  const bookId = state.activeBook.id;
+  const list = state.bookmarksMap[bookId] || [];
+  const current = state.currentSpread;
+
+  const idx = list.indexOf(current);
+  if (idx >= 0) {
+    list.splice(idx, 1);
+    showToast("Penanda halaman dihapus.");
+  } else {
+    list.push(current);
+    list.sort((a, b) => a - b);
+    showToast("Halaman berhasil ditandai.");
+  }
+
+  state.bookmarksMap[bookId] = list;
+  savePersistedState();
+  updateBookmarkButtonState();
+  renderTocDrawer();
+}
+
+function updateBookmarkButtonState() {
+  if (!state.activeBook) return;
+  const list = state.bookmarksMap[state.activeBook.id] || [];
+  const isMarked = list.includes(state.currentSpread);
+
+  document.querySelectorAll(".bookmark-icon-svg").forEach((icon) => {
+    icon.setAttribute("fill", isMarked ? "currentColor" : "none");
+  });
+  document.querySelectorAll(".bookmark-label-txt").forEach((label) => {
+    label.textContent = isMarked ? "Ditandai" : "Tandai";
+  });
+}
+
+function renderTocDrawer() {
+  if (!state.activeBook) return;
+
+  // Sesuaikan warna sidebar Daftar Isi dengan warna sampul buku aktif
+  const tocDrawer = document.getElementById("toc-drawer");
+  if (tocDrawer) {
+    tocDrawer.classList.remove("cover-emerald", "cover-navy", "cover-burgundy", "cover-amber", "cover-teal");
+    tocDrawer.classList.add(getCoverThemeClass(state.activeBook.warna_sampul));
+  }
+
+  const tocList = document.getElementById("toc-list");
+  tocList.innerHTML = state.chapters
+    .map((ch) => {
+      const level = ch.level || 1;
+      const levelClass =
+        level === 3
+          ? "pl-11 text-[11px] sm:text-xs text-[#FAF6EE]/80 font-normal"
+          : level === 2
+          ? "pl-7 text-xs sm:text-[13px] text-[#FAF6EE]/90 font-normal"
+          : "pl-3 text-xs sm:text-sm text-[#FAF6EE] font-semibold";
+
+      return `
+        <button type="button" data-page-idx="${ch.pageIndex}"
+          class="toc-item-btn w-full text-left pr-3 py-1.5 rounded-lg ${levelClass} hover:text-[#E2C78E] leading-snug transition flex items-start justify-between gap-2">
+          <span class="line-clamp-2">${escapeHtml(ch.title)}</span>
+          <span class="text-[10px] text-[#C5A059] shrink-0 pt-0.5">Hal. ${ch.pageIndex}</span>
+        </button>
+      `;
+    })
+    .join("");
+
+  tocList.querySelectorAll(".toc-item-btn").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const pIdx = parseInt(btn.getAttribute("data-page-idx"), 10) || 0;
+      goToPageIndex(pIdx);
+    });
+  });
+
+  const bookmarks = state.bookmarksMap[state.activeBook.id] || [];
+  const bmSec = document.getElementById("toc-bookmarks-section");
+  const bmList = document.getElementById("toc-bookmarks-list");
+
+  if (bookmarks.length > 0) {
+    bmSec.classList.remove("hidden");
+    bmList.innerHTML = bookmarks
+      .map(
+        (sp) => `
+          <button type="button" data-bm-spread="${sp}"
+            class="bm-jump-btn px-2.5 py-1 rounded-lg bg-black/30 hover:bg-[#C5A059] text-[#E2C78E] hover:text-[#133A2A] border border-[#C5A059]/40 text-[11px] font-semibold transition">
+            Bagian #${sp}
+          </button>
+        `
+      )
+      .join("");
+
+    bmList.querySelectorAll(".bm-jump-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        state.currentSpread = parseInt(btn.getAttribute("data-bm-spread"), 10) || 0;
+        renderBookSpread("next");
+        closeTocDrawer();
+      });
+    });
+  } else {
+    bmSec.classList.add("hidden");
+  }
+}
+
+function openTocDrawer() {
+  renderTocDrawer();
+  document.getElementById("toc-overlay").classList.remove("hidden");
+}
+
+function closeTocDrawer() {
+  document.getElementById("toc-overlay").classList.add("hidden");
+}
+
+function openGasModal() {
+  document.getElementById("input-gas-url").value = state.gasUrl || "";
+  const sourceEl = document.getElementById("apps-script-source");
+  const textareaEl = document.getElementById("gas-script-textarea");
+  if (sourceEl && textareaEl) {
+    textareaEl.value = sourceEl.textContent.trim();
+  }
+  document.getElementById("gas-modal").classList.remove("hidden");
+}
+
+function closeGasModal() {
+  document.getElementById("gas-modal").classList.add("hidden");
+}
+
+function preventMobilePullToRefresh() {
+  let startY = 0;
+
+  document.addEventListener(
+    "touchstart",
+    (e) => {
+      if (e.touches.length === 1) {
+        startY = e.touches[0].clientY;
+      }
+    },
+    { passive: true }
+  );
+
+  document.addEventListener(
+    "touchmove",
+    (e) => {
+      if (window.innerWidth >= 768 || e.touches.length !== 1) return;
+      const currentY = e.touches[0].clientY;
+      const isPullingDown = currentY > startY;
+      const scrollableParent = e.target.closest(".overflow-y-auto");
+      const scrollTop = scrollableParent ? scrollableParent.scrollTop : (window.scrollY || document.documentElement.scrollTop || 0);
+
+      if (isPullingDown && scrollTop <= 0) {
+        e.preventDefault();
+      }
+    },
+    { passive: false }
+  );
+}
+
+function initTouchAndEdgeNavigation() {
+  const readerMain = document.getElementById("reader-main-area");
+  if (!readerMain) return;
+
+  let touchStartX = 0;
+  let touchStartY = 0;
+
+  readerMain.addEventListener(
+    "touchstart",
+    (e) => {
+      if (e.touches.length === 1) {
+        touchStartX = e.touches[0].clientX;
+        touchStartY = e.touches[0].clientY;
+      }
+    },
+    { passive: true }
+  );
+
+  readerMain.addEventListener(
+    "touchend",
+    (e) => {
+      if (e.changedTouches.length === 1) {
+        const dx = e.changedTouches[0].clientX - touchStartX;
+        const dy = e.changedTouches[0].clientY - touchStartY;
+        if (Math.abs(dx) > 55 && Math.abs(dx) > Math.abs(dy) * 1.4) {
+          if (dx < 0) goNextSpread();
+          else goPrevSpread();
+        }
+      }
+    },
+    { passive: true }
+  );
+
+  readerMain.addEventListener("click", (e) => {
+    if (e.target.closest("button, a, input, .selectable-text")) return;
+    const selection = window.getSelection();
+    if (selection && selection.toString().trim().length > 0) return;
+
+    const rect = readerMain.getBoundingClientRect();
+    const clickRatio = (e.clientX - rect.left) / rect.width;
+    if (clickRatio < 0.14) {
+      goPrevSpread();
+    } else if (clickRatio > 0.86) {
+      goNextSpread();
+    }
+  });
+}
+
+function initEventListeners() {
+  document.getElementById("catalog-search").addEventListener("input", (e) => {
+    state.searchQuery = e.target.value;
+    renderCatalog();
+  });
+
+  document.getElementById("btn-sync-sheets").addEventListener("click", () => {
+    loadBooksCatalog(true);
+  });
+
+  document.getElementById("btn-open-gas-modal").addEventListener("click", openGasModal);
+  document.getElementById("btn-close-gas-modal").addEventListener("click", closeGasModal);
+  document.getElementById("btn-cancel-gas-modal").addEventListener("click", closeGasModal);
+  document.getElementById("gas-modal-backdrop").addEventListener("click", closeGasModal);
+
+  document.getElementById("btn-copy-gas-code").addEventListener("click", () => {
+    const textarea = document.getElementById("gas-script-textarea");
+    textarea.select();
+    textarea.setSelectionRange(0, 99999);
+    try {
+      document.execCommand("copy");
+      showToast("Kode Google Apps Script berhasil disalin!");
+    } catch (err) {
+      showToast("Silakan salin kode secara manual.");
+    }
+  });
+
+  document.getElementById("btn-save-gas-url").addEventListener("click", () => {
+    const val = document.getElementById("input-gas-url").value.trim();
+    state.gasUrl = val;
+    try {
+      localStorage.setItem(STORAGE_KEYS.GAS_URL, val);
+    } catch (e) {}
+    closeGasModal();
+    loadBooksCatalog(true);
+  });
+
+  document.getElementById("btn-reset-gas-url").addEventListener("click", () => {
+    state.gasUrl = "";
+    try {
+      localStorage.removeItem(STORAGE_KEYS.GAS_URL);
+    } catch (e) {}
+    document.getElementById("input-gas-url").value = "";
+    closeGasModal();
+    loadBooksCatalog(true);
+  });
+
+  document.getElementById("btn-back-catalog").addEventListener("click", closeReaderToCatalog);
+  document.getElementById("btn-go-cover").addEventListener("click", () => {
+    state.currentSpread = 0;
+    renderBookSpread("prev");
+  });
+  document.getElementById("btn-prev").addEventListener("click", goPrevSpread);
+  document.getElementById("btn-next").addEventListener("click", goNextSpread);
+
+  document.querySelectorAll(".action-bookmark-btn").forEach((btn) => {
+    btn.addEventListener("click", toggleBookmark);
+  });
+
+  document.querySelectorAll(".action-share-reader").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      if (state.activeBook) openShareModal(state.activeBook.id);
+    });
+  });
+
+  document.getElementById("progress-track").addEventListener("click", (e) => {
+    const rect = e.currentTarget.getBoundingClientRect();
+    const ratio = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
+    const total = getTotalSpreads();
+    state.currentSpread = Math.round(ratio * (total - 1));
+    renderBookSpread("next");
+  });
+
+  document.querySelectorAll(".btn-font-dec").forEach((btn) => {
+    btn.addEventListener("click", () => changeFontLevel(-1));
+  });
+  document.querySelectorAll(".btn-font-reset").forEach((btn) => {
+    btn.addEventListener("click", resetFontLevel);
+  });
+  document.querySelectorAll(".btn-font-inc").forEach((btn) => {
+    btn.addEventListener("click", () => changeFontLevel(1));
+  });
+
+  document.querySelectorAll(".theme-swatch-btn").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const bg = (btn.getAttribute("data-bg") || "#ffffff").toLowerCase();
+      state.themeColor = bg;
+      if (DARK_BG_COLORS.includes(bg) && state.fontColor === "#000000") {
+        state.fontColor = "#ffffff";
+      } else if (!DARK_BG_COLORS.includes(bg) && state.fontColor === "#ffffff") {
+        state.fontColor = "#000000";
+      }
+      applyReaderPrefs();
+    });
+  });
+
+  document.querySelectorAll(".font-swatch-btn").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const fg = (btn.getAttribute("data-fg") || "#000000").toLowerCase();
+      state.fontColor = fg;
+      applyReaderPrefs();
+    });
+  });
+
+  const toggleMobileBtn = document.getElementById("btn-toggle-mobile-settings");
+  if (toggleMobileBtn) {
+    toggleMobileBtn.addEventListener("click", () => {
+      setMobileSettingsOpen(!state.mobileSettingsOpen);
+    });
+  }
+  const hideMobileBtn = document.getElementById("btn-hide-mobile-settings");
+  if (hideMobileBtn) {
+    hideMobileBtn.addEventListener("click", () => {
+      setMobileSettingsOpen(false);
+    });
+  }
+
+  document.getElementById("btn-close-share-modal").addEventListener("click", closeShareModal);
+  document.getElementById("btn-done-share-modal").addEventListener("click", closeShareModal);
+  document.getElementById("share-modal-backdrop").addEventListener("click", closeShareModal);
+  document.getElementById("btn-copy-share-url").addEventListener("click", () => {
+    const input = document.getElementById("share-url-input");
+    input.select();
+    input.setSelectionRange(0, 99999);
+    try {
+      document.execCommand("copy");
+      showToast("Tautan buku berhasil disalin!");
+    } catch (err) {
+      showToast("Silakan salin tautan pada kotak teks.");
+    }
+  });
+
+  document.getElementById("btn-open-toc").addEventListener("click", openTocDrawer);
+  document.getElementById("btn-close-toc").addEventListener("click", closeTocDrawer);
+  document.getElementById("toc-backdrop").addEventListener("click", closeTocDrawer);
+
+  document.addEventListener("keydown", (e) => {
+    const readerVisible = !document.getElementById("view-reader").classList.contains("hidden");
+    if (!readerVisible) return;
+    if (e.key === "ArrowRight") goNextSpread();
+    else if (e.key === "ArrowLeft") goPrevSpread();
+  });
+
+  window.addEventListener("resize", () => {
+    const mobileNow = window.innerWidth < 768;
+    if (mobileNow !== state.isMobile) {
+      state.isMobile = mobileNow;
+      if (!mobileNow) setMobileSettingsOpen(false);
+      if (state.activeBook) {
+        state.currentSpread = 0;
+        renderBookSpread("none");
+      }
+    }
+  });
+
+  preventMobilePullToRefresh();
+  initTouchAndEdgeNavigation();
+}
+
+window.addEventListener("DOMContentLoaded", () => {
+  const sourceEl = document.getElementById("apps-script-source");
+  const textareaEl = document.getElementById("gas-script-textarea");
+  if (sourceEl && textareaEl) {
+    textareaEl.value = sourceEl.textContent.trim();
+  }
+
+  loadPersistedState();
+  applyReaderPrefs();
+  initEventListeners();
+  loadBooksCatalog(false);
+});
