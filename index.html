@@ -42,11 +42,8 @@
               <span>Khazanah Risalah &amp; Kajian Ilmiah</span>
             </div>
             <h1 class="font-serif-display text-2xl sm:text-3xl lg:text-4xl font-bold text-[#FAF6EE] tracking-tight">
-              Pustaka Digital <span class="text-[#C5A059]">—</span> Katalog &amp; Pembaca Buku Interaktif
-            </h1>
-            <p class="mt-1.5 text-xs sm:text-sm text-[#E2C78E]/85 max-w-2xl leading-relaxed">
-              Koleksi risalah, kajian kitab klasik, dan catatan ilmu dalam format buku digital interaktif. Dikelola otomatis melalui Google Sheets &amp; Folder Google Docs Anda.
-            </p>
+              Buku Digital
+            </h1>            
           </div>
 
           <!-- Tombol Status & Pengaturan Database -->
@@ -456,9 +453,9 @@
             <span>Alur Kerja Otomatis Google Sheets + Docs</span>
           </h3>
           <ul class="space-y-1 text-xs text-[#3D3529] list-disc pl-5">
-            <li><strong>Kolom Identitas Otomatis:</strong> Membuat header <code>ID Dokumen | Judul Buku | Subjudul | Kategori | Penulis | Tanggal | Ringkasan | Warna Sampul | Urutan | Status</code> pada sheet <em>Katalog_Buku</em> beserta validasi dropdown.</li>
-            <li><strong>Deteksi File Docs Baru:</strong> Setiap file Google Docs di folder otomatis didaftarkan ke baris baru Spreadsheet.</li>
-            <li><strong>Share Link Otomatis:</strong> Tautan bagikan buku otomatis menyertakan alamat database (<code>?book=...&amp;db=...</code>) agar penerima langsung membuka buku tanpa pengaturan tambahan.</li>
+            <li><strong>20 Pilihan Warna Sampul Kontras:</strong> Dropdown kolom <code>Warna Sampul</code> mendukung 20 warna khas (<em>emerald, navy, burgundy, amber, teal, crimson, indigo, forest, plum, chocolate, slate, sapphire, olive, maroon, bronze, charcoal, cobalt, terracotta, mahogany, midnight</em>).</li>
+            <li><strong>Deteksi Bab &amp; Daftar Isi Otomatis:</strong> Mendukung Heading 2/3/4 Google Docs maupun penomoran bab otomatis (<code>A.</code>, <code>1.</code>, <code>1.1</code>).</li>
+            <li><strong>Share Link Otomatis:</strong> Tautan bagikan buku otomatis menyertakan alamat database agar penerima langsung membuka buku.</li>
           </ul>
         </div>
 
@@ -543,6 +540,13 @@
 const SPREADSHEET_ID = "1NHtLrvWBqZ5gWPWzkfOU9Tf7IHF1JoA0BKDfQoUrj0I";
 const SHEET_NAME = "Katalog_Buku";
 
+const COVER_COLOR_LIST = [
+  "emerald", "navy", "burgundy", "amber", "teal",
+  "crimson", "indigo", "forest", "plum", "chocolate",
+  "slate", "sapphire", "olive", "maroon", "bronze",
+  "charcoal", "cobalt", "terracotta", "mahogany", "midnight"
+];
+
 function onOpen() {
   SpreadsheetApp.getUi()
     .createMenu("Pustaka Digital")
@@ -570,7 +574,6 @@ function setupAndSyncCatalog() {
     "Status"
   ];
 
-  // Buat 10 kolom identitas buku secara otomatis jika belum tersedia
   if (sheet.getLastRow() === 0 || String(sheet.getRange(1, 1).getValue()).trim() !== "ID Dokumen") {
     sheet.getRange(1, 1, 1, headers.length).setValues([headers]);
     sheet.getRange(1, 1, 1, headers.length)
@@ -578,18 +581,18 @@ function setupAndSyncCatalog() {
       .setFontColor("#FAF6EE")
       .setFontWeight("bold");
     sheet.setFrozenRows(1);
-
-    const colorRule = SpreadsheetApp.newDataValidation()
-      .requireValueInList(["emerald", "navy", "burgundy", "amber", "teal"], true)
-      .build();
-    const statusRule = SpreadsheetApp.newDataValidation()
-      .requireValueInList(["Publish", "Draft"], true)
-      .build();
-    sheet.getRange("H2:H500").setDataValidation(colorRule);
-    sheet.getRange("J2:J500").setDataValidation(statusRule);
   }
 
-  // Kumpulkan ID Dokumen yang sudah terdaftar di Spreadsheet
+  // Perbarui dropdown validasi ke 20 warna sampul & status
+  const colorRule = SpreadsheetApp.newDataValidation()
+    .requireValueInList(COVER_COLOR_LIST, true)
+    .build();
+  const statusRule = SpreadsheetApp.newDataValidation()
+    .requireValueInList(["Publish", "Draft"], true)
+    .build();
+  sheet.getRange("H2:H500").setDataValidation(colorRule);
+  sheet.getRange("J2:J500").setDataValidation(statusRule);
+
   const lastRow = sheet.getLastRow();
   const existingIds = {};
   if (lastRow > 1) {
@@ -600,10 +603,8 @@ function setupAndSyncCatalog() {
     }
   }
 
-  // Pindai Folder Google Drive & tambahkan Google Docs baru otomatis
   const folder = DriveApp.getFolderById(FOLDER_ID);
   const files = folder.getFilesByType(MimeType.GOOGLE_DOCS);
-  const colors = ["emerald", "navy", "burgundy", "amber", "teal"];
   let nextOrder = Math.max(1, lastRow);
   const newRows = [];
 
@@ -614,7 +615,7 @@ function setupAndSyncCatalog() {
 
     const parsed = parseGoogleDocContent(fileId, file.getName());
     const updated = Utilities.formatDate(file.getLastUpdated(), Session.getScriptTimeZone(), "dd MMM yyyy");
-    const colorChoice = colors[(nextOrder - 1) % colors.length];
+    const colorChoice = COVER_COLOR_LIST[(nextOrder - 1) % COVER_COLOR_LIST.length];
 
     newRows.push([
       fileId,
@@ -654,6 +655,7 @@ function parseGoogleDocContent(docId, fallbackName) {
   const blocks = [];
   let subjudul = "";
   let ringkasan = "";
+  let titleCaptured = false;
   const arabicRegex = /[\u0600-\u06FF]/;
   const numChildren = body.getNumChildren();
 
@@ -666,8 +668,16 @@ function parseGoogleDocContent(docId, fallbackName) {
       if (!text) continue;
 
       const heading = p.getHeading();
+      const isFullBoldShort = (p.isBold() === true && text.length <= 120 && !arabicRegex.test(text));
+      const isNumberedSection = /^(BAB\s+[IVX0-9]+|[A-Z]\.|[IVX]+\.|\d+\.\d+|\d+\.)\s+/i.test(text) && text.length <= 120;
+
       if (heading === DocumentApp.ParagraphHeading.HEADING1) {
-        judul = text;
+        if (!titleCaptured && blocks.length === 0) {
+          judul = text;
+          titleCaptured = true;
+        } else {
+          blocks.push({ type: "h2", text: text });
+        }
       } else if (heading === DocumentApp.ParagraphHeading.HEADING2) {
         blocks.push({ type: "h2", text: text });
       } else if (heading === DocumentApp.ParagraphHeading.HEADING3) {
@@ -676,6 +686,14 @@ function parseGoogleDocContent(docId, fallbackName) {
         blocks.push({ type: "h4", text: text });
       } else if (arabicRegex.test(text) && text.length > 15) {
         blocks.push({ type: "arabic", text: text });
+      } else if ((isFullBoldShort || isNumberedSection) && blocks.length > 0) {
+        if (/^(\d+\.\d+|[a-z]\.)\s+/i.test(text)) {
+          blocks.push({ type: "h4", text: text });
+        } else if (/^\d+\.\s+/.test(text)) {
+          blocks.push({ type: "h3", text: text });
+        } else {
+          blocks.push({ type: "h2", text: text });
+        }
       } else {
         if (!subjudul && blocks.length === 0) subjudul = text;
         else if (!ringkasan) ringkasan = text;
