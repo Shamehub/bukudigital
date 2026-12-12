@@ -1,0 +1,2094 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Pustaka Digital — Katalog &amp; Pembaca Buku Interaktif</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Google Fonts: Amiri (Arab Klasik), Playfair Display & Crimson Pro (Sastra/Buku), Plus Jakarta Sans (UI) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400&family=Crimson+Pro:ital,wght@0,400;0,600;0,700;1,400&family=Playfair+Display:ital,wght@0,600;0,700;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+  <style>
+    :root {
+      --bg-catalog: #FAF8F5;
+      --emerald-deep: #133A2A;
+      --gold-antique: #C5A059;
+      --gold-light: #E2C78E;
+      --paper-cream: #FAF6EE;
+    }
+
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background-color: var(--bg-catalog);
+      color: #231F1A;
+      overflow-x: hidden;
+    }
+
+    .font-serif-display {
+      font-family: 'Playfair Display', Georgia, serif;
+    }
+
+    .font-serif-book {
+      font-family: 'Crimson Pro', Georgia, serif;
+    }
+
+    .font-arabic {
+      font-family: 'Amiri', 'Traditional Arabic', serif;
+      line-height: 2.15;
+    }
+
+    /* Custom Scrollbar */
+    .custom-scroll::-webkit-scrollbar {
+      width: 5px;
+      height: 5px;
+    }
+    .custom-scroll::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    .custom-scroll::-webkit-scrollbar-thumb {
+      background: rgba(197, 160, 89, 0.4);
+      border-radius: 9999px;
+    }
+    .custom-scroll::-webkit-scrollbar-thumb:hover {
+      background: rgba(197, 160, 89, 0.7);
+    }
+
+    /* Variasi Tema Sampul Buku (emerald, navy, burgundy, amber, teal) */
+    .cover-emerald {
+      background-color: #133A2A;
+      background-image:
+        radial-gradient(circle at 50% 35%, rgba(197, 160, 89, 0.18) 0%, transparent 65%),
+        url("data:image/svg+xml,%3Csvg width='72' height='72' viewBox='0 0 72 72' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' stroke='%23C5A059' stroke-width='0.75' stroke-opacity='0.14'%3E%3Cpath d='M36 0L46.5 25.5L72 36L46.5 46.5L36 72L25.5 46.5L0 36L25.5 25.5Z'/%3E%3Ccircle cx='36' cy='36' r='12'/%3E%3C/g%3E%3C/svg%3E");
+    }
+
+    .cover-navy {
+      background-color: #16263E;
+      background-image:
+        radial-gradient(circle at 50% 35%, rgba(197, 160, 89, 0.18) 0%, transparent 65%),
+        url("data:image/svg+xml,%3Csvg width='72' height='72' viewBox='0 0 72 72' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' stroke='%23C5A059' stroke-width='0.75' stroke-opacity='0.14'%3E%3Cpath d='M36 0L46.5 25.5L72 36L46.5 46.5L36 72L25.5 46.5L0 36L25.5 25.5Z'/%3E%3Ccircle cx='36' cy='36' r='12'/%3E%3C/g%3E%3C/svg%3E");
+    }
+
+    .cover-burgundy {
+      background-color: #4A1925;
+      background-image:
+        radial-gradient(circle at 50% 35%, rgba(197, 160, 89, 0.2) 0%, transparent 65%),
+        url("data:image/svg+xml,%3Csvg width='72' height='72' viewBox='0 0 72 72' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' stroke='%23C5A059' stroke-width='0.75' stroke-opacity='0.14'%3E%3Cpath d='M36 0L46.5 25.5L72 36L46.5 46.5L36 72L25.5 46.5L0 36L25.5 25.5Z'/%3E%3Ccircle cx='36' cy='36' r='12'/%3E%3C/g%3E%3C/svg%3E");
+    }
+
+    .cover-amber {
+      background-color: #5C3A16;
+      background-image:
+        radial-gradient(circle at 50% 35%, rgba(226, 199, 142, 0.22) 0%, transparent 65%),
+        url("data:image/svg+xml,%3Csvg width='72' height='72' viewBox='0 0 72 72' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' stroke='%23E2C78E' stroke-width='0.75' stroke-opacity='0.16'%3E%3Cpath d='M36 0L46.5 25.5L72 36L46.5 46.5L36 72L25.5 46.5L0 36L25.5 25.5Z'/%3E%3Ccircle cx='36' cy='36' r='12'/%3E%3C/g%3E%3C/svg%3E");
+    }
+
+    .cover-teal {
+      background-color: #134043;
+      background-image:
+        radial-gradient(circle at 50% 35%, rgba(197, 160, 89, 0.18) 0%, transparent 65%),
+        url("data:image/svg+xml,%3Csvg width='72' height='72' viewBox='0 0 72 72' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' stroke='%23C5A059' stroke-width='0.75' stroke-opacity='0.14'%3E%3Cpath d='M36 0L46.5 25.5L72 36L46.5 46.5L36 72L25.5 46.5L0 36L25.5 25.5Z'/%3E%3Ccircle cx='36' cy='36' r='12'/%3E%3C/g%3E%3C/svg%3E");
+    }
+
+    /* 3D Mini Book Card Effect */
+    .book-card-3d {
+      box-shadow:
+        -4px 0 0 rgba(0, 0, 0, 0.22) inset,
+        4px 4px 0 #EFE8D8,
+        6px 6px 0 #D8CEB8,
+        0 14px 28px -8px rgba(19, 58, 42, 0.28);
+      transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.35s ease;
+    }
+
+    .group:hover .book-card-3d {
+      transform: translateY(-6px) rotateY(-4deg);
+      box-shadow:
+        -4px 0 0 rgba(0, 0, 0, 0.22) inset,
+        5px 5px 0 #EFE8D8,
+        8px 8px 0 #D8CEB8,
+        0 22px 36px -8px rgba(19, 58, 42, 0.38);
+    }
+
+    /* Reader Mode Background & Realistic Book Effects */
+    .reader-stage-bg {
+      background-color: #181613;
+      background-image:
+        radial-gradient(circle at 50% 25%, rgba(19, 58, 42, 0.36), rgba(14, 13, 11, 0.96)),
+        url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23C5A059' fill-opacity='0.04'%3E%3Cpath d='M30 0l8.66 15H21.34L30 0zm0 60l8.66-15H21.34L30 60zM0 30l15-8.66v17.32L0 30zm60 0L45 21.34v17.32L60 30z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+    }
+
+    .book-wrapper {
+      perspective: 2200px;
+    }
+
+    .book-shadow {
+      box-shadow:
+        0 28px 60px -12px rgba(0, 0, 0, 0.78),
+        0 12px 24px -8px rgba(0, 0, 0, 0.6),
+        0 0 0 1px rgba(197, 160, 89, 0.28);
+    }
+
+    .page-left-spine {
+      background-image: linear-gradient(
+        to right,
+        rgba(0, 0, 0, 0.04) 0%,
+        rgba(0, 0, 0, 0) 6%,
+        rgba(0, 0, 0, 0) 90%,
+        rgba(0, 0, 0, 0.06) 96%,
+        rgba(0, 0, 0, 0.16) 100%
+      );
+    }
+
+    .page-right-spine {
+      background-image: linear-gradient(
+        to left,
+        rgba(0, 0, 0, 0.04) 0%,
+        rgba(0, 0, 0, 0) 6%,
+        rgba(0, 0, 0, 0) 90%,
+        rgba(0, 0, 0, 0.06) 96%,
+        rgba(0, 0, 0, 0.16) 100%
+      );
+    }
+
+    .dark-theme .page-left-spine {
+      background-image: linear-gradient(
+        to right,
+        rgba(0, 0, 0, 0.25) 0%,
+        rgba(0, 0, 0, 0) 7%,
+        rgba(0, 0, 0, 0) 90%,
+        rgba(0, 0, 0, 0.25) 96%,
+        rgba(0, 0, 0, 0.45) 100%
+      );
+    }
+
+    .dark-theme .page-right-spine {
+      background-image: linear-gradient(
+        to left,
+        rgba(0, 0, 0, 0.25) 0%,
+        rgba(0, 0, 0, 0) 7%,
+        rgba(0, 0, 0, 0) 90%,
+        rgba(0, 0, 0, 0.25) 96%,
+        rgba(0, 0, 0, 0.45) 100%
+      );
+    }
+
+    .paper-stack-left {
+      box-shadow:
+        -3px 0 0 #E6DEC8,
+        -4px 0 0 #C9BEA5,
+        -7px 0 0 #DFD6BE,
+        -8px 0 0 #BFB398,
+        -11px 2px 10px rgba(0, 0, 0, 0.35);
+    }
+
+    .paper-stack-right {
+      box-shadow:
+        3px 0 0 #E6DEC8,
+        4px 0 0 #C9BEA5,
+        7px 0 0 #DFD6BE,
+        8px 0 0 #BFB398,
+        11px 2px 10px rgba(0, 0, 0, 0.35);
+    }
+
+    .dark-theme .paper-stack-left {
+      box-shadow:
+        -3px 0 0 #262928,
+        -4px 0 0 #171918,
+        -7px 0 0 #222524,
+        -8px 0 0 #131514,
+        -11px 2px 10px rgba(0, 0, 0, 0.55);
+    }
+
+    .dark-theme .paper-stack-right {
+      box-shadow:
+        3px 0 0 #262928,
+        4px 0 0 #171918,
+        7px 0 0 #222524,
+        8px 0 0 #131514,
+        11px 2px 10px rgba(0, 0, 0, 0.55);
+    }
+
+    @keyframes flipNext {
+      0% { opacity: 0.35; transform: rotateY(-11deg) scale(0.985); }
+      100% { opacity: 1; transform: rotateY(0deg) scale(1); }
+    }
+
+    @keyframes flipPrev {
+      0% { opacity: 0.35; transform: rotateY(11deg) scale(0.985); }
+      100% { opacity: 1; transform: rotateY(0deg) scale(1); }
+    }
+
+    .animate-flip-next {
+      animation: flipNext 0.4s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    .animate-flip-prev {
+      animation: flipPrev 0.4s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    /* Typography Scale inside Reader */
+    .text-scale-sm .book-body-text { font-size: 0.92rem; line-height: 1.72; }
+    .text-scale-md .book-body-text { font-size: 1.03rem; line-height: 1.8; }
+    .text-scale-lg .book-body-text { font-size: 1.15rem; line-height: 1.88; }
+
+    .text-scale-sm .book-arabic-text { font-size: 1.35rem; }
+    .text-scale-md .book-arabic-text { font-size: 1.55rem; }
+    .text-scale-lg .book-arabic-text { font-size: 1.8rem; }
+
+    .selectable-text {
+      user-select: text;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col antialiased selection:bg-[#C5A059]/30">
+
+  <!-- GLOBAL TOAST NOTIFICATION -->
+  <div id="toast-msg"
+    class="fixed top-5 left-1/2 -translate-x-1/2 z-[70] pointer-events-none opacity-0 -translate-y-2 transition-all duration-300 bg-[#133A2A] text-[#FAF6EE] border border-[#C5A059] px-4 py-2.5 rounded-full shadow-2xl text-xs sm:text-sm flex items-center gap-2.5">
+    <span class="w-2 h-2 rounded-full bg-[#C5A059] shrink-0"></span>
+    <span id="toast-text">Notifikasi</span>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- VIEW 1: KATALOG BUKU (RAK PUSTAKA DIGITAL)                            -->
+  <!-- ===================================================================== -->
+  <div id="view-catalog" class="min-h-screen flex flex-col">
+    <!-- Elegant Library Header -->
+    <header class="bg-[#133A2A] text-[#FAF6EE] border-b-2 border-[#C5A059]/60 relative overflow-hidden">
+      <!-- Subtle geometric ornament -->
+      <div class="absolute inset-0 opacity-10 pointer-events-none"
+        style="background-image: url('data:image/svg+xml,%3Csvg width=\'80\' height=\'80\' viewBox=\'0 0 80 80\' xmlns=\'http://www.w3.org/2000/svg\'%3E%3Cg fill=\'none\' stroke=\'%23C5A059\' stroke-width=\'1\'%3E%3Cpath d=\'M40 0L51.7 28.3L80 40L51.7 51.7L40 80L28.3 51.7L0 40L28.3 28.3Z\'/%3E%3Ccircle cx=\'40\' cy=\'40\' r=\'14\'/%3E%3C/g%3E%3C/svg%3E');">
+      </div>
+
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 relative z-10">
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-5">
+          <!-- Brand & Title -->
+          <div>
+            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#0C271C] border border-[#C5A059]/40 text-[#E2C78E] text-xs font-medium mb-2.5">
+              <span class="w-1.5 h-1.5 rounded-full bg-[#C5A059]"></span>
+              <span>Khazanah Risalah &amp; Kajian Ilmiah</span>
+            </div>
+            <h1 class="font-serif-display text-2xl sm:text-3xl lg:text-4xl font-bold text-[#FAF6EE] tracking-tight">
+              Pustaka Digital <span class="text-[#C5A059]">—</span> Katalog &amp; Pembaca Buku Interaktif
+            </h1>
+            <p class="mt-1.5 text-xs sm:text-sm text-[#E2C78E]/85 max-w-2xl leading-relaxed">
+              Koleksi risalah, kajian kitab klasik, dan catatan ilmu dalam format buku digital interaktif. Dikelola otomatis melalui Google Sheets &amp; Folder Google Docs Anda.
+            </p>
+          </div>
+
+          <!-- Action Controls: Sync & Google Sheets + Docs Config -->
+          <div class="flex flex-wrap items-center gap-2.5 shrink-0">
+            <div id="data-source-badge"
+              class="px-3 py-2 rounded-xl bg-[#0C271C]/90 border border-[#C5A059]/30 text-xs text-[#E2C78E] flex items-center gap-2">
+              <span id="source-dot" class="w-2 h-2 rounded-full bg-amber-400"></span>
+              <span id="source-label">Belum Terhubung Database</span>
+            </div>
+
+            <button id="btn-sync-sheets" type="button"
+              class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#1B4D38] hover:bg-[#236147] text-[#FAF6EE] border border-[#C5A059]/45 text-xs sm:text-sm font-medium transition shadow-sm">
+              <span id="sync-icon" class="inline-block">↻</span>
+              <span>Sinkronkan Sheets</span>
+            </button>
+
+            <button id="btn-open-gas-modal" type="button"
+              class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#C5A059] hover:bg-[#d4b068] text-[#133A2A] font-semibold text-xs sm:text-sm transition shadow-md">
+              <span>⚙</span>
+              <span>Hubungkan Sheets + Docs</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Library Stats Bar -->
+        <div class="mt-6 pt-5 border-t border-[#C5A059]/25 flex flex-wrap items-center justify-between gap-4 text-xs sm:text-sm">
+          <div class="flex flex-wrap items-center gap-4 sm:gap-6">
+            <div class="flex items-center gap-2">
+              <span class="text-[#E2C78E]/75">Total Koleksi:</span>
+              <span id="stat-total-books" class="font-bold text-[#FAF6EE] bg-[#0C271C] px-2.5 py-0.5 rounded-md border border-[#C5A059]/30">0 Buku</span>
+            </div>
+            <div class="flex items-center gap-2">
+              <span class="text-[#E2C78E]/75">Kategori:</span>
+              <span id="stat-total-categories" class="font-bold text-[#FAF6EE] bg-[#0C271C] px-2.5 py-0.5 rounded-md border border-[#C5A059]/30">0 Topik</span>
+            </div>
+            <div class="flex items-center gap-2">
+              <span class="text-[#E2C78E]/75">Sedang Dibaca:</span>
+              <span id="stat-reading-count" class="font-bold text-[#C5A059] bg-[#0C271C] px-2.5 py-0.5 rounded-md border border-[#C5A059]/30">0 Buku</span>
+            </div>
+          </div>
+          <p class="text-[11px] sm:text-xs text-[#E2C78E]/70">
+            Klik salah satu sampul buku di bawah untuk mulai membaca
+          </p>
+        </div>
+      </div>
+    </header>
+
+    <!-- Filter & Search Toolbar -->
+    <section class="bg-white/80 backdrop-blur-sm border-b border-[#E5DEC9] sticky top-0 z-20">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5 flex flex-col md:flex-row md:items-center justify-between gap-3">
+        <!-- Category Filter Tabs -->
+        <div id="category-tabs" class="flex items-center gap-1.5 overflow-x-auto custom-scroll pb-1 md:pb-0">
+          <!-- Populated dynamically -->
+        </div>
+
+        <!-- Search Input -->
+        <div class="relative w-full md:w-72 shrink-0">
+          <input id="catalog-search" type="search" placeholder="Cari judul, penulis, atau topik..."
+            class="w-full pl-9 pr-3.5 py-2 rounded-xl bg-[#FAF8F5] border border-[#D8CEB8] focus:border-[#133A2A] focus:ring-2 focus:ring-[#133A2A]/15 outline-none text-xs sm:text-sm text-[#231F1A]" />
+          <svg class="w-4 h-4 text-[#8A7D68] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M17 11a6 6 0 11-12 0 6 6 0 0112 0z" />
+          </svg>
+        </div>
+      </div>
+    </section>
+
+    <!-- Main Catalog Content -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8">
+      <!-- Loading State -->
+      <div id="catalog-loading" class="hidden py-16 text-center space-y-3">
+        <div class="w-10 h-10 border-4 border-[#C5A059]/30 border-t-[#133A2A] rounded-full animate-spin mx-auto"></div>
+        <p class="text-xs sm:text-sm text-[#6E6352] font-medium">Memuat data katalog dari Google Sheets &amp; Docs...</p>
+      </div>
+
+      <!-- Error Banner (if fetch fails) -->
+      <div id="catalog-error-banner" class="hidden mb-6 p-4 rounded-2xl bg-red-50 border border-red-300 text-red-950 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div class="text-xs sm:text-sm">
+          <p class="font-semibold">Gagal memuat data dari Google Sheets + Docs</p>
+          <p id="catalog-error-detail" class="text-red-800 mt-0.5">Periksa kembali URL Web App Google Apps Script atau izin akses deployment Anda.</p>
+        </div>
+        <button type="button" onclick="openGasModal()"
+          class="px-3.5 py-1.5 rounded-xl bg-red-900 text-white text-xs font-medium hover:bg-red-800 transition shrink-0 self-start sm:self-center">
+          Periksa Konfigurasi
+        </button>
+      </div>
+
+      <!-- Setup Required State (When GAS URL is not configured yet) -->
+      <div id="catalog-setup-state" class="hidden py-14 px-6 rounded-3xl bg-white border border-[#E5DEC9] text-center max-w-2xl mx-auto shadow-sm space-y-4">
+        <div class="w-14 h-14 rounded-2xl bg-[#133A2A] text-[#C5A059] flex items-center justify-center mx-auto text-2xl shadow">
+          📚
+        </div>
+        <div class="space-y-1.5">
+          <h3 class="font-serif-display text-xl sm:text-2xl font-bold text-[#133A2A]">
+            Database Katalog Belum Dihubungkan
+          </h3>
+          <p class="text-xs sm:text-sm text-[#6E6352] max-w-lg mx-auto leading-relaxed">
+            Katalog ini menampilkan data murni dari <strong>Google Sheets &amp; Folder Google Docs</strong> Anda tanpa data contoh. Silakan pasang kode Apps Script dan masukkan URL Web App Anda untuk memuat daftar buku.
+          </p>
+        </div>
+        <div class="pt-2">
+          <button type="button" onclick="openGasModal()"
+            class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#133A2A] hover:bg-[#1B4D38] text-[#FAF6EE] border border-[#C5A059]/50 text-xs sm:text-sm font-semibold transition shadow">
+            <span>⚙</span>
+            <span>Hubungkan Google Sheets + Docs Sekarang</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Empty Catalog / Search State -->
+      <div id="catalog-empty" class="hidden py-16 text-center space-y-3">
+        <div class="w-14 h-14 rounded-2xl bg-[#EFE8D8] text-[#133A2A] flex items-center justify-center mx-auto text-2xl">
+          📖
+        </div>
+        <h3 id="catalog-empty-title" class="font-serif-display text-xl font-bold text-[#133A2A]">Belum ada buku ditemukan</h3>
+        <p id="catalog-empty-desc" class="text-xs sm:text-sm text-[#6E6352] max-w-md mx-auto">
+          Tidak ada judul yang sesuai dengan kata kunci pencarian atau belum ada dokumen berstatus Publish di Spreadsheet Anda.
+        </p>
+        <button id="btn-reset-filters" type="button" onclick="resetCatalogFilters()"
+          class="px-4 py-2 rounded-xl bg-[#133A2A] text-[#FAF6EE] text-xs font-medium hover:bg-[#1B4D38] transition">
+          Tampilkan Semua Kategori
+        </button>
+      </div>
+
+      <!-- Books Grid -->
+      <div id="catalog-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-7">
+        <!-- Book cards injected dynamically -->
+      </div>
+    </main>
+
+    <!-- Catalog Footer -->
+    <footer class="bg-white border-t border-[#E5DEC9] py-5 px-4 sm:px-6 text-center text-xs text-[#6E6352]">
+      <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-2">
+        <p>Pustaka Digital — Sistem Katalog &amp; Pembaca Buku Interaktif</p>
+        <p class="text-[#133A2A] font-medium">Kontrol Terpadu via Google Sheets + Google Docs</p>
+      </div>
+    </footer>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- VIEW 2: PEMBACA BUKU DIGITAL (INTERACTIVE FLIPBOOK READER)            -->
+  <!-- ===================================================================== -->
+  <div id="view-reader" class="hidden min-h-screen reader-stage-bg text-stone-200 flex flex-col">
+    <!-- Top Reader Header Bar -->
+    <header class="bg-[#111413]/90 backdrop-blur-md border-b border-[#C5A059]/30 px-3 sm:px-6 py-3 sticky top-0 z-30">
+      <div class="max-w-7xl mx-auto flex items-center justify-between gap-3">
+        <!-- Left: Back to Catalog & TOC -->
+        <div class="flex items-center gap-2 min-w-0">
+          <button id="btn-back-catalog" type="button"
+            class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-[#133A2A] hover:bg-[#1B4D38] text-[#FAF6EE] border border-[#C5A059]/45 text-xs sm:text-sm font-medium transition shrink-0">
+            <span>&larr;</span>
+            <span>Katalog</span>
+          </button>
+
+          <button id="btn-open-toc" type="button"
+            class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-stone-800/90 hover:bg-stone-700 text-stone-200 border border-stone-700 text-xs sm:text-sm font-medium transition shrink-0">
+            <span>☰</span>
+            <span class="hidden sm:inline">Daftar Isi</span>
+          </button>
+
+          <h2 id="reader-book-title" class="font-serif-display text-sm sm:text-base font-semibold text-[#E2C78E] truncate pl-1">
+            Judul Buku
+          </h2>
+        </div>
+
+        <!-- Right: Share, Font Size, Paper Theme & Bookmark -->
+        <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+          <!-- Share Book Link -->
+          <button id="btn-share-reader" type="button" title="Bagikan Tautan Buku Ini"
+            class="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-xl bg-[#133A2A] hover:bg-[#1B4D38] text-[#E2C78E] border border-[#C5A059]/45 text-xs font-medium transition">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z"/>
+            </svg>
+            <span class="hidden sm:inline">Bagikan</span>
+          </button>
+
+          <!-- Font Size -->
+          <div class="hidden md:flex items-center bg-stone-900/90 border border-stone-700/80 rounded-xl p-1 gap-0.5">
+            <button type="button" data-font="sm" class="font-btn px-2 py-1 rounded-lg text-xs font-semibold text-stone-400 hover:text-stone-200 transition">A-</button>
+            <button type="button" data-font="md" class="font-btn px-2 py-1 rounded-lg text-xs font-semibold bg-[#C5A059] text-[#133A2A] transition">A</button>
+            <button type="button" data-font="lg" class="font-btn px-2 py-1 rounded-lg text-xs font-semibold text-stone-400 hover:text-stone-200 transition">A+</button>
+          </div>
+
+          <!-- Paper Theme -->
+          <div class="flex items-center bg-stone-900/90 border border-stone-700/80 rounded-xl p-1 gap-1">
+            <button type="button" data-theme="cream" title="Kertas Krem" class="theme-btn w-6 h-6 rounded-lg bg-[#FAF6EE] border-2 border-[#C5A059] transition"></button>
+            <button type="button" data-theme="white" title="Putih Bersih" class="theme-btn w-6 h-6 rounded-lg bg-white border-2 border-transparent transition"></button>
+            <button type="button" data-theme="dark" title="Mode Malam" class="theme-btn w-6 h-6 rounded-lg bg-[#1C1F1E] border-2 border-transparent transition"></button>
+          </div>
+
+          <!-- Bookmark -->
+          <button id="btn-bookmark" type="button" title="Tandai Halaman"
+            class="inline-flex items-center gap-1 px-2.5 sm:px-3 py-1.5 rounded-xl bg-stone-800/90 hover:bg-stone-700 text-[#E2C78E] border border-[#C5A059]/35 text-xs font-medium transition">
+            <svg id="bookmark-icon" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z"/>
+            </svg>
+            <span id="bookmark-label" class="hidden sm:inline">Tandai</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Book Stage -->
+    <main class="flex-1 flex flex-col items-center justify-center px-3 sm:px-6 py-4 sm:py-6 relative overflow-hidden">
+      <div id="book-stage" class="book-wrapper w-full max-w-6xl mx-auto">
+        <!-- Rendered dynamically by JS -->
+      </div>
+    </main>
+
+    <!-- Bottom Reader Navigation & Progress Bar -->
+    <footer class="bg-[#111413]/95 backdrop-blur-md border-t border-[#C5A059]/30 px-4 sm:px-6 py-3">
+      <div class="max-w-4xl mx-auto space-y-2.5">
+        <!-- Progress Track -->
+        <div class="flex items-center gap-3">
+          <button id="btn-go-cover" type="button" class="text-[11px] text-stone-400 hover:text-[#E2C78E] transition shrink-0">
+            Sampul
+          </button>
+          <div id="progress-track" class="flex-1 h-2 bg-stone-800 rounded-full overflow-hidden cursor-pointer relative">
+            <div id="progress-fill" class="h-full bg-gradient-to-r from-[#133A2A] via-[#C5A059] to-[#E2C78E] rounded-full transition-all duration-300" style="width: 0%;"></div>
+          </div>
+          <span id="progress-percent" class="text-[11px] font-semibold text-[#C5A059] w-9 text-right shrink-0">0%</span>
+        </div>
+
+        <!-- Prev / Page Indicator / Next -->
+        <div class="flex items-center justify-between gap-3">
+          <button id="btn-prev" type="button"
+            class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-stone-800 hover:bg-stone-700 disabled:opacity-35 disabled:pointer-events-none text-stone-100 text-xs sm:text-sm font-medium border border-stone-700 transition">
+            <span>&larr;</span>
+            <span>Sebelumnya</span>
+          </button>
+
+          <div id="page-indicator" class="text-xs sm:text-sm font-serif-book text-[#E2C78E] text-center">
+            Sampul Depan
+          </div>
+
+          <button id="btn-next" type="button"
+            class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-[#133A2A] hover:bg-[#1B4D38] disabled:opacity-35 disabled:pointer-events-none text-[#FAF6EE] text-xs sm:text-sm font-semibold border border-[#C5A059]/50 transition">
+            <span id="btn-next-label">Buka Buku</span>
+            <span>&rarr;</span>
+          </button>
+        </div>
+      </div>
+    </footer>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- TABLE OF CONTENTS (DAFTAR ISI) SLIDE-OVER DRAWER                      -->
+  <!-- ===================================================================== -->
+  <div id="toc-overlay" class="fixed inset-0 z-50 hidden">
+    <div id="toc-backdrop" class="absolute inset-0 bg-black/65 backdrop-blur-sm"></div>
+    <aside id="toc-drawer"
+      class="relative w-80 sm:w-96 max-w-[88vw] h-full bg-[#132920] text-[#FAF6EE] border-r border-[#C5A059]/40 flex flex-col shadow-2xl">
+      <div class="p-5 border-b border-[#C5A059]/30 flex items-center justify-between">
+        <div>
+          <p class="text-[10px] uppercase tracking-[0.2em] text-[#C5A059] font-semibold">Navigasi Bab</p>
+          <h3 id="toc-drawer-book-title" class="font-serif-display text-base font-bold mt-0.5 line-clamp-2">Daftar Isi</h3>
+        </div>
+        <button id="btn-close-toc" type="button"
+          class="p-2 rounded-xl bg-[#0C1D16] hover:bg-[#1B4D38] text-[#E2C78E] text-xs transition">
+          ✕
+        </button>
+      </div>
+
+      <!-- Bookmarks inside TOC -->
+      <div id="toc-bookmarks-section" class="hidden px-5 py-3 bg-[#0C1D16]/80 border-b border-[#C5A059]/25">
+        <p class="text-[11px] font-semibold text-[#C5A059] mb-2">Halaman Ditandai</p>
+        <div id="toc-bookmarks-list" class="flex flex-wrap gap-1.5"></div>
+      </div>
+
+      <!-- Chapters List -->
+      <nav id="toc-list" class="flex-1 overflow-y-auto custom-scroll p-3 space-y-1">
+        <!-- Populated dynamically -->
+      </nav>
+
+      <!-- Author & Date Metadata -->
+      <div class="p-4 border-t border-[#C5A059]/25 bg-[#0C1D16]/60 text-[11px] text-[#E2C78E]/80 space-y-1">
+        <p id="toc-author-label" class="font-semibold text-[#FAF6EE]"></p>
+        <p id="toc-date-label"></p>
+      </div>
+    </aside>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL KONFIGURASI GOOGLE APPS SCRIPT (GOOGLE SHEETS + DOCS)           -->
+  <!-- ===================================================================== -->
+  <div id="gas-modal" class="fixed inset-0 z-[60] hidden flex items-center justify-center p-4">
+    <div id="gas-modal-backdrop" class="absolute inset-0 bg-black/65 backdrop-blur-sm"></div>
+
+    <div class="relative w-full max-w-2xl bg-[#FAF8F5] text-[#231F1A] rounded-2xl border-2 border-[#C5A059]/60 shadow-2xl overflow-hidden flex flex-col max-h-[90vh]">
+      <!-- Modal Header -->
+      <div class="bg-[#133A2A] text-[#FAF6EE] px-6 py-4 border-b border-[#C5A059]/40 flex items-center justify-between">
+        <div>
+          <p class="text-[11px] uppercase tracking-[0.2em] text-[#C5A059] font-semibold">Kontrol via Google Sheets + Docs</p>
+          <h2 class="font-serif-display text-xl font-bold mt-0.5">Hubungkan Spreadsheet &amp; Folder Docs</h2>
+        </div>
+        <button id="btn-close-gas-modal" type="button"
+          class="p-2 rounded-xl bg-[#0C271C] hover:bg-[#1B4D38] text-[#E2C78E] transition">
+          ✕
+        </button>
+      </div>
+
+      <!-- Modal Body -->
+      <div class="p-6 overflow-y-auto custom-scroll space-y-5 text-xs sm:text-sm">
+        <div>
+          <label for="input-gas-url" class="block font-semibold text-[#133A2A] mb-1.5">
+            URL Web App Google Apps Script
+          </label>
+          <input id="input-gas-url" type="url"
+            placeholder="https://script.google.com/macros/s/AKfycb.../exec"
+            class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-[#D8CEB8] focus:border-[#133A2A] focus:ring-2 focus:ring-[#133A2A]/15 outline-none text-xs sm:text-sm font-mono text-[#231F1A]" />
+          <p class="text-xs text-[#6E6352] mt-1.5">
+            Script sudah terhubung ke <strong>Folder Drive</strong> &amp; <strong>Google Sheets</strong> Anda. Kolom identitas buku akan dibuat otomatis dan setiap file Google Docs baru di folder otomatis masuk sebagai baris baru di Spreadsheet.
+          </p>
+        </div>
+
+        <!-- Cara Kerja Kontrol Sheets + Docs -->
+        <div class="p-4 rounded-xl bg-[#F3EDE0] border border-[#D8CEB8] space-y-2">
+          <h3 class="font-semibold text-[#133A2A] flex items-center gap-2">
+            <span>📊</span>
+            <span>Kolom Identitas Otomatis &amp; Kontrol Publikasi</span>
+          </h3>
+          <ul class="space-y-1 text-xs text-[#3D3529] list-disc pl-5">
+            <li><strong>Kolom Otomatis:</strong> Script otomatis membuat header <code>ID Dokumen | Judul Buku | Subjudul | Kategori | Penulis | Tanggal | Ringkasan | Warna Sampul | Urutan | Status</code> pada sheet <em>Katalog_Buku</em>.</li>
+            <li><strong>Deteksi File Baru:</strong> Setiap file Google Docs yang Anda simpan di folder otomatis didaftarkan ke baris baru Spreadsheet beserta judul &amp; ringkasannya.</li>
+            <li><strong>Kendali Penuh di Sheets:</strong> Anda bebas mengubah <em>Kategori</em>, <em>Warna Sampul</em> (<code>emerald</code>, <code>navy</code>, <code>burgundy</code>, <code>amber</code>, <code>teal</code>), <em>Urutan</em> tampil, atau mengganti <em>Status</em> menjadi <code>Draft</code> agar tidak tampil di web.</li>
+          </ul>
+        </div>
+
+        <!-- Kode Google Apps Script Siap Pakai -->
+        <div class="space-y-2">
+          <div class="flex items-center justify-between">
+            <span class="font-semibold text-[#133A2A] text-xs">Kode Google Apps Script (Salin ke script.google.com)</span>
+            <button id="btn-copy-gas-code" type="button"
+              class="px-3 py-1 rounded-lg bg-[#133A2A] hover:bg-[#1B4D38] text-[#FAF6EE] text-[11px] font-medium transition">
+              Salin Kode Script
+            </button>
+          </div>
+          <textarea id="gas-script-template" readonly rows="10"
+            class="w-full p-3 rounded-xl bg-[#181C1A] text-[#E2C78E] font-mono text-[11px] leading-relaxed border border-[#C5A059]/40 outline-none custom-scroll">var FOLDER_ID = "1eXJdxNR61w8vE768LzzM16K4Gdpw6rM1";
+var SPREADSHEET_ID = "1NHtLrvWBqZ5gWPWzkfOU9Tf7IHF1JoA0BKDfQoUrj0I";
+var SHEET_NAME = "Katalog_Buku";
+
+function onOpen() {
+  SpreadsheetApp.getUi()
+    .createMenu("Pustaka Digital")
+    .addItem("Sinkronkan Folder Docs Sekarang", "setupAndSyncCatalog")
+    .addToUi();
+}
+
+function setupAndSyncCatalog() {
+  var ss = SpreadsheetApp.openById(SPREADSHEET_ID);
+  var sheet = ss.getSheetByName(SHEET_NAME);
+  if (!sheet) {
+    sheet = ss.insertSheet(SHEET_NAME);
+  }
+
+  var headers = [
+    "ID Dokumen",
+    "Judul Buku",
+    "Subjudul",
+    "Kategori",
+    "Penulis",
+    "Tanggal",
+    "Ringkasan",
+    "Warna Sampul",
+    "Urutan",
+    "Status"
+  ];
+
+  // Buat kolom identitas buku secara otomatis jika belum ada
+  if (sheet.getLastRow() === 0 || String(sheet.getRange(1, 1).getValue()).trim() !== "ID Dokumen") {
+    sheet.getRange(1, 1, 1, headers.length).setValues([headers]);
+    sheet.getRange(1, 1, 1, headers.length)
+      .setBackground("#133A2A")
+      .setFontColor("#FAF6EE")
+      .setFontWeight("bold");
+    sheet.setFrozenRows(1);
+
+    // Tambahkan dropdown validasi untuk Warna Sampul & Status
+    var colorRule = SpreadsheetApp.newDataValidation()
+      .requireValueInList(["emerald", "navy", "burgundy", "amber", "teal"], true)
+      .build();
+    var statusRule = SpreadsheetApp.newDataValidation()
+      .requireValueInList(["Publish", "Draft"], true)
+      .build();
+    sheet.getRange("H2:H500").setDataValidation(colorRule);
+    sheet.getRange("J2:J500").setDataValidation(statusRule);
+  }
+
+  // Kumpulkan ID Dokumen yang sudah terdaftar di Spreadsheet
+  var lastRow = sheet.getLastRow();
+  var existingIds = {};
+  if (lastRow > 1) {
+    var idValues = sheet.getRange(2, 1, lastRow - 1, 1).getValues();
+    for (var r = 0; r < idValues.length; r++) {
+      var docId = String(idValues[r][0]).trim();
+      if (docId) existingIds[docId] = true;
+    }
+  }
+
+  // Pindai Folder Google Drive & tambahkan file Google Docs baru secara otomatis
+  var folder = DriveApp.getFolderById(FOLDER_ID);
+  var files = folder.getFilesByType(MimeType.GOOGLE_DOCS);
+  var colors = ["emerald", "navy", "burgundy", "amber", "teal"];
+  var nextOrder = lastRow;
+  var newRows = [];
+
+  while (files.hasNext()) {
+    var file = files.next();
+    var fileId = file.getId();
+    if (existingIds[fileId]) continue;
+
+    var parsed = parseGoogleDocContent(fileId, file.getName());
+    var updated = Utilities.formatDate(file.getLastUpdated(), Session.getScriptTimeZone(), "dd MMM yyyy");
+    var colorChoice = colors[(nextOrder - 1) % colors.length];
+
+    newRows.push([
+      fileId,
+      parsed.judul,
+      parsed.subjudul,
+      parsed.kategori,
+      "Tim Kajian Pustaka",
+      updated,
+      parsed.ringkasan || parsed.subjudul,
+      colorChoice,
+      nextOrder,
+      "Publish"
+    ]);
+    nextOrder++;
+  }
+
+  if (newRows.length > 0) {
+    sheet.getRange(lastRow + 1, 1, newRows.length, headers.length).setValues(newRows);
+    sheet.autoResizeColumns(1, headers.length);
+  }
+
+  return sheet;
+}
+
+function parseGoogleDocContent(docId, fallbackName) {
+  var doc = DocumentApp.openById(docId);
+  var body = doc.getBody();
+  var kategori = "Kajian & Risalah";
+  var judul = fallbackName || doc.getName();
+
+  var tagMatch = judul.match(/^\[([^\]]+)\]\s*(.+)$/);
+  if (tagMatch) {
+    kategori = tagMatch[1].trim();
+    judul = tagMatch[2].trim();
+  }
+
+  var blocks = [];
+  var subjudul = "";
+  var ringkasan = "";
+  var arabicRegex = /[\u0600-\u06FF]/;
+  var numChildren = body.getNumChildren();
+
+  for (var i = 0; i < numChildren; i++) {
+    var child = body.getChild(i);
+    var type = child.getType();
+    if (type === DocumentApp.ElementType.PARAGRAPH) {
+      var p = child.asParagraph();
+      var text = p.getText().trim();
+      if (!text) continue;
+      var heading = p.getHeading();
+      if (heading === DocumentApp.ParagraphHeading.HEADING1) {
+        judul = text;
+      } else if (heading === DocumentApp.ParagraphHeading.HEADING2 || heading === DocumentApp.ParagraphHeading.HEADING3) {
+        blocks.push({ type: "h2", text: text });
+      } else if (arabicRegex.test(text) && text.length > 15) {
+        blocks.push({ type: "arabic", text: text });
+      } else {
+        if (!subjudul && blocks.length === 0) subjudul = text;
+        else if (!ringkasan) ringkasan = text;
+        blocks.push({ type: "paragraph", text: text });
+      }
+    } else if (type === DocumentApp.ElementType.LIST_ITEM) {
+      var liText = child.asListItem().getText().trim();
+      if (liText) {
+        if (blocks.length > 0 && blocks[blocks.length - 1].type === "list") {
+          blocks[blocks.length - 1].items.push(liText);
+        } else {
+          blocks.push({ type: "list", items: [liText] });
+        }
+      }
+    }
+  }
+
+  return { judul: judul, subjudul: subjudul, kategori: kategori, ringkasan: ringkasan, blocks: blocks };
+}
+
+function doGet() {
+  var sheet = setupAndSyncCatalog();
+  var lastRow = sheet.getLastRow();
+  var books = [];
+
+  if (lastRow > 1) {
+    var rows = sheet.getRange(2, 1, lastRow - 1, 10).getValues();
+    rows.sort(function(a, b) {
+      return (Number(a[8]) || 9999) - (Number(b[8]) || 9999);
+    });
+
+    for (var i = 0; i < rows.length; i++) {
+      var row = rows[i];
+      var docId = String(row[0]).trim();
+      var status = String(row[9] || "Publish").trim();
+      if (!docId || status.toLowerCase() !== "publish") continue;
+
+      try {
+        var parsed = parseGoogleDocContent(docId, String(row[1]));
+        books.push({
+          id: docId,
+          judul: String(row[1] || parsed.judul).trim(),
+          subjudul: String(row[2] || parsed.subjudul).trim(),
+          kategori: String(row[3] || parsed.kategori).trim(),
+          penulis: String(row[4] || "Tim Kajian Pustaka").trim(),
+          tanggal: row[5] instanceof Date
+            ? Utilities.formatDate(row[5], Session.getScriptTimeZone(), "dd MMM yyyy")
+            : String(row[5] || "").trim(),
+          ringkasan: String(row[6] || parsed.ringkasan).trim(),
+          warna_sampul: String(row[7] || "emerald").trim().toLowerCase(),
+          urutan: Number(row[8]) || (i + 1),
+          status: status,
+          blocks: parsed.blocks
+        });
+      } catch (e) {
+        // Lewati jika file dokumen dihapus atau tidak dapat diakses
+      }
+    }
+  }
+
+  return ContentService
+    .createTextOutput(JSON.stringify({ books: books }))
+    .setMimeType(ContentService.MimeType.JSON);
+}</textarea>
+        </div>
+      </div>
+
+      <!-- Modal Footer -->
+      <div class="px-6 py-4 bg-white border-t border-[#E5DEC9] flex flex-wrap items-center justify-between gap-2">
+        <button id="btn-reset-gas-url" type="button"
+          class="px-3.5 py-2 rounded-xl border border-red-200 hover:bg-red-50 text-red-700 text-xs font-medium transition">
+          Putuskan Koneksi
+        </button>
+        <div class="flex items-center gap-2">
+          <button id="btn-cancel-gas-modal" type="button"
+            class="px-4 py-2 rounded-xl border border-[#D8CEB8] hover:bg-[#FAF8F5] text-xs sm:text-sm font-medium transition">
+            Batal
+          </button>
+          <button id="btn-save-gas-url" type="button"
+            class="px-5 py-2 rounded-xl bg-[#133A2A] hover:bg-[#1B4D38] text-[#FAF6EE] border border-[#C5A059]/50 text-xs sm:text-sm font-semibold transition shadow">
+            Simpan &amp; Muat Sheets
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL BAGIKAN JUDUL BUKU (SHARE LINK & WHATSAPP)                      -->
+  <!-- ===================================================================== -->
+  <div id="share-modal" class="fixed inset-0 z-[65] hidden flex items-center justify-center p-4">
+    <div id="share-modal-backdrop" class="absolute inset-0 bg-black/65 backdrop-blur-sm"></div>
+    <div class="relative w-full max-w-md bg-[#FAF8F5] text-[#231F1A] rounded-2xl border-2 border-[#C5A059]/60 shadow-2xl overflow-hidden">
+      <div class="bg-[#133A2A] text-[#FAF6EE] px-5 py-4 border-b border-[#C5A059]/40 flex items-center justify-between">
+        <div>
+          <p class="text-[10px] uppercase tracking-[0.2em] text-[#C5A059] font-semibold">Bagikan Risalah</p>
+          <h3 id="share-modal-title" class="font-serif-display text-base font-bold mt-0.5 line-clamp-1">Judul Buku</h3>
+        </div>
+        <button id="btn-close-share-modal" type="button"
+          class="p-1.5 rounded-lg bg-[#0C271C] hover:bg-[#1B4D38] text-[#E2C78E] text-xs transition">
+          ✕
+        </button>
+      </div>
+      <div class="p-5 space-y-4 text-xs sm:text-sm">
+        <p class="text-[#5C5141] leading-relaxed">
+          Salin tautan langsung di bawah ini agar pembaca dapat langsung membuka judul buku ini secara otomatis:
+        </p>
+        <div class="flex items-center gap-2">
+          <input id="share-url-input" type="text" readonly
+            class="flex-1 px-3 py-2.5 rounded-xl bg-white border border-[#D8CEB8] text-xs font-mono text-[#133A2A] outline-none" />
+          <button id="btn-copy-share-url" type="button"
+            class="px-4 py-2.5 rounded-xl bg-[#133A2A] hover:bg-[#1B4D38] text-[#FAF6EE] font-semibold text-xs transition shrink-0">
+            Salin
+          </button>
+        </div>
+        <div class="pt-2 flex items-center justify-between gap-2 border-t border-[#E5DEC9]">
+          <a id="btn-share-whatsapp" href="#" target="_blank" rel="noopener noreferrer"
+            class="flex-1 inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-[#1E6B47] hover:bg-[#175739] text-white font-semibold text-xs transition shadow-sm">
+            <span>Bagikan via WhatsApp</span>
+          </a>
+          <button id="btn-done-share-modal" type="button"
+            class="px-4 py-2.5 rounded-xl border border-[#D8CEB8] hover:bg-[#EFE8D8] text-xs font-medium transition">
+            Tutup
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /**
+     * =========================================================================
+     * 1. KONFIGURASI DATABASE GOOGLE SHEETS & FOLDER DOCS
+     * =========================================================================
+     */
+    const DRIVE_CONFIG = {
+      FOLDER_ID: "1eXJdxNR61w8vE768LzzM16K4Gdpw6rM1",
+      SPREADSHEET_ID: "1NHtLrvWBqZ5gWPWzkfOU9Tf7IHF1JoA0BKDfQoUrj0I"
+    };
+
+    /**
+     * =========================================================================
+     * 2. STATE APLIKASI & PENYIMPANAN LOKAL
+     * =========================================================================
+     */
+    const STORAGE_KEYS = {
+      GAS_URL: "pustaka_digital_gas_url_v1",
+      PROGRESS: "pustaka_digital_progress_v1",
+      BOOKMARKS: "pustaka_digital_bookmarks_v1",
+      PREFS: "pustaka_digital_prefs_v1"
+    };
+
+    const state = {
+      books: [],
+      filteredBooks: [],
+      selectedCategory: "Semua",
+      searchQuery: "",
+      gasUrl: "",
+      isRemoteData: false,
+
+      // Reader State
+      activeBook: null,
+      pages: [],
+      chapters: [],
+      currentSpread: 0,
+      isMobile: window.innerWidth < 768,
+      fontSize: "md",
+      theme: "cream",
+      bookmarksMap: {},
+      progressMap: {},
+      initialDeepLinkHandled: false
+    };
+
+    function loadPersistedState() {
+      try {
+        state.gasUrl = localStorage.getItem(STORAGE_KEYS.GAS_URL) || "";
+        state.progressMap = JSON.parse(localStorage.getItem(STORAGE_KEYS.PROGRESS) || "{}");
+        state.bookmarksMap = JSON.parse(localStorage.getItem(STORAGE_KEYS.BOOKMARKS) || "{}");
+        const prefs = JSON.parse(localStorage.getItem(STORAGE_KEYS.PREFS) || "{}");
+        if (prefs.fontSize) state.fontSize = prefs.fontSize;
+        if (prefs.theme) state.theme = prefs.theme;
+      } catch (e) {
+        console.warn("Gagal membaca localStorage:", e);
+      }
+    }
+
+    function savePersistedState() {
+      try {
+        localStorage.setItem(STORAGE_KEYS.PROGRESS, JSON.stringify(state.progressMap));
+        localStorage.setItem(STORAGE_KEYS.BOOKMARKS, JSON.stringify(state.bookmarksMap));
+        localStorage.setItem(
+          STORAGE_KEYS.PREFS,
+          JSON.stringify({ fontSize: state.fontSize, theme: state.theme })
+        );
+      } catch (e) {
+        console.warn("Gagal menyimpan localStorage:", e);
+      }
+    }
+
+    /**
+     * =========================================================================
+     * 3. UTILITAS UMUM & TOAST NOTIFICATION
+     * =========================================================================
+     */
+    let toastTimer = null;
+
+    function showToast(message) {
+      const toastEl = document.getElementById("toast-msg");
+      const textEl = document.getElementById("toast-text");
+      if (!toastEl || !textEl) return;
+
+      textEl.textContent = message;
+      toastEl.classList.remove("opacity-0", "-translate-y-2");
+      toastEl.classList.add("opacity-100", "translate-y-0");
+
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toastEl.classList.remove("opacity-100", "translate-y-0");
+        toastEl.classList.add("opacity-0", "-translate-y-2");
+      }, 3000);
+    }
+
+    function escapeHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#039;");
+    }
+
+    function getCoverThemeClass(colorName) {
+      const key = String(colorName || "emerald").toLowerCase().trim();
+      const map = {
+        emerald: "cover-emerald",
+        navy: "cover-navy",
+        burgundy: "cover-burgundy",
+        amber: "cover-amber",
+        teal: "cover-teal"
+      };
+      return map[key] || "cover-emerald";
+    }
+
+    /**
+     * =========================================================================
+     * 4. SINKRONISASI DATA FOLDER GOOGLE DRIVE (APPS SCRIPT)
+     * =========================================================================
+     */
+    function normalizeRemoteBook(raw, idx) {
+      const colors = ["emerald", "navy", "burgundy", "amber", "teal"];
+      const blocks = Array.isArray(raw.blocks) && raw.blocks.length > 0
+        ? raw.blocks
+        : parsePlainTextToBlocks(raw.isi || raw.content || raw.ringkasan || "");
+
+      return {
+        id: String(raw.id || `doc-${idx + 1}`),
+        judul: String(raw.judul || raw.title || `Risalah #${idx + 1}`),
+        subjudul: String(raw.subjudul || raw.subtitle || ""),
+        kategori: String(raw.kategori || raw.category || "Kajian & Risalah"),
+        penulis: String(raw.penulis || raw.author || "Pustaka Google Drive"),
+        tanggal: String(raw.tanggal || raw.date || ""),
+        ringkasan: String(raw.ringkasan || raw.summary || raw.subjudul || ""),
+        warna_sampul: String(raw.warna_sampul || colors[idx % colors.length]),
+        status: String(raw.status || "Publish"),
+        blocks: blocks
+      };
+    }
+
+    function parsePlainTextToBlocks(text) {
+      const lines = String(text || "").split(/\r?\n/);
+      const blocks = [];
+      const arabicRegex = /[\u0600-\u06FF]/;
+
+      lines.forEach((line) => {
+        const clean = line.trim();
+        if (!clean) return;
+        if (clean.startsWith("## ")) {
+          blocks.push({ type: "h2", text: clean.replace(/^##\s+/, "") });
+        } else if (arabicRegex.test(clean) && clean.length > 15) {
+          blocks.push({ type: "arabic", text: clean });
+        } else {
+          blocks.push({ type: "paragraph", text: clean });
+        }
+      });
+
+      if (blocks.length === 0) {
+        blocks.push({ type: "paragraph", text: "Naskah belum memiliki isi paragraf." });
+      }
+      return blocks;
+    }
+
+    function updateDataSourceBadge() {
+      const dot = document.getElementById("source-dot");
+      const label = document.getElementById("source-label");
+      if (!dot || !label) return;
+
+      if (state.isRemoteData) {
+        dot.className = "w-2 h-2 rounded-full bg-emerald-400";
+        label.textContent = "Terhubung Sheets + Docs";
+      } else {
+        dot.className = "w-2 h-2 rounded-full bg-amber-400";
+        label.textContent = "Belum Terhubung Database";
+      }
+    }
+
+    async function loadBooksCatalog(forceToast = false) {
+      const loadingEl = document.getElementById("catalog-loading");
+      const gridEl = document.getElementById("catalog-grid");
+      const errBanner = document.getElementById("catalog-error-banner");
+      const errDetail = document.getElementById("catalog-error-detail");
+      const setupState = document.getElementById("catalog-setup-state");
+      const emptyEl = document.getElementById("catalog-empty");
+      const syncIcon = document.getElementById("sync-icon");
+
+      errBanner.classList.add("hidden");
+      emptyEl.classList.add("hidden");
+
+      if (!state.gasUrl) {
+        state.books = [];
+        state.isRemoteData = false;
+        updateDataSourceBadge();
+        renderCatalog();
+        setupState.classList.remove("hidden");
+        emptyEl.classList.add("hidden");
+        if (forceToast) showToast("Silakan masukkan URL Web App Google Apps Script terlebih dahulu.");
+        return;
+      }
+
+      setupState.classList.add("hidden");
+      loadingEl.classList.remove("hidden");
+      gridEl.classList.add("hidden");
+      if (syncIcon) syncIcon.classList.add("animate-spin");
+
+      try {
+        const res = await fetch(state.gasUrl, { method: "GET" });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const data = await res.json();
+
+        const rawList = Array.isArray(data) ? data : Array.isArray(data.books) ? data.books : [];
+        const published = rawList
+          .filter((item) => String(item.status || "Publish").trim().toLowerCase() === "publish")
+          .map((item, idx) => normalizeRemoteBook(item, idx));
+
+        state.books = published;
+        state.isRemoteData = true;
+        updateDataSourceBadge();
+        renderCatalog();
+        handleInitialDeepLink();
+
+        if (forceToast) {
+          showToast(
+            published.length > 0
+              ? `Berhasil memuat ${published.length} buku dari Google Sheets + Docs.`
+              : "Terhubung ke database, belum ada buku berstatus Publish."
+          );
+        }
+      } catch (err) {
+        console.error("Error fetch GAS:", err);
+        state.books = [];
+        state.isRemoteData = false;
+        updateDataSourceBadge();
+        errDetail.textContent = `Detail: ${err.message}. Pastikan deployment Apps Script disetel ke "Anyone".`;
+        errBanner.classList.remove("hidden");
+        renderCatalog();
+        if (forceToast) showToast("Gagal terhubung ke Google Sheets + Docs.");
+      } finally {
+        loadingEl.classList.add("hidden");
+        gridEl.classList.remove("hidden");
+        if (syncIcon) syncIcon.classList.remove("animate-spin");
+      }
+    }
+
+    /**
+     * =========================================================================
+     * 5. RENDER KATALOG RAK BUKU
+     * =========================================================================
+     */
+    function renderCatalog() {
+      const categories = ["Semua", ...new Set(state.books.map((b) => b.kategori).filter(Boolean))];
+      if (!categories.includes(state.selectedCategory)) {
+        state.selectedCategory = "Semua";
+      }
+
+      // Render Category Tabs
+      const tabsEl = document.getElementById("category-tabs");
+      tabsEl.innerHTML = categories
+        .map((cat) => {
+          const isActive = cat === state.selectedCategory;
+          return `
+            <button type="button" data-cat="${escapeHtml(cat)}"
+              class="cat-tab-btn px-3.5 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap transition ${
+                isActive
+                  ? "bg-[#133A2A] text-[#FAF6EE] shadow-sm border border-[#C5A059]/50"
+                  : "bg-[#FAF8F5] hover:bg-[#EFE8D8] text-[#5C5141] border border-[#E5DEC9]"
+              }">
+              ${escapeHtml(cat)}
+            </button>
+          `;
+        })
+        .join("");
+
+      tabsEl.querySelectorAll(".cat-tab-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          state.selectedCategory = btn.getAttribute("data-cat");
+          renderCatalog();
+        });
+      });
+
+      // Filter Books
+      const q = state.searchQuery.trim().toLowerCase();
+      state.filteredBooks = state.books.filter((book) => {
+        const matchCat =
+          state.selectedCategory === "Semua" || book.kategori === state.selectedCategory;
+        if (!matchCat) return false;
+        if (!q) return true;
+        return (
+          book.judul.toLowerCase().includes(q) ||
+          book.subjudul.toLowerCase().includes(q) ||
+          book.penulis.toLowerCase().includes(q) ||
+          book.kategori.toLowerCase().includes(q) ||
+          book.ringkasan.toLowerCase().includes(q)
+        );
+      });
+
+      // Update Stats
+      document.getElementById("stat-total-books").textContent = `${state.books.length} Buku`;
+      document.getElementById("stat-total-categories").textContent = `${Math.max(0, categories.length - 1)} Topik`;
+      const readingCount = Object.values(state.progressMap).filter((p) => p && p.percent > 0).length;
+      document.getElementById("stat-reading-count").textContent = `${readingCount} Buku`;
+
+      const gridEl = document.getElementById("catalog-grid");
+      const emptyEl = document.getElementById("catalog-empty");
+      const emptyTitle = document.getElementById("catalog-empty-title");
+      const emptyDesc = document.getElementById("catalog-empty-desc");
+      const resetFiltersBtn = document.getElementById("btn-reset-filters");
+
+      if (!state.gasUrl) {
+        gridEl.innerHTML = "";
+        emptyEl.classList.add("hidden");
+        return;
+      }
+
+      if (state.filteredBooks.length === 0) {
+        gridEl.innerHTML = "";
+        if (state.books.length === 0) {
+          emptyTitle.textContent = "Database masih kosong";
+          emptyDesc.textContent = "Tambahkan file Google Docs ke folder Drive Anda dan pastikan kolom Status pada Google Sheets bernilai Publish.";
+          resetFiltersBtn.classList.add("hidden");
+        } else {
+          emptyTitle.textContent = "Buku tidak ditemukan";
+          emptyDesc.textContent = "Tidak ada judul yang sesuai dengan kata kunci pencarian atau filter kategori yang dipilih.";
+          resetFiltersBtn.classList.remove("hidden");
+        }
+        emptyEl.classList.remove("hidden");
+        return;
+      }
+
+      emptyEl.classList.add("hidden");
+      gridEl.innerHTML = state.filteredBooks
+        .map((book) => {
+          const coverClass = getCoverThemeClass(book.warna_sampul);
+          const prog = state.progressMap[book.id] || { percent: 0 };
+
+          return `
+            <article data-book-id="${escapeHtml(book.id)}"
+              class="book-catalog-card group bg-white rounded-2xl border border-[#E5DEC9] hover:border-[#C5A059] p-5 flex flex-col justify-between shadow-sm hover:shadow-xl transition-all duration-300 cursor-pointer">
+              <div>
+                <!-- Top Mini Book Cover + Metadata -->
+                <div class="flex gap-4 items-start">
+                  <!-- 3D Mini Cover -->
+                  <div class="w-24 sm:w-28 aspect-[2/3] rounded-r-xl rounded-l-sm ${coverClass} book-card-3d shrink-0 p-2.5 flex flex-col justify-between text-[#FAF6EE] relative overflow-hidden border border-[#C5A059]/60">
+                    <div class="border border-[#C5A059]/45 rounded-md h-full p-2 flex flex-col justify-between">
+                      <span class="text-[8px] uppercase tracking-widest text-[#E2C78E] font-semibold line-clamp-1">
+                        ${escapeHtml(book.kategori)}
+                      </span>
+                      <p class="font-serif-display text-[11px] sm:text-xs font-bold leading-snug line-clamp-4 text-[#FAF6EE]">
+                        ${escapeHtml(book.judul)}
+                      </p>
+                      <div class="w-6 h-0.5 bg-[#C5A059]/80 rounded-full"></div>
+                    </div>
+                  </div>
+
+                  <!-- Book Info -->
+                  <div class="flex-1 min-w-0">
+                    <span class="inline-block px-2.5 py-0.5 rounded-full bg-[#F3EDE0] text-[#133A2A] border border-[#D8CEB8] text-[10px] font-semibold mb-2">
+                      ${escapeHtml(book.kategori)}
+                    </span>
+                    <h3 class="font-serif-display text-base sm:text-lg font-bold text-[#133A2A] group-hover:text-[#8E6B23] transition leading-snug line-clamp-2">
+                      ${escapeHtml(book.judul)}
+                    </h3>
+                    ${
+                      book.subjudul
+                        ? `<p class="text-xs text-[#6E6352] mt-1 line-clamp-2 leading-relaxed">${escapeHtml(book.subjudul)}</p>`
+                        : ""
+                    }
+                    <p class="text-[11px] text-[#8A7D68] mt-2 font-medium">
+                      ${escapeHtml(book.penulis)}
+                    </p>
+                  </div>
+                </div>
+
+                <!-- Summary Excerpt -->
+                ${
+                  book.ringkasan
+                    ? `<p class="mt-4 text-xs text-[#4A4135] leading-relaxed line-clamp-3 font-serif-book text-sm">
+                        ${escapeHtml(book.ringkasan)}
+                      </p>`
+                    : ""
+                }
+              </div>
+
+              <!-- Card Footer -->
+              <div class="mt-5 pt-3.5 border-t border-[#EFE8D8] flex items-center justify-between gap-2">
+                <div class="flex-1 min-w-0">
+                  ${
+                    prog.percent > 0
+                      ? `<div class="space-y-1">
+                          <div class="flex items-center justify-between text-[11px]">
+                            <span class="text-[#133A2A] font-semibold">Progres Baca</span>
+                            <span class="text-[#8E6B23] font-bold">${prog.percent}%</span>
+                          </div>
+                          <div class="w-full h-1.5 bg-[#EFE8D8] rounded-full overflow-hidden">
+                            <div class="h-full bg-[#C5A059] rounded-full" style="width: ${prog.percent}%"></div>
+                          </div>
+                        </div>`
+                      : `<span class="text-[11px] text-[#8A7D68]">${escapeHtml(book.tanggal || "Siap Dibaca")}</span>`
+                  }
+                </div>
+
+                <div class="flex items-center gap-1.5 shrink-0">
+                  <button type="button" data-share-book-id="${escapeHtml(book.id)}" title="Bagikan Tautan Buku"
+                    class="btn-card-share p-2 rounded-xl bg-[#FAF8F5] hover:bg-[#EFE8D8] text-[#133A2A] border border-[#D8CEB8] transition">
+                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z"/>
+                    </svg>
+                  </button>
+
+                  <span class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#133A2A] group-hover:bg-[#C5A059] text-[#FAF6EE] group-hover:text-[#133A2A] text-xs font-semibold transition">
+                    <span>${prog.percent > 0 && prog.percent < 100 ? "Lanjut Baca" : "Baca Buku"}</span>
+                    <span>&rarr;</span>
+                  </span>
+                </div>
+              </div>
+            </article>
+          `;
+        })
+        .join("");
+
+      gridEl.querySelectorAll(".btn-card-share").forEach((btn) => {
+        btn.addEventListener("click", (e) => {
+          e.stopPropagation();
+          const shareId = btn.getAttribute("data-share-book-id");
+          openShareModal(shareId);
+        });
+      });
+
+      gridEl.querySelectorAll(".book-catalog-card").forEach((card) => {
+        card.addEventListener("click", () => {
+          const id = card.getAttribute("data-book-id");
+          openBookInReader(id);
+        });
+      });
+    }
+
+    function resetCatalogFilters() {
+      state.selectedCategory = "Semua";
+      state.searchQuery = "";
+      const searchInput = document.getElementById("catalog-search");
+      if (searchInput) searchInput.value = "";
+      renderCatalog();
+    }
+
+    /**
+     * =========================================================================
+     * 6. PAGINASI BUKU & PEMBACA INTERAKTIF (FLIPBOOK READER)
+     * =========================================================================
+     */
+    function paginateBookBlocks(book) {
+      const blocks = Array.isArray(book.blocks) ? book.blocks : [];
+      const pages = [];
+      const chapters = [{ title: "Sampul Depan", pageIndex: 0 }];
+
+      // Page 0: Cover
+      pages.push({ type: "cover" });
+
+      let currentBlocks = [];
+      let currentWeight = 0;
+      const MAX_WEIGHT = 620;
+
+      function flushPage() {
+        if (currentBlocks.length > 0) {
+          pages.push({
+            type: "content",
+            pageNumber: pages.length,
+            blocks: currentBlocks
+          });
+          currentBlocks = [];
+          currentWeight = 0;
+        }
+      }
+
+      blocks.forEach((block) => {
+        let weight = 120;
+        if (block.type === "h2") weight = 110;
+        else if (block.type === "arabic") weight = Math.max(150, (block.text || "").length * 0.85);
+        else if (block.type === "list") weight = (block.items || []).length * 65 + 40;
+        else if (block.type === "closing") weight = 140;
+        else weight = Math.max(95, (block.text || "").length * 0.52);
+
+        if (block.type === "h2" && currentWeight > MAX_WEIGHT * 0.62) {
+          flushPage();
+        } else if (currentWeight + weight > MAX_WEIGHT && currentBlocks.length > 0) {
+          flushPage();
+        }
+
+        if (block.type === "h2") {
+          chapters.push({
+            title: block.text,
+            pageIndex: pages.length
+          });
+        }
+
+        currentBlocks.push(block);
+        currentWeight += weight;
+      });
+
+      flushPage();
+
+      // Back Cover
+      chapters.push({ title: "Sampul Belakang", pageIndex: pages.length });
+      pages.push({ type: "backcover" });
+
+      return { pages, chapters };
+    }
+
+    function openBookInReader(bookId) {
+      const book = state.books.find((b) => b.id === bookId);
+      if (!book) return;
+
+      state.activeBook = book;
+      const paginated = paginateBookBlocks(book);
+      state.pages = paginated.pages;
+      state.chapters = paginated.chapters;
+
+      const saved = state.progressMap[book.id];
+      state.currentSpread = saved && typeof saved.spread === "number" ? saved.spread : 0;
+
+      syncBookUrlParam(book.id);
+
+      document.getElementById("reader-book-title").textContent = book.judul;
+      document.getElementById("toc-drawer-book-title").textContent = book.judul;
+      document.getElementById("toc-author-label").textContent = book.penulis;
+      document.getElementById("toc-date-label").textContent = book.tanggal;
+
+      document.getElementById("view-catalog").classList.add("hidden");
+      document.getElementById("view-reader").classList.remove("hidden");
+      window.scrollTo({ top: 0, behavior: "instant" });
+
+      applyReaderPrefs();
+      renderTocDrawer();
+      renderBookSpread("none");
+    }
+
+    function closeReaderToCatalog() {
+      syncBookUrlParam(null);
+      document.getElementById("view-reader").classList.add("hidden");
+      document.getElementById("view-catalog").classList.remove("hidden");
+      renderCatalog();
+    }
+
+    /**
+     * =========================================================================
+     * 6B. DEEP LINKING & SHARE MODAL (BERBAGI TAUTAN SETIAP JUDUL BUKU)
+     * =========================================================================
+     */
+    function buildBookShareUrl(bookId) {
+      const baseUrl = window.location.href.split("#")[0].split("?")[0];
+      return `${baseUrl}?book=${encodeURIComponent(bookId)}`;
+    }
+
+    function syncBookUrlParam(bookId) {
+      try {
+        const url = new URL(window.location.href);
+        if (bookId) {
+          url.searchParams.set("book", bookId);
+        } else {
+          url.searchParams.delete("book");
+        }
+        window.history.replaceState({}, "", url.toString());
+      } catch (e) {
+        if (bookId) {
+          window.location.hash = `book=${encodeURIComponent(bookId)}`;
+        } else if (window.location.hash.startsWith("#book=")) {
+          window.location.hash = "";
+        }
+      }
+    }
+
+    function handleInitialDeepLink() {
+      if (state.initialDeepLinkHandled) return;
+      state.initialDeepLinkHandled = true;
+
+      let targetBookId = "";
+      try {
+        const params = new URLSearchParams(window.location.search);
+        targetBookId = params.get("book") || "";
+      } catch (e) {}
+
+      if (!targetBookId && window.location.hash.startsWith("#book=")) {
+        targetBookId = decodeURIComponent(window.location.hash.replace("#book=", ""));
+      }
+
+      if (targetBookId) {
+        const found = state.books.find((b) => b.id === targetBookId);
+        if (found) {
+          openBookInReader(found.id);
+        }
+      }
+    }
+
+    function openShareModal(bookId) {
+      const book = state.books.find((b) => b.id === bookId) || state.activeBook;
+      if (!book) return;
+
+      const shareUrl = buildBookShareUrl(book.id);
+      document.getElementById("share-modal-title").textContent = book.judul;
+      document.getElementById("share-url-input").value = shareUrl;
+
+      const waText = encodeURIComponent(`Baca risalah "${book.judul}" di Pustaka Digital:\n${shareUrl}`);
+      document.getElementById("btn-share-whatsapp").href = `https://wa.me/?text=${waText}`;
+
+      document.getElementById("share-modal").classList.remove("hidden");
+    }
+
+    function closeShareModal() {
+      document.getElementById("share-modal").classList.add("hidden");
+    }
+
+    function getTotalSpreads() {
+      if (state.isMobile) {
+        return state.pages.length;
+      }
+      // Desktop: 0 = Cover, 1 = pages[1..2], 2 = pages[3..4], ...
+      const innerCount = Math.max(0, state.pages.length - 1);
+      return 1 + Math.ceil(innerCount / 2);
+    }
+
+    function spreadIndexForPage(pageIndex) {
+      if (state.isMobile) return pageIndex;
+      if (pageIndex <= 0) return 0;
+      return Math.ceil(pageIndex / 2);
+    }
+
+    function renderSingleBlock(block) {
+      if (block.type === "h2") {
+        return `
+          <div class="pt-1 pb-1.5 border-b border-[#C5A059]/35">
+            <h3 class="font-serif-display text-base sm:text-lg font-bold text-[#133A2A] dark-title leading-snug">
+              ${escapeHtml(block.text)}
+            </h3>
+          </div>
+        `;
+      }
+      if (block.type === "arabic") {
+        return `
+          <div dir="rtl" lang="ar"
+            class="my-2.5 p-3.5 sm:p-4 rounded-xl bg-[#C5A059]/10 border-r-4 border-[#C5A059] font-arabic book-arabic-text text-right text-[#133A2A] dark-arabic selectable-text">
+            ${escapeHtml(block.text)}
+          </div>
+        `;
+      }
+      if (block.type === "quote") {
+        return `
+          <blockquote class="pl-3.5 border-l-2 border-[#C5A059] italic font-serif-book book-body-text opacity-90 selectable-text">
+            ${escapeHtml(block.text)}
+          </blockquote>
+        `;
+      }
+      if (block.type === "list") {
+        const itemsHtml = (block.items || [])
+          .map(
+            (item, i) => `
+              <li class="flex items-start gap-2.5">
+                <span class="w-5 h-5 rounded-full bg-[#133A2A] text-[#E2C78E] text-[10px] font-bold flex items-center justify-center shrink-0 mt-1">
+                  ${i + 1}
+                </span>
+                <span class="font-serif-book book-body-text selectable-text">${escapeHtml(item)}</span>
+              </li>
+            `
+          )
+          .join("");
+        return `<ol class="space-y-2 my-1">${itemsHtml}</ol>`;
+      }
+      if (block.type === "closing") {
+        return `
+          <div class="mt-4 pt-3 border-t border-[#C5A059]/40 text-center space-y-1">
+            <p class="font-serif-display italic font-semibold text-base text-[#133A2A] dark-title">
+              ${escapeHtml(block.text)}
+            </p>
+            ${
+              block.location
+                ? `<p class="text-xs opacity-75 font-serif-book">${escapeHtml(block.location)}</p>`
+                : ""
+            }
+          </div>
+        `;
+      }
+      return `
+        <p class="font-serif-book book-body-text text-justify leading-relaxed selectable-text">
+          ${escapeHtml(block.text)}
+        </p>
+      `;
+    }
+
+    function renderPaperPageHtml(pageObj, side) {
+      const book = state.activeBook;
+      const paperBg =
+        state.theme === "dark"
+          ? "bg-[#1C1F1E] text-[#E6E1D6]"
+          : state.theme === "white"
+          ? "bg-white text-[#1E1B18]"
+          : "bg-[#FAF6EE] text-[#231F1A]";
+
+      if (!pageObj) {
+        return `
+          <div class="h-full min-h-[520px] sm:min-h-[600px] ${paperBg} ${
+          side === "left" ? "page-left-spine rounded-l-2xl" : "page-right-spine rounded-r-2xl"
+        } p-6 sm:p-9 flex flex-col justify-between">
+            <div></div>
+            <div class="text-center opacity-35 font-serif-display text-xs tracking-widest uppercase">
+              — Akhir Risalah —
+            </div>
+            <div></div>
+          </div>
+        `;
+      }
+
+      if (pageObj.type === "backcover") {
+        const coverClass = getCoverThemeClass(book.warna_sampul);
+        return `
+          <div class="h-full min-h-[520px] sm:min-h-[600px] ${coverClass} text-[#FAF6EE] rounded-2xl md:rounded-l-none md:rounded-r-2xl p-6 sm:p-10 flex flex-col justify-between border-2 border-[#C5A059]/60">
+            <div class="border border-[#C5A059]/45 rounded-xl p-6 h-full flex flex-col justify-between">
+              <div class="space-y-2">
+                <span class="text-[10px] uppercase tracking-[0.25em] text-[#C5A059] font-semibold">
+                  Penutup Risalah
+                </span>
+                <h3 class="font-serif-display text-xl sm:text-2xl font-bold text-[#FAF6EE]">
+                  ${escapeHtml(book.judul)}
+                </h3>
+              </div>
+
+              <p class="font-serif-book text-sm sm:text-base text-[#E2C78E]/90 leading-relaxed">
+                ${escapeHtml(book.ringkasan || "Semoga risalah ini menjadi ilmu yang bermanfaat dan pemberat timbangan amal saleh.")}
+              </p>
+
+              <div class="pt-4 border-t border-[#C5A059]/30 flex items-center justify-between text-xs text-[#E2C78E]/80">
+                <span>${escapeHtml(book.penulis)}</span>
+                <button type="button" onclick="closeReaderToCatalog()"
+                  class="px-3.5 py-1.5 rounded-xl bg-[#C5A059] text-[#133A2A] font-bold hover:bg-[#d4b068] transition">
+                  Kembali ke Katalog
+                </button>
+              </div>
+            </div>
+          </div>
+        `;
+      }
+
+      const spineClass =
+        side === "left"
+          ? "page-left-spine rounded-l-2xl"
+          : side === "right"
+          ? "page-right-spine rounded-r-2xl"
+          : "rounded-2xl";
+
+      const contentHtml = (pageObj.blocks || []).map(renderSingleBlock).join("");
+
+      return `
+        <div class="h-full min-h-[520px] sm:min-h-[600px] ${paperBg} ${spineClass} p-6 sm:p-9 flex flex-col justify-between relative">
+          <!-- Running Header -->
+          <div class="flex items-center justify-between text-[10px] uppercase tracking-wider opacity-55 pb-3 mb-3 border-b border-[#C5A059]/25">
+            <span class="truncate max-w-[70%]">${escapeHtml(book.judul)}</span>
+            <span>${escapeHtml(book.kategori)}</span>
+          </div>
+
+          <!-- Body Content -->
+          <div class="flex-1 space-y-3.5 overflow-y-auto custom-scroll pr-1">
+            ${contentHtml}
+          </div>
+
+          <!-- Running Footer -->
+          <div class="pt-3 mt-3 border-t border-[#C5A059]/25 flex items-center justify-between text-xs opacity-65 font-serif-book">
+            <span>Pustaka Digital</span>
+            <span class="font-semibold">Halaman ${pageObj.pageNumber}</span>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderBookSpread(direction = "none") {
+      const stage = document.getElementById("book-stage");
+      const book = state.activeBook;
+      if (!stage || !book) return;
+
+      const totalSpreads = getTotalSpreads();
+      state.currentSpread = Math.max(0, Math.min(state.currentSpread, totalSpreads - 1));
+
+      const animClass =
+        direction === "next"
+          ? "animate-flip-next"
+          : direction === "prev"
+          ? "animate-flip-prev"
+          : "";
+
+      if (state.currentSpread === 0) {
+        const coverClass = getCoverThemeClass(book.warna_sampul);
+        stage.innerHTML = `
+          <div class="max-w-md mx-auto ${animClass}">
+            <div class="${coverClass} text-[#FAF6EE] rounded-r-3xl rounded-l-lg p-5 sm:p-7 book-shadow border-2 border-[#C5A059]/65 min-h-[520px] sm:min-h-[580px] flex flex-col justify-between relative overflow-hidden">
+              <div class="border border-[#C5A059]/50 rounded-2xl p-6 sm:p-8 flex-1 flex flex-col justify-between">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="px-3 py-1 rounded-full bg-[#0C271C]/80 border border-[#C5A059]/40 text-[#E2C78E] text-[11px] font-semibold">
+                    ${escapeHtml(book.kategori)}
+                  </span>
+                  <span class="text-xs text-[#C5A059] font-serif-display">❖</span>
+                </div>
+
+                <div class="my-6 space-y-4">
+                  <div class="w-12 h-0.5 bg-[#C5A059]"></div>
+                  <h1 class="font-serif-display text-2xl sm:text-3xl font-bold leading-tight text-[#FAF6EE]">
+                    ${escapeHtml(book.judul)}
+                  </h1>
+                  ${
+                    book.subjudul
+                      ? `<p class="font-serif-book text-sm sm:text-base text-[#E2C78E]/90 leading-relaxed">
+                          ${escapeHtml(book.subjudul)}
+                        </p>`
+                      : ""
+                  }
+                </div>
+
+                <div class="space-y-4 pt-4 border-t border-[#C5A059]/30">
+                  <div class="text-xs text-[#E2C78E]/85 space-y-0.5">
+                    <p class="font-semibold text-[#FAF6EE]">${escapeHtml(book.penulis)}</p>
+                    ${book.tanggal ? `<p>${escapeHtml(book.tanggal)}</p>` : ""}
+                  </div>
+
+                  <button type="button" onclick="goNextSpread()"
+                    class="w-full py-3 rounded-xl bg-[#C5A059] hover:bg-[#d4b068] text-[#133A2A] font-bold text-sm transition shadow-lg">
+                    Mulai Membaca &rarr;
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        `;
+      } else if (state.isMobile) {
+        const pageObj = state.pages[state.currentSpread];
+        stage.innerHTML = `
+          <div class="max-w-lg mx-auto book-shadow rounded-2xl ${animClass}">
+            ${renderPaperPageHtml(pageObj, "single")}
+          </div>
+        `;
+      } else {
+        const leftIdx = state.currentSpread * 2 - 1;
+        const rightIdx = state.currentSpread * 2;
+        const leftPage = state.pages[leftIdx];
+        const rightPage = state.pages[rightIdx];
+
+        stage.innerHTML = `
+          <div class="grid grid-cols-2 book-shadow rounded-2xl paper-stack-left paper-stack-right ${animClass}">
+            <div class="border-r border-black/15">
+              ${renderPaperPageHtml(leftPage, "left")}
+            </div>
+            <div>
+              ${renderPaperPageHtml(rightPage, "right")}
+            </div>
+          </div>
+        `;
+      }
+
+      updateReaderControls();
+      saveReadingProgress();
+    }
+
+    function updateReaderControls() {
+      const totalSpreads = getTotalSpreads();
+      const prevBtn = document.getElementById("btn-prev");
+      const nextBtn = document.getElementById("btn-next");
+      const nextLabel = document.getElementById("btn-next-label");
+      const indicator = document.getElementById("page-indicator");
+      const progressFill = document.getElementById("progress-fill");
+      const progressPercent = document.getElementById("progress-percent");
+
+      prevBtn.disabled = state.currentSpread <= 0;
+      nextBtn.disabled = state.currentSpread >= totalSpreads - 1;
+
+      if (state.currentSpread === 0) {
+        nextLabel.textContent = "Buka Buku";
+        indicator.textContent = "Sampul Depan";
+      } else {
+        nextLabel.textContent = "Berikutnya";
+        if (state.isMobile) {
+          indicator.textContent = `Halaman ${state.currentSpread} / ${totalSpreads - 1}`;
+        } else {
+          const leftNum = state.currentSpread * 2 - 1;
+          const rightNum = Math.min(state.currentSpread * 2, state.pages.length - 1);
+          indicator.textContent = `Hal. ${leftNum}–${rightNum} dari ${state.pages.length - 1}`;
+        }
+      }
+
+      const pct =
+        totalSpreads <= 1
+          ? 100
+          : Math.round((state.currentSpread / (totalSpreads - 1)) * 100);
+      progressFill.style.width = `${pct}%`;
+      progressPercent.textContent = `${pct}%`;
+
+      updateBookmarkButtonState();
+    }
+
+    function saveReadingProgress() {
+      if (!state.activeBook) return;
+      const totalSpreads = getTotalSpreads();
+      const pct =
+        totalSpreads <= 1
+          ? 100
+          : Math.round((state.currentSpread / (totalSpreads - 1)) * 100);
+
+      state.progressMap[state.activeBook.id] = {
+        spread: state.currentSpread,
+        percent: pct,
+        updatedAt: Date.now()
+      };
+      savePersistedState();
+    }
+
+    function goNextSpread() {
+      const totalSpreads = getTotalSpreads();
+      if (state.currentSpread < totalSpreads - 1) {
+        state.currentSpread++;
+        renderBookSpread("next");
+      }
+    }
+
+    function goPrevSpread() {
+      if (state.currentSpread > 0) {
+        state.currentSpread--;
+        renderBookSpread("prev");
+      }
+    }
+
+    function goToPageIndex(pageIndex) {
+      state.currentSpread = spreadIndexForPage(pageIndex);
+      renderBookSpread("next");
+      closeTocDrawer();
+    }
+
+    /**
+     * =========================================================================
+     * 7. PENGATURAN TEMA KERTAS, UKURAN HURUF, BOOKMARK & DAFTAR ISI
+     * =========================================================================
+     */
+    function applyReaderPrefs() {
+      const stage = document.getElementById("book-stage");
+      if (!stage) return;
+
+      stage.classList.remove("text-scale-sm", "text-scale-md", "text-scale-lg");
+      stage.classList.add(`text-scale-${state.fontSize}`);
+
+      if (state.theme === "dark") {
+        stage.classList.add("dark-theme");
+      } else {
+        stage.classList.remove("dark-theme");
+      }
+
+      document.querySelectorAll(".font-btn").forEach((btn) => {
+        const active = btn.getAttribute("data-font") === state.fontSize;
+        btn.className = `font-btn px-2 py-1 rounded-lg text-xs font-semibold transition ${
+          active ? "bg-[#C5A059] text-[#133A2A]" : "text-stone-400 hover:text-stone-200"
+        }`;
+      });
+
+      document.querySelectorAll(".theme-btn").forEach((btn) => {
+        const active = btn.getAttribute("data-theme") === state.theme;
+        if (active) {
+          btn.classList.add("border-[#C5A059]", "scale-110");
+          btn.classList.remove("border-transparent");
+        } else {
+          btn.classList.remove("border-[#C5A059]", "scale-110");
+          btn.classList.add("border-transparent");
+        }
+      });
+
+      savePersistedState();
+    }
+
+    function toggleBookmark() {
+      if (!state.activeBook) return;
+      const bookId = state.activeBook.id;
+      const list = state.bookmarksMap[bookId] || [];
+      const current = state.currentSpread;
+
+      const idx = list.indexOf(current);
+      if (idx >= 0) {
+        list.splice(idx, 1);
+        showToast("Penanda halaman dihapus.");
+      } else {
+        list.push(current);
+        list.sort((a, b) => a - b);
+        showToast("Halaman berhasil ditandai.");
+      }
+
+      state.bookmarksMap[bookId] = list;
+      savePersistedState();
+      updateBookmarkButtonState();
+      renderTocDrawer();
+    }
+
+    function updateBookmarkButtonState() {
+      if (!state.activeBook) return;
+      const list = state.bookmarksMap[state.activeBook.id] || [];
+      const isMarked = list.includes(state.currentSpread);
+      const icon = document.getElementById("bookmark-icon");
+      const label = document.getElementById("bookmark-label");
+
+      if (isMarked) {
+        icon.setAttribute("fill", "currentColor");
+        label.textContent = "Ditandai";
+      } else {
+        icon.setAttribute("fill", "none");
+        label.textContent = "Tandai";
+      }
+    }
+
+    function renderTocDrawer() {
+      if (!state.activeBook) return;
+      const tocList = document.getElementById("toc-list");
+      tocList.innerHTML = state.chapters
+        .map((ch) => {
+          return `
+            <button type="button" data-page-idx="${ch.pageIndex}"
+              class="toc-item-btn w-full text-left px-3.5 py-2.5 rounded-xl hover:bg-[#1B4D38] text-xs sm:text-sm text-[#FAF6EE]/90 hover:text-[#E2C78E] transition flex items-center justify-between gap-2">
+              <span class="line-clamp-2">${escapeHtml(ch.title)}</span>
+              <span class="text-[11px] text-[#C5A059] shrink-0">Hal. ${ch.pageIndex}</span>
+            </button>
+          `;
+        })
+        .join("");
+
+      tocList.querySelectorAll(".toc-item-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const pIdx = parseInt(btn.getAttribute("data-page-idx"), 10) || 0;
+          goToPageIndex(pIdx);
+        });
+      });
+
+      const bookmarks = state.bookmarksMap[state.activeBook.id] || [];
+      const bmSec = document.getElementById("toc-bookmarks-section");
+      const bmList = document.getElementById("toc-bookmarks-list");
+
+      if (bookmarks.length > 0) {
+        bmSec.classList.remove("hidden");
+        bmList.innerHTML = bookmarks
+          .map(
+            (sp) => `
+              <button type="button" data-bm-spread="${sp}"
+                class="bm-jump-btn px-2.5 py-1 rounded-lg bg-[#133A2A] hover:bg-[#C5A059] text-[#E2C78E] hover:text-[#133A2A] border border-[#C5A059]/40 text-[11px] font-semibold transition">
+                Bagian #${sp}
+              </button>
+            `
+          )
+          .join("");
+
+        bmList.querySelectorAll(".bm-jump-btn").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            state.currentSpread = parseInt(btn.getAttribute("data-bm-spread"), 10) || 0;
+            renderBookSpread("next");
+            closeTocDrawer();
+          });
+        });
+      } else {
+        bmSec.classList.add("hidden");
+      }
+    }
+
+    function openTocDrawer() {
+      renderTocDrawer();
+      document.getElementById("toc-overlay").classList.remove("hidden");
+    }
+
+    function closeTocDrawer() {
+      document.getElementById("toc-overlay").classList.add("hidden");
+    }
+
+    /**
+     * =========================================================================
+     * 8. MODAL KONFIGURASI GOOGLE DRIVE APPS SCRIPT
+     * =========================================================================
+     */
+    function openGasModal() {
+      document.getElementById("input-gas-url").value = state.gasUrl || "";
+      document.getElementById("gas-modal").classList.remove("hidden");
+    }
+
+    function closeGasModal() {
+      document.getElementById("gas-modal").classList.add("hidden");
+    }
+
+    /**
+     * =========================================================================
+     * 9. INISIALISASI EVENT LISTENERS
+     * =========================================================================
+     */
+    function initEventListeners() {
+      // Catalog Search & Sync
+      document.getElementById("catalog-search").addEventListener("input", (e) => {
+        state.searchQuery = e.target.value;
+        renderCatalog();
+      });
+
+      document.getElementById("btn-sync-sheets").addEventListener("click", () => {
+        loadBooksCatalog(true);
+      });
+
+      document.getElementById("btn-open-gas-modal").addEventListener("click", openGasModal);
+      document.getElementById("btn-close-gas-modal").addEventListener("click", closeGasModal);
+      document.getElementById("btn-cancel-gas-modal").addEventListener("click", closeGasModal);
+      document.getElementById("gas-modal-backdrop").addEventListener("click", closeGasModal);
+
+      document.getElementById("btn-copy-gas-code").addEventListener("click", () => {
+        const textarea = document.getElementById("gas-script-template");
+        textarea.select();
+        textarea.setSelectionRange(0, 99999);
+        try {
+          document.execCommand("copy");
+          showToast("Kode Google Apps Script berhasil disalin!");
+        } catch (err) {
+          showToast("Silakan salin kode secara manual.");
+        }
+      });
+
+      document.getElementById("btn-save-gas-url").addEventListener("click", () => {
+        const val = document.getElementById("input-gas-url").value.trim();
+        state.gasUrl = val;
+        localStorage.setItem(STORAGE_KEYS.GAS_URL, val);
+        closeGasModal();
+        loadBooksCatalog(true);
+      });
+
+      document.getElementById("btn-reset-gas-url").addEventListener("click", () => {
+        state.gasUrl = "";
+        localStorage.removeItem(STORAGE_KEYS.GAS_URL);
+        document.getElementById("input-gas-url").value = "";
+        closeGasModal();
+        loadBooksCatalog(true);
+      });
+
+      // Reader Navigation
+      document.getElementById("btn-back-catalog").addEventListener("click", closeReaderToCatalog);
+      document.getElementById("btn-go-cover").addEventListener("click", () => {
+        state.currentSpread = 0;
+        renderBookSpread("prev");
+      });
+      document.getElementById("btn-prev").addEventListener("click", goPrevSpread);
+      document.getElementById("btn-next").addEventListener("click", goNextSpread);
+      document.getElementById("btn-bookmark").addEventListener("click", toggleBookmark);
+      document.getElementById("btn-share-reader").addEventListener("click", () => {
+        if (state.activeBook) openShareModal(state.activeBook.id);
+      });
+
+      // Progress Bar Click Jump
+      document.getElementById("progress-track").addEventListener("click", (e) => {
+        const rect = e.currentTarget.getBoundingClientRect();
+        const ratio = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
+        const total = getTotalSpreads();
+        state.currentSpread = Math.round(ratio * (total - 1));
+        renderBookSpread("next");
+      });
+
+      // Font & Theme Controls
+      document.querySelectorAll(".font-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          state.fontSize = btn.getAttribute("data-font");
+          applyReaderPrefs();
+        });
+      });
+
+      document.querySelectorAll(".theme-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          state.theme = btn.getAttribute("data-theme");
+          applyReaderPrefs();
+          renderBookSpread("none");
+        });
+      });
+
+      // Share Modal Listeners
+      document.getElementById("btn-close-share-modal").addEventListener("click", closeShareModal);
+      document.getElementById("btn-done-share-modal").addEventListener("click", closeShareModal);
+      document.getElementById("share-modal-backdrop").addEventListener("click", closeShareModal);
+      document.getElementById("btn-copy-share-url").addEventListener("click", () => {
+        const input = document.getElementById("share-url-input");
+        input.select();
+        input.setSelectionRange(0, 99999);
+        try {
+          document.execCommand("copy");
+          showToast("Tautan buku berhasil disalin!");
+        } catch (err) {
+          showToast("Silakan salin tautan pada kotak teks.");
+        }
+      });
+
+      // TOC Drawer
+      document.getElementById("btn-open-toc").addEventListener("click", openTocDrawer);
+      document.getElementById("btn-close-toc").addEventListener("click", closeTocDrawer);
+      document.getElementById("toc-backdrop").addEventListener("click", closeTocDrawer);
+
+      // Keyboard Arrows inside Reader
+      document.addEventListener("keydown", (e) => {
+        const readerVisible = !document.getElementById("view-reader").classList.contains("hidden");
+        if (!readerVisible) return;
+        if (e.key === "ArrowRight") goNextSpread();
+        else if (e.key === "ArrowLeft") goPrevSpread();
+      });
+
+      // Responsive Resize Handler
+      window.addEventListener("resize", () => {
+        const mobileNow = window.innerWidth < 768;
+        if (mobileNow !== state.isMobile) {
+          state.isMobile = mobileNow;
+          if (state.activeBook) {
+            state.currentSpread = 0;
+            renderBookSpread("none");
+          }
+        }
+      });
+    }
+
+    // Bootstrap App
+    window.addEventListener("DOMContentLoaded", () => {
+      loadPersistedState();
+      initEventListeners();
+      loadBooksCatalog(false);
+    });
+  </script>
+</body>
+</html>
