@@ -2,7 +2,7 @@
 <html lang="id">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>Pustaka Digital — Katalog &amp; Pembaca Buku Interaktif</title>
   <script src="https://cdn.tailwindcss.com"></script>
 
@@ -18,6 +18,13 @@
       --gold-antique: #C5A059;
       --gold-light: #E2C78E;
       --paper-cream: #FAF6EE;
+      --reader-bg-color: #ffffff;
+      --reader-font-color: #000000;
+    }
+
+    html, body {
+      overscroll-behavior-y: none;
+      overscroll-behavior: none;
     }
 
     body {
@@ -37,7 +44,7 @@
 
     .font-arabic {
       font-family: 'Amiri', 'Traditional Arabic', serif;
-      line-height: 2.15;
+      line-height: 2.1;
     }
 
     /* Custom Scrollbar */
@@ -155,22 +162,22 @@
     .dark-theme .page-left-spine {
       background-image: linear-gradient(
         to right,
-        rgba(0, 0, 0, 0.25) 0%,
+        rgba(0, 0, 0, 0.22) 0%,
         rgba(0, 0, 0, 0) 7%,
         rgba(0, 0, 0, 0) 90%,
-        rgba(0, 0, 0, 0.25) 96%,
-        rgba(0, 0, 0, 0.45) 100%
+        rgba(0, 0, 0, 0.22) 96%,
+        rgba(0, 0, 0, 0.4) 100%
       );
     }
 
     .dark-theme .page-right-spine {
       background-image: linear-gradient(
         to left,
-        rgba(0, 0, 0, 0.25) 0%,
+        rgba(0, 0, 0, 0.22) 0%,
         rgba(0, 0, 0, 0) 7%,
         rgba(0, 0, 0, 0) 90%,
-        rgba(0, 0, 0, 0.25) 96%,
-        rgba(0, 0, 0, 0.45) 100%
+        rgba(0, 0, 0, 0.22) 96%,
+        rgba(0, 0, 0, 0.4) 100%
       );
     }
 
@@ -194,29 +201,34 @@
 
     .dark-theme .paper-stack-left {
       box-shadow:
-        -3px 0 0 #262928,
-        -4px 0 0 #171918,
-        -7px 0 0 #222524,
-        -8px 0 0 #131514,
+        -3px 0 0 rgba(0,0,0,0.35),
+        -4px 0 0 rgba(0,0,0,0.5),
+        -7px 0 0 rgba(0,0,0,0.3),
+        -8px 0 0 rgba(0,0,0,0.45),
         -11px 2px 10px rgba(0, 0, 0, 0.55);
     }
 
     .dark-theme .paper-stack-right {
       box-shadow:
-        3px 0 0 #262928,
-        4px 0 0 #171918,
-        7px 0 0 #222524,
-        8px 0 0 #131514,
+        3px 0 0 rgba(0,0,0,0.35),
+        4px 0 0 rgba(0,0,0,0.5),
+        7px 0 0 rgba(0,0,0,0.3),
+        8px 0 0 rgba(0,0,0,0.45),
         11px 2px 10px rgba(0, 0, 0, 0.55);
     }
 
-    .dark-theme .dark-title {
-      color: #E2C78E;
+    /* Penerapan Warna Kertas & Warna Font Dinamis */
+    .custom-paper-surface {
+      background-color: var(--reader-bg-color);
+      color: var(--reader-font-color);
     }
 
-    .dark-theme .dark-arabic {
-      color: #F3E7CC;
-      background-color: rgba(197, 160, 89, 0.14);
+    .custom-paper-surface .dynamic-text-color {
+      color: var(--reader-font-color) !important;
+    }
+
+    .custom-paper-surface .book-arabic-box {
+      background-color: rgba(197, 160, 89, 0.15);
     }
 
     @keyframes flipNext {
@@ -237,14 +249,42 @@
       animation: flipPrev 0.38s cubic-bezier(0.22, 1, 0.36, 1) forwards;
     }
 
-    /* Skala Ukuran Huruf Pembaca */
-    .text-scale-sm .book-body-text { font-size: 0.9rem; line-height: 1.72; }
-    .text-scale-md .book-body-text { font-size: 1rem; line-height: 1.8; }
-    .text-scale-lg .book-body-text { font-size: 1.12rem; line-height: 1.88; }
+    /* Skala Ukuran Huruf Pembaca (3x Perkecil: -3,-2,-1 | Normal: 0 | 3x Perbesar: +1,+2,+3) */
+    /* Default PC: 16px (1rem), Default HP: 15px (0.9375rem) agar presisi & nyaman dibaca */
+    .text-level--3 .book-body-text { font-size: 0.78rem; line-height: 1.62; }
+    .text-level--2 .book-body-text { font-size: 0.85rem; line-height: 1.68; }
+    .text-level--1 .book-body-text { font-size: 0.92rem; line-height: 1.74; }
+    .text-level-0  .book-body-text { font-size: 1rem;    line-height: 1.8; }
+    .text-level-1  .book-body-text { font-size: 1.08rem; line-height: 1.85; }
+    .text-level-2  .book-body-text { font-size: 1.16rem; line-height: 1.9; }
+    .text-level-3  .book-body-text { font-size: 1.25rem; line-height: 1.95; }
 
-    .text-scale-sm .book-arabic-text { font-size: 1.35rem; }
-    .text-scale-md .book-arabic-text { font-size: 1.55rem; }
-    .text-scale-lg .book-arabic-text { font-size: 1.8rem; }
+    .text-level--3 .book-arabic-text { font-size: 1.15rem; }
+    .text-level--2 .book-arabic-text { font-size: 1.28rem; }
+    .text-level--1 .book-arabic-text { font-size: 1.4rem; }
+    .text-level-0  .book-arabic-text { font-size: 1.55rem; }
+    .text-level-1  .book-arabic-text { font-size: 1.7rem; }
+    .text-level-2  .book-arabic-text { font-size: 1.85rem; }
+    .text-level-3  .book-arabic-text { font-size: 2rem; }
+
+    /* Penyesuaian Proporsional Khusus Mode HP (< 768px) */
+    @media (max-width: 767px) {
+      .text-level--3 .book-body-text { font-size: 0.76rem; line-height: 1.6; }
+      .text-level--2 .book-body-text { font-size: 0.82rem; line-height: 1.66; }
+      .text-level--1 .book-body-text { font-size: 0.88rem; line-height: 1.72; }
+      .text-level-0  .book-body-text { font-size: 0.9375rem; line-height: 1.76; } /* 15px presisi di HP */
+      .text-level-1  .book-body-text { font-size: 1.02rem; line-height: 1.82; }
+      .text-level-2  .book-body-text { font-size: 1.1rem;  line-height: 1.86; }
+      .text-level-3  .book-body-text { font-size: 1.18rem; line-height: 1.92; }
+
+      .text-level--3 .book-arabic-text { font-size: 1.1rem; }
+      .text-level--2 .book-arabic-text { font-size: 1.2rem; }
+      .text-level--1 .book-arabic-text { font-size: 1.3rem; }
+      .text-level-0  .book-arabic-text { font-size: 1.42rem; }
+      .text-level-1  .book-arabic-text { font-size: 1.54rem; }
+      .text-level-2  .book-arabic-text { font-size: 1.66rem; }
+      .text-level-3  .book-arabic-text { font-size: 1.78rem; }
+    }
 
     .selectable-text {
       user-select: text;
@@ -426,7 +466,7 @@
   <!-- ===================================================================== -->
   <div id="view-reader" class="hidden min-h-screen reader-stage-bg text-stone-200 flex flex-col">
     <!-- Header Pembaca -->
-    <header class="bg-[#111413]/90 backdrop-blur-md border-b border-[#C5A059]/30 px-3 sm:px-6 py-3 sticky top-0 z-30">
+    <header class="bg-[#111413]/90 backdrop-blur-md border-b border-[#C5A059]/30 px-3 sm:px-6 py-2.5 sticky top-0 z-30">
       <div class="max-w-7xl mx-auto flex items-center justify-between gap-3">
         <!-- Kiri: Kembali ke Katalog & Daftar Isi -->
         <div class="flex items-center gap-2 min-w-0">
@@ -447,41 +487,134 @@
           </h2>
         </div>
 
-        <!-- Kanan: Bagikan, Ukuran Huruf, Tema Kertas & Bookmark -->
-        <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
-          <button id="btn-share-reader" type="button" title="Bagikan Tautan Buku Ini"
-            class="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-xl bg-[#133A2A] hover:bg-[#1B4D38] text-[#E2C78E] border border-[#C5A059]/45 text-xs font-medium transition">
+        <!-- Kanan (MODE PC: Tampil di atas | MODE HP: Disembunyikan karena pindah ke panel kanan) -->
+        <div id="pc-settings-bar" class="hidden md:flex items-center gap-2 shrink-0">
+          <!-- Bagikan -->
+          <button type="button" title="Bagikan Tautan Buku Ini"
+            class="action-share-reader inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#133A2A] hover:bg-[#1B4D38] text-[#E2C78E] border border-[#C5A059]/45 text-xs font-medium transition">
             <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z"/>
             </svg>
-            <span class="hidden sm:inline">Bagikan</span>
+            <span>Bagikan</span>
           </button>
 
-          <!-- Ukuran Huruf -->
-          <div class="hidden md:flex items-center bg-stone-900/90 border border-stone-700/80 rounded-xl p-1 gap-0.5">
-            <button type="button" data-font="sm" class="font-btn px-2 py-1 rounded-lg text-xs font-semibold text-stone-400 hover:text-stone-200 transition">A-</button>
-            <button type="button" data-font="md" class="font-btn px-2 py-1 rounded-lg text-xs font-semibold bg-[#C5A059] text-[#133A2A] transition">A</button>
-            <button type="button" data-font="lg" class="font-btn px-2 py-1 rounded-lg text-xs font-semibold text-stone-400 hover:text-stone-200 transition">A+</button>
+          <!-- Ukuran Huruf (3x Perkecil & 3x Perbesar) -->
+          <div class="flex items-center bg-stone-900/90 border border-stone-700/80 rounded-xl p-1 gap-0.5" title="Ukuran Huruf (3x Perkecil / Perbesar)">
+            <button type="button" class="btn-font-dec px-2 py-1 rounded-lg text-xs font-semibold text-stone-300 hover:bg-stone-800 hover:text-white transition">A-</button>
+            <button type="button" class="btn-font-reset px-2 py-1 rounded-lg text-xs font-bold bg-[#C5A059] text-[#133A2A] transition min-w-[30px] text-center">A</button>
+            <button type="button" class="btn-font-inc px-2 py-1 rounded-lg text-xs font-semibold text-stone-300 hover:bg-stone-800 hover:text-white transition">A+</button>
           </div>
 
-          <!-- Tema Kertas -->
-          <div class="flex items-center bg-stone-900/90 border border-stone-700/80 rounded-xl p-1 gap-1">
-            <button type="button" data-theme="cream" title="Krem Klasik" class="theme-btn w-6 h-6 rounded-lg bg-[#FAF6EE] border-2 border-[#C5A059] transition"></button>
-            <button type="button" data-theme="white" title="Putih Bersih" class="theme-btn w-6 h-6 rounded-lg bg-white border-2 border-transparent transition"></button>
-            <button type="button" data-theme="dark" title="Mode Malam" class="theme-btn w-6 h-6 rounded-lg bg-[#1C1F1E] border-2 border-transparent transition"></button>
+          <!-- 7 Pilihan Warna Tema Kertas -->
+          <div class="flex items-center bg-stone-900/90 border border-stone-700/80 rounded-xl px-2 py-1 gap-1" title="Warna Tema Halaman">
+            <span class="text-[10px] text-stone-400 mr-0.5">Tema:</span>
+            <button type="button" data-bg="#ffffff" title="Putih (#ffffff)" class="theme-swatch-btn w-5 h-5 rounded-md border-2 border-transparent transition" style="background-color: #ffffff;"></button>
+            <button type="button" data-bg="#f2eeb8" title="Krem Hangat (#f2eeb8)" class="theme-swatch-btn w-5 h-5 rounded-md border-2 border-transparent transition" style="background-color: #f2eeb8;"></button>
+            <button type="button" data-bg="#f2d861" title="Kuning Emas (#f2d861)" class="theme-swatch-btn w-5 h-5 rounded-md border-2 border-transparent transition" style="background-color: #f2d861;"></button>
+            <button type="button" data-bg="#bfffc7" title="Hijau Muda (#bfffc7)" class="theme-swatch-btn w-5 h-5 rounded-md border-2 border-transparent transition" style="background-color: #bfffc7;"></button>
+            <button type="button" data-bg="#008f13" title="Hijau Cerah (#008f13)" class="theme-swatch-btn w-5 h-5 rounded-md border-2 border-transparent transition" style="background-color: #008f13;"></button>
+            <button type="button" data-bg="#ad1c1c" title="Merah Marun (#ad1c1c)" class="theme-swatch-btn w-5 h-5 rounded-md border-2 border-transparent transition" style="background-color: #ad1c1c;"></button>
+            <button type="button" data-bg="#167324" title="Hijau Zamrud (#167324)" class="theme-swatch-btn w-5 h-5 rounded-md border-2 border-transparent transition" style="background-color: #167324;"></button>
+          </div>
+
+          <!-- 5 Pilihan Warna Font -->
+          <div class="flex items-center bg-stone-900/90 border border-stone-700/80 rounded-xl px-2 py-1 gap-1" title="Warna Font">
+            <span class="text-[10px] text-stone-400 mr-0.5">Font:</span>
+            <button type="button" data-fg="#ffffff" title="Putih (#ffffff)" class="font-swatch-btn w-5 h-5 rounded-full border-2 border-transparent transition flex items-center justify-center text-[9px] font-bold text-black" style="background-color: #ffffff;">A</button>
+            <button type="button" data-fg="#000000" title="Hitam (#000000)" class="font-swatch-btn w-5 h-5 rounded-full border-2 border-transparent transition flex items-center justify-center text-[9px] font-bold text-white" style="background-color: #000000;">A</button>
+            <button type="button" data-fg="#ff0000" title="Merah (#ff0000)" class="font-swatch-btn w-5 h-5 rounded-full border-2 border-transparent transition flex items-center justify-center text-[9px] font-bold text-white" style="background-color: #ff0000;">A</button>
+            <button type="button" data-fg="#e5ff1f" title="Kuning Neon (#e5ff1f)" class="font-swatch-btn w-5 h-5 rounded-full border-2 border-transparent transition flex items-center justify-center text-[9px] font-bold text-black" style="background-color: #e5ff1f;">A</button>
+            <button type="button" data-fg="#095e00" title="Hijau Tua (#095e00)" class="font-swatch-btn w-5 h-5 rounded-full border-2 border-transparent transition flex items-center justify-center text-[9px] font-bold text-white" style="background-color: #095e00;">A</button>
           </div>
 
           <!-- Penanda Halaman -->
-          <button id="btn-bookmark" type="button" title="Tandai Halaman"
-            class="inline-flex items-center gap-1 px-2.5 sm:px-3 py-1.5 rounded-xl bg-stone-800/90 hover:bg-stone-700 text-[#E2C78E] border border-[#C5A059]/35 text-xs font-medium transition">
-            <svg id="bookmark-icon" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <button type="button" title="Tandai Halaman"
+            class="action-bookmark-btn inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-stone-800/90 hover:bg-stone-700 text-[#E2C78E] border border-[#C5A059]/35 text-xs font-medium transition">
+            <svg class="bookmark-icon-svg w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z"/>
             </svg>
-            <span id="bookmark-label" class="hidden sm:inline">Tandai</span>
+            <span class="bookmark-label-txt">Tandai</span>
           </button>
         </div>
       </div>
     </header>
+
+    <!-- PANEL PENGATURAN SAMPING KANAN KHUSUS MODE HP (DAPAT DISEMBUNYIKAN) -->
+    <div id="mobile-right-settings-wrapper" class="md:hidden fixed right-0 top-1/2 -translate-y-1/2 z-40 flex items-center">
+      <!-- Tombol Tab Buka/Sembunyikan Panel Kanan -->
+      <button id="btn-toggle-mobile-settings" type="button" aria-label="Buka atau Sembunyikan Pengaturan"
+        class="flex flex-col items-center justify-center gap-1 py-3 px-2 rounded-l-2xl bg-[#133A2A]/95 text-[#E2C78E] border border-r-0 border-[#C5A059]/60 shadow-2xl backdrop-blur-md active:scale-95 transition">
+        <span id="mobile-settings-toggle-icon" class="text-sm font-bold">⚙</span>
+        <span id="mobile-settings-toggle-arrow" class="text-[10px] leading-none">◀</span>
+      </button>
+
+      <!-- Isi Panel Pengaturan Samping Kanan -->
+      <div id="mobile-right-settings-drawer"
+        class="hidden w-56 max-h-[82vh] overflow-y-auto custom-scroll bg-[#111413]/95 backdrop-blur-md border-l border-y border-[#C5A059]/50 rounded-l-2xl p-3.5 shadow-2xl space-y-3.5 text-xs">
+        <div class="flex items-center justify-between border-b border-[#C5A059]/25 pb-2">
+          <span class="font-semibold text-[#E2C78E] tracking-wide uppercase text-[10px]">Pengaturan Baca</span>
+          <button id="btn-hide-mobile-settings" type="button"
+            class="px-2 py-0.5 rounded-lg bg-stone-800 text-stone-300 text-[10px] hover:text-white">
+            Sembunyikan ✕
+          </button>
+        </div>
+
+        <!-- Ukuran Huruf (3x Perkecil / Perbesar) -->
+        <div class="space-y-1.5">
+          <div class="flex items-center justify-between text-[11px] text-stone-300">
+            <span>Ukuran Huruf</span>
+            <span id="mobile-font-level-badge" class="text-[#C5A059] font-semibold">Normal</span>
+          </div>
+          <div class="grid grid-cols-3 gap-1.5 bg-stone-900 p-1 rounded-xl border border-stone-700">
+            <button type="button" class="btn-font-dec py-1.5 rounded-lg font-bold text-stone-200 hover:bg-stone-800 transition">A-</button>
+            <button type="button" class="btn-font-reset py-1.5 rounded-lg font-bold bg-[#C5A059] text-[#133A2A] transition">A</button>
+            <button type="button" class="btn-font-inc py-1.5 rounded-lg font-bold text-stone-200 hover:bg-stone-800 transition">A+</button>
+          </div>
+        </div>
+
+        <!-- 7 Pilihan Warna Tema -->
+        <div class="space-y-1.5">
+          <p class="text-[11px] text-stone-300">Warna Tema (7 Pilihan)</p>
+          <div class="grid grid-cols-4 gap-2 bg-stone-900/90 p-2 rounded-xl border border-stone-700">
+            <button type="button" data-bg="#ffffff" title="#ffffff" class="theme-swatch-btn w-7 h-7 rounded-lg border-2 border-transparent mx-auto transition" style="background-color: #ffffff;"></button>
+            <button type="button" data-bg="#f2eeb8" title="#f2eeb8" class="theme-swatch-btn w-7 h-7 rounded-lg border-2 border-transparent mx-auto transition" style="background-color: #f2eeb8;"></button>
+            <button type="button" data-bg="#f2d861" title="#f2d861" class="theme-swatch-btn w-7 h-7 rounded-lg border-2 border-transparent mx-auto transition" style="background-color: #f2d861;"></button>
+            <button type="button" data-bg="#bfffc7" title="#bfffc7" class="theme-swatch-btn w-7 h-7 rounded-lg border-2 border-transparent mx-auto transition" style="background-color: #bfffc7;"></button>
+            <button type="button" data-bg="#008f13" title="#008f13" class="theme-swatch-btn w-7 h-7 rounded-lg border-2 border-transparent mx-auto transition" style="background-color: #008f13;"></button>
+            <button type="button" data-bg="#ad1c1c" title="#ad1c1c" class="theme-swatch-btn w-7 h-7 rounded-lg border-2 border-transparent mx-auto transition" style="background-color: #ad1c1c;"></button>
+            <button type="button" data-bg="#167324" title="#167324" class="theme-swatch-btn w-7 h-7 rounded-lg border-2 border-transparent mx-auto transition" style="background-color: #167324;"></button>
+          </div>
+        </div>
+
+        <!-- 5 Pilihan Warna Font -->
+        <div class="space-y-1.5">
+          <p class="text-[11px] text-stone-300">Warna Font (5 Pilihan)</p>
+          <div class="grid grid-cols-5 gap-1.5 bg-stone-900/90 p-2 rounded-xl border border-stone-700">
+            <button type="button" data-fg="#ffffff" title="#ffffff" class="font-swatch-btn w-7 h-7 rounded-full border-2 border-transparent mx-auto transition flex items-center justify-center text-[10px] font-bold text-black" style="background-color: #ffffff;">A</button>
+            <button type="button" data-fg="#000000" title="#000000" class="font-swatch-btn w-7 h-7 rounded-full border-2 border-transparent mx-auto transition flex items-center justify-center text-[10px] font-bold text-white" style="background-color: #000000;">A</button>
+            <button type="button" data-fg="#ff0000" title="#ff0000" class="font-swatch-btn w-7 h-7 rounded-full border-2 border-transparent mx-auto transition flex items-center justify-center text-[10px] font-bold text-white" style="background-color: #ff0000;">A</button>
+            <button type="button" data-fg="#e5ff1f" title="#e5ff1f" class="font-swatch-btn w-7 h-7 rounded-full border-2 border-transparent mx-auto transition flex items-center justify-center text-[10px] font-bold text-black" style="background-color: #e5ff1f;">A</button>
+            <button type="button" data-fg="#095e00" title="#095e00" class="font-swatch-btn w-7 h-7 rounded-full border-2 border-transparent mx-auto transition flex items-center justify-center text-[10px] font-bold text-white" style="background-color: #095e00;">A</button>
+          </div>
+        </div>
+
+        <!-- Aksi Cepat: Tandai Halaman & Bagikan -->
+        <div class="grid grid-cols-2 gap-1.5 pt-1 border-t border-[#C5A059]/25">
+          <button type="button"
+            class="action-bookmark-btn inline-flex items-center justify-center gap-1 px-2 py-2 rounded-xl bg-stone-800 hover:bg-stone-700 text-[#E2C78E] border border-[#C5A059]/35 text-[11px] font-medium transition">
+            <svg class="bookmark-icon-svg w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z"/>
+            </svg>
+            <span class="bookmark-label-txt">Tandai</span>
+          </button>
+
+          <button type="button"
+            class="action-share-reader inline-flex items-center justify-center gap-1 px-2 py-2 rounded-xl bg-[#133A2A] hover:bg-[#1B4D38] text-[#FAF6EE] border border-[#C5A059]/45 text-[11px] font-medium transition">
+            <span>Bagikan</span>
+          </button>
+        </div>
+      </div>
+    </div>
 
     <!-- Area Halaman Buku (Mendukung Swipe Sentuh & Klik Tepi Halaman) -->
     <main id="reader-main-area" class="flex-1 flex flex-col items-center justify-center px-3 sm:px-6 py-4 sm:py-6 relative overflow-hidden">
@@ -733,7 +866,7 @@ function setupAndSyncCatalog() {
     sheet.getRange("J2:J500").setDataValidation(statusRule);
   }
 
-  // Kumpulkan ID Dokumen yang sudah ada
+  // Kumpulkan ID Dokumen yang sudah terdaftar di Spreadsheet
   const lastRow = sheet.getLastRow();
   const existingIds = {};
   if (lastRow > 1) {
@@ -900,6 +1033,10 @@ function doGet(e) {
       PREFS: "pustaka_digital_prefs_v2"
     };
 
+    const ALLOWED_THEME_COLORS = ["#ffffff", "#f2eeb8", "#f2d861", "#bfffc7", "#008f13", "#ad1c1c", "#167324"];
+    const ALLOWED_FONT_COLORS = ["#ffffff", "#000000", "#ff0000", "#e5ff1f", "#095e00"];
+    const DARK_BG_COLORS = ["#008f13", "#ad1c1c", "#167324"];
+
     const state = {
       books: [],
       filteredBooks: [],
@@ -913,8 +1050,10 @@ function doGet(e) {
       chapters: [],
       currentSpread: 0,
       isMobile: window.innerWidth < 768,
-      fontSize: "md",
-      theme: "cream",
+      fontLevel: 0, // -3 s/d +3 (3x perkecil dan 3x perbesar)
+      themeColor: "#ffffff",
+      fontColor: "#000000",
+      mobileSettingsOpen: false,
       bookmarksMap: {},
       progressMap: {},
       pendingBookId: "",
@@ -927,18 +1066,14 @@ function doGet(e) {
         const params = new URLSearchParams(window.location.search);
         result.book = (params.get("book") || "").trim();
         result.db = (params.get("db") || "").trim();
-      } catch (e) {
-        // Abaikan jika URLSearchParams gagal
-      }
+      } catch (e) {}
 
       if ((!result.book || !result.db) && window.location.hash.length > 1) {
         try {
           const hashParams = new URLSearchParams(window.location.hash.substring(1));
           if (!result.book) result.book = (hashParams.get("book") || "").trim();
           if (!result.db) result.db = (hashParams.get("db") || "").trim();
-        } catch (e) {
-          // Abaikan hash non-query
-        }
+        } catch (e) {}
       }
       return result;
     }
@@ -951,13 +1086,20 @@ function doGet(e) {
         state.progressMap = JSON.parse(localStorage.getItem(STORAGE_KEYS.PROGRESS) || "{}");
         state.bookmarksMap = JSON.parse(localStorage.getItem(STORAGE_KEYS.BOOKMARKS) || "{}");
         const prefs = JSON.parse(localStorage.getItem(STORAGE_KEYS.PREFS) || "{}");
-        if (prefs.fontSize) state.fontSize = prefs.fontSize;
-        if (prefs.theme) state.theme = prefs.theme;
+
+        if (typeof prefs.fontLevel === "number") {
+          state.fontLevel = Math.max(-3, Math.min(3, prefs.fontLevel));
+        }
+        if (prefs.themeColor && ALLOWED_THEME_COLORS.includes(prefs.themeColor.toLowerCase())) {
+          state.themeColor = prefs.themeColor.toLowerCase();
+        }
+        if (prefs.fontColor && ALLOWED_FONT_COLORS.includes(prefs.fontColor.toLowerCase())) {
+          state.fontColor = prefs.fontColor.toLowerCase();
+        }
       } catch (e) {
         console.warn("Gagal membaca localStorage:", e);
       }
 
-      // Prioritas URL Database: 1. Parameter ?db=...  2. DEFAULT_WEB_APP_URL  3. localStorage
       if (query.db && /^https:\/\/script\.google\.com\//i.test(query.db)) {
         state.gasUrl = query.db;
         try {
@@ -980,7 +1122,11 @@ function doGet(e) {
         localStorage.setItem(STORAGE_KEYS.BOOKMARKS, JSON.stringify(state.bookmarksMap));
         localStorage.setItem(
           STORAGE_KEYS.PREFS,
-          JSON.stringify({ fontSize: state.fontSize, theme: state.theme })
+          JSON.stringify({
+            fontLevel: state.fontLevel,
+            themeColor: state.themeColor,
+            fontColor: state.fontColor
+          })
         );
       } catch (e) {
         console.warn("Gagal menyimpan localStorage:", e);
@@ -1424,6 +1570,7 @@ function doGet(e) {
 
     function closeReaderToCatalog() {
       syncBookUrlParam(null);
+      setMobileSettingsOpen(false);
       document.getElementById("view-reader").classList.add("hidden");
       document.getElementById("view-catalog").classList.remove("hidden");
       renderCatalog();
@@ -1452,9 +1599,7 @@ function doGet(e) {
           url.searchParams.delete("db");
         }
         window.history.replaceState({}, "", url.toString());
-      } catch (e) {
-        // Abaikan jika history API dibatasi
-      }
+      } catch (e) {}
     }
 
     function handleInitialDeepLink() {
@@ -1504,8 +1649,8 @@ function doGet(e) {
     function renderSingleBlock(block) {
       if (block.type === "h2") {
         return `
-          <div class="pt-1 pb-1.5 border-b border-[#C5A059]/35">
-            <h3 class="font-serif-display text-base sm:text-lg font-bold text-[#133A2A] dark-title leading-snug">
+          <div class="pt-1 pb-1.5 border-b border-[#C5A059]/45">
+            <h3 class="font-serif-display text-base sm:text-lg font-bold dynamic-text-color leading-snug">
               ${escapeHtml(block.text)}
             </h3>
           </div>
@@ -1514,14 +1659,14 @@ function doGet(e) {
       if (block.type === "arabic") {
         return `
           <div dir="rtl" lang="ar"
-            class="my-2.5 p-3.5 sm:p-4 rounded-xl bg-[#C5A059]/10 border-r-4 border-[#C5A059] font-arabic book-arabic-text text-right text-[#133A2A] dark-arabic selectable-text">
+            class="my-2.5 p-3.5 sm:p-4 rounded-xl book-arabic-box border-r-4 border-[#C5A059] font-arabic book-arabic-text text-right dynamic-text-color selectable-text">
             ${escapeHtml(block.text)}
           </div>
         `;
       }
       if (block.type === "quote") {
         return `
-          <blockquote class="pl-3.5 border-l-2 border-[#C5A059] italic font-serif-book book-body-text opacity-90 selectable-text">
+          <blockquote class="pl-3.5 border-l-2 border-[#C5A059] italic font-serif-book book-body-text dynamic-text-color opacity-90 selectable-text">
             ${escapeHtml(block.text)}
           </blockquote>
         `;
@@ -1534,7 +1679,7 @@ function doGet(e) {
                 <span class="w-5 h-5 rounded-full bg-[#133A2A] text-[#E2C78E] text-[10px] font-bold flex items-center justify-center shrink-0 mt-1">
                   ${i + 1}
                 </span>
-                <span class="font-serif-book book-body-text selectable-text">${escapeHtml(item)}</span>
+                <span class="font-serif-book book-body-text dynamic-text-color selectable-text">${escapeHtml(item)}</span>
               </li>
             `
           )
@@ -1544,19 +1689,19 @@ function doGet(e) {
       if (block.type === "closing") {
         return `
           <div class="mt-4 pt-3 border-t border-[#C5A059]/40 text-center space-y-1">
-            <p class="font-serif-display italic font-semibold text-base text-[#133A2A] dark-title">
+            <p class="font-serif-display italic font-semibold text-base dynamic-text-color">
               ${escapeHtml(block.text)}
             </p>
             ${
               block.location
-                ? `<p class="text-xs opacity-75 font-serif-book">${escapeHtml(block.location)}</p>`
+                ? `<p class="text-xs opacity-80 font-serif-book dynamic-text-color">${escapeHtml(block.location)}</p>`
                 : ""
             }
           </div>
         `;
       }
       return `
-        <p class="font-serif-book book-body-text text-justify leading-relaxed selectable-text">
+        <p class="font-serif-book book-body-text dynamic-text-color text-justify leading-relaxed selectable-text">
           ${escapeHtml(block.text)}
         </p>
       `;
@@ -1564,20 +1709,14 @@ function doGet(e) {
 
     function renderPaperPageHtml(pageObj, side) {
       const book = state.activeBook;
-      const paperBg =
-        state.theme === "dark"
-          ? "bg-[#1C1F1E] text-[#E6E1D6]"
-          : state.theme === "white"
-          ? "bg-white text-[#1E1B18]"
-          : "bg-[#FAF6EE] text-[#231F1A]";
 
       if (!pageObj) {
         return `
-          <div class="h-full min-h-[520px] sm:min-h-[600px] ${paperBg} ${
+          <div class="h-full min-h-[500px] sm:min-h-[600px] custom-paper-surface ${
           side === "left" ? "page-left-spine rounded-l-2xl" : "page-right-spine rounded-r-2xl"
-        } p-6 sm:p-9 flex flex-col justify-between">
+        } p-5 sm:p-9 flex flex-col justify-between">
             <div></div>
-            <div class="text-center opacity-35 font-serif-display text-xs tracking-widest uppercase">
+            <div class="text-center opacity-50 font-serif-display text-xs tracking-widest uppercase dynamic-text-color">
               — Akhir Risalah —
             </div>
             <div></div>
@@ -1588,8 +1727,8 @@ function doGet(e) {
       if (pageObj.type === "backcover") {
         const coverClass = getCoverThemeClass(book.warna_sampul);
         return `
-          <div class="h-full min-h-[520px] sm:min-h-[600px] ${coverClass} text-[#FAF6EE] rounded-2xl md:rounded-l-none md:rounded-r-2xl p-6 sm:p-10 flex flex-col justify-between border-2 border-[#C5A059]/60">
-            <div class="border border-[#C5A059]/45 rounded-xl p-6 h-full flex flex-col justify-between">
+          <div class="h-full min-h-[500px] sm:min-h-[600px] ${coverClass} text-[#FAF6EE] rounded-2xl md:rounded-l-none md:rounded-r-2xl p-5 sm:p-10 flex flex-col justify-between border-2 border-[#C5A059]/60">
+            <div class="border border-[#C5A059]/45 rounded-xl p-5 sm:p-6 h-full flex flex-col justify-between">
               <div class="space-y-2">
                 <span class="text-[10px] uppercase tracking-[0.25em] text-[#C5A059] font-semibold">
                   Penutup Risalah
@@ -1625,17 +1764,17 @@ function doGet(e) {
       const contentHtml = (pageObj.blocks || []).map(renderSingleBlock).join("");
 
       return `
-        <div class="h-full min-h-[520px] sm:min-h-[600px] ${paperBg} ${spineClass} p-6 sm:p-9 flex flex-col justify-between relative">
-          <div class="flex items-center justify-between text-[10px] uppercase tracking-wider opacity-55 pb-3 mb-3 border-b border-[#C5A059]/25">
-            <span class="truncate max-w-[70%]">${escapeHtml(book.judul)}</span>
-            <span>${escapeHtml(book.kategori)}</span>
+        <div class="h-full min-h-[500px] sm:min-h-[600px] custom-paper-surface ${spineClass} p-5 sm:p-9 flex flex-col justify-between relative">
+          <div class="flex items-center justify-between text-[10px] uppercase tracking-wider opacity-75 pb-2.5 mb-3 border-b border-[#C5A059]/35 dynamic-text-color">
+            <span class="truncate max-w-[68%] font-semibold">${escapeHtml(book.judul)}</span>
+            <span class="truncate max-w-[30%]">${escapeHtml(book.kategori)}</span>
           </div>
 
           <div class="flex-1 space-y-3.5 overflow-y-auto custom-scroll pr-1">
             ${contentHtml}
           </div>
 
-          <div class="pt-3 mt-3 border-t border-[#C5A059]/25 flex items-center justify-between text-xs opacity-65 font-serif-book">
+          <div class="pt-2.5 mt-3 border-t border-[#C5A059]/35 flex items-center justify-between text-xs opacity-80 font-serif-book dynamic-text-color">
             <span>Pustaka Digital</span>
             <span class="font-semibold">Halaman ${pageObj.pageNumber}</span>
           </div>
@@ -1662,7 +1801,7 @@ function doGet(e) {
         const coverClass = getCoverThemeClass(book.warna_sampul);
         stage.innerHTML = `
           <div class="max-w-md mx-auto ${animClass}">
-            <div class="${coverClass} text-[#FAF6EE] rounded-r-3xl rounded-l-lg p-5 sm:p-7 book-shadow border-2 border-[#C5A059]/65 min-h-[520px] sm:min-h-[580px] flex flex-col justify-between relative overflow-hidden">
+            <div class="${coverClass} text-[#FAF6EE] rounded-r-3xl rounded-l-lg p-5 sm:p-7 book-shadow border-2 border-[#C5A059]/65 min-h-[500px] sm:min-h-[580px] flex flex-col justify-between relative overflow-hidden">
               <div class="border border-[#C5A059]/50 rounded-2xl p-6 sm:p-8 flex-1 flex flex-col justify-between">
                 <div class="flex items-center justify-between gap-2">
                   <span class="px-3 py-1 rounded-full bg-[#0C271C]/80 border border-[#C5A059]/40 text-[#E2C78E] text-[11px] font-semibold">
@@ -1802,38 +1941,101 @@ function doGet(e) {
       closeTocDrawer();
     }
 
+    function changeFontLevel(delta) {
+      const nextLevel = Math.max(-3, Math.min(3, state.fontLevel + delta));
+      if (nextLevel === state.fontLevel) {
+        showToast(delta < 0 ? "Batas minimal ukuran huruf (3x perkecil)." : "Batas maksimal ukuran huruf (3x perbesar).");
+        return;
+      }
+      state.fontLevel = nextLevel;
+      applyReaderPrefs();
+    }
+
+    function resetFontLevel() {
+      state.fontLevel = 0;
+      applyReaderPrefs();
+      showToast("Ukuran huruf dikembalikan ke normal.");
+    }
+
     function applyReaderPrefs() {
       const stage = document.getElementById("book-stage");
       if (!stage) return;
 
-      stage.classList.remove("text-scale-sm", "text-scale-md", "text-scale-lg");
-      stage.classList.add(`text-scale-${state.fontSize}`);
+      // Terapkan skala level font (-3 s/d +3)
+      for (let lvl = -3; lvl <= 3; lvl++) {
+        stage.classList.remove(`text-level-${lvl}`);
+      }
+      stage.classList.add(`text-level-${state.fontLevel}`);
 
-      if (state.theme === "dark") {
+      // Terapkan variabel CSS warna tema & warna font
+      document.documentElement.style.setProperty("--reader-bg-color", state.themeColor);
+      document.documentElement.style.setProperty("--reader-font-color", state.fontColor);
+
+      if (DARK_BG_COLORS.includes(state.themeColor.toLowerCase())) {
         stage.classList.add("dark-theme");
       } else {
         stage.classList.remove("dark-theme");
       }
 
-      document.querySelectorAll(".font-btn").forEach((btn) => {
-        const active = btn.getAttribute("data-font") === state.fontSize;
-        btn.className = `font-btn px-2 py-1 rounded-lg text-xs font-semibold transition ${
-          active ? "bg-[#C5A059] text-[#133A2A]" : "text-stone-400 hover:text-stone-200"
-        }`;
+      // Perbarui tampilan tombol ukuran huruf (A-, A, A+)
+      const levelText = state.fontLevel === 0 ? "A" : (state.fontLevel > 0 ? `+${state.fontLevel}` : `${state.fontLevel}`);
+      document.querySelectorAll(".btn-font-reset").forEach((btn) => {
+        btn.textContent = levelText;
+      });
+      const mobileBadge = document.getElementById("mobile-font-level-badge");
+      if (mobileBadge) {
+        mobileBadge.textContent = state.fontLevel === 0 ? "Normal" : `Level ${levelText}`;
+      }
+
+      document.querySelectorAll(".btn-font-dec").forEach((btn) => {
+        btn.disabled = state.fontLevel <= -3;
+        btn.classList.toggle("opacity-40", state.fontLevel <= -3);
+      });
+      document.querySelectorAll(".btn-font-inc").forEach((btn) => {
+        btn.disabled = state.fontLevel >= 3;
+        btn.classList.toggle("opacity-40", state.fontLevel >= 3);
       });
 
-      document.querySelectorAll(".theme-btn").forEach((btn) => {
-        const active = btn.getAttribute("data-theme") === state.theme;
-        if (active) {
-          btn.classList.add("border-[#C5A059]", "scale-110");
+      // Sorot pilihan warna tema yang aktif
+      document.querySelectorAll(".theme-swatch-btn").forEach((btn) => {
+        const isActive = (btn.getAttribute("data-bg") || "").toLowerCase() === state.themeColor.toLowerCase();
+        if (isActive) {
+          btn.classList.add("border-[#C5A059]", "scale-110", "ring-2", "ring-[#C5A059]/60");
           btn.classList.remove("border-transparent");
         } else {
-          btn.classList.remove("border-[#C5A059]", "scale-110");
+          btn.classList.remove("border-[#C5A059]", "scale-110", "ring-2", "ring-[#C5A059]/60");
+          btn.classList.add("border-transparent");
+        }
+      });
+
+      // Sorot pilihan warna font yang aktif
+      document.querySelectorAll(".font-swatch-btn").forEach((btn) => {
+        const isActive = (btn.getAttribute("data-fg") || "").toLowerCase() === state.fontColor.toLowerCase();
+        if (isActive) {
+          btn.classList.add("border-[#C5A059]", "scale-110", "ring-2", "ring-[#C5A059]/60");
+          btn.classList.remove("border-transparent");
+        } else {
+          btn.classList.remove("border-[#C5A059]", "scale-110", "ring-2", "ring-[#C5A059]/60");
           btn.classList.add("border-transparent");
         }
       });
 
       savePersistedState();
+    }
+
+    function setMobileSettingsOpen(isOpen) {
+      state.mobileSettingsOpen = Boolean(isOpen);
+      const drawer = document.getElementById("mobile-right-settings-drawer");
+      const arrow = document.getElementById("mobile-settings-toggle-arrow");
+      if (!drawer || !arrow) return;
+
+      if (state.mobileSettingsOpen) {
+        drawer.classList.remove("hidden");
+        arrow.textContent = "▶";
+      } else {
+        drawer.classList.add("hidden");
+        arrow.textContent = "◀";
+      }
     }
 
     function toggleBookmark() {
@@ -1862,16 +2064,13 @@ function doGet(e) {
       if (!state.activeBook) return;
       const list = state.bookmarksMap[state.activeBook.id] || [];
       const isMarked = list.includes(state.currentSpread);
-      const icon = document.getElementById("bookmark-icon");
-      const label = document.getElementById("bookmark-label");
 
-      if (isMarked) {
-        icon.setAttribute("fill", "currentColor");
-        label.textContent = "Ditandai";
-      } else {
-        icon.setAttribute("fill", "none");
-        label.textContent = "Tandai";
-      }
+      document.querySelectorAll(".bookmark-icon-svg").forEach((icon) => {
+        icon.setAttribute("fill", isMarked ? "currentColor" : "none");
+      });
+      document.querySelectorAll(".bookmark-label-txt").forEach((label) => {
+        label.textContent = isMarked ? "Ditandai" : "Tandai";
+      });
     }
 
     function renderTocDrawer() {
@@ -1946,6 +2145,36 @@ function doGet(e) {
 
     function closeGasModal() {
       document.getElementById("gas-modal").classList.add("hidden");
+    }
+
+    function preventMobilePullToRefresh() {
+      let startY = 0;
+
+      document.addEventListener(
+        "touchstart",
+        (e) => {
+          if (e.touches.length === 1) {
+            startY = e.touches[0].clientY;
+          }
+        },
+        { passive: true }
+      );
+
+      document.addEventListener(
+        "touchmove",
+        (e) => {
+          if (window.innerWidth >= 768 || e.touches.length !== 1) return;
+          const currentY = e.touches[0].clientY;
+          const isPullingDown = currentY > startY;
+          const scrollableParent = e.target.closest(".overflow-y-auto");
+          const scrollTop = scrollableParent ? scrollableParent.scrollTop : (window.scrollY || document.documentElement.scrollTop || 0);
+
+          if (isPullingDown && scrollTop <= 0) {
+            e.preventDefault();
+          }
+        },
+        { passive: false }
+      );
     }
 
     function initTouchAndEdgeNavigation() {
@@ -2050,9 +2279,15 @@ function doGet(e) {
       });
       document.getElementById("btn-prev").addEventListener("click", goPrevSpread);
       document.getElementById("btn-next").addEventListener("click", goNextSpread);
-      document.getElementById("btn-bookmark").addEventListener("click", toggleBookmark);
-      document.getElementById("btn-share-reader").addEventListener("click", () => {
-        if (state.activeBook) openShareModal(state.activeBook.id);
+
+      document.querySelectorAll(".action-bookmark-btn").forEach((btn) => {
+        btn.addEventListener("click", toggleBookmark);
+      });
+
+      document.querySelectorAll(".action-share-reader").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          if (state.activeBook) openShareModal(state.activeBook.id);
+        });
       });
 
       document.getElementById("progress-track").addEventListener("click", (e) => {
@@ -2063,20 +2298,54 @@ function doGet(e) {
         renderBookSpread("next");
       });
 
-      document.querySelectorAll(".font-btn").forEach((btn) => {
+      // Tombol Ukuran Huruf (3x Perkecil, Reset, 3x Perbesar)
+      document.querySelectorAll(".btn-font-dec").forEach((btn) => {
+        btn.addEventListener("click", () => changeFontLevel(-1));
+      });
+      document.querySelectorAll(".btn-font-reset").forEach((btn) => {
+        btn.addEventListener("click", resetFontLevel);
+      });
+      document.querySelectorAll(".btn-font-inc").forEach((btn) => {
+        btn.addEventListener("click", () => changeFontLevel(1));
+      });
+
+      // 7 Pilihan Warna Tema Kertas
+      document.querySelectorAll(".theme-swatch-btn").forEach((btn) => {
         btn.addEventListener("click", () => {
-          state.fontSize = btn.getAttribute("data-font");
+          const bg = (btn.getAttribute("data-bg") || "#ffffff").toLowerCase();
+          state.themeColor = bg;
+          // Otomatis sesuaikan kontras font jika latar gelap dan font masih hitam pekat
+          if (DARK_BG_COLORS.includes(bg) && state.fontColor === "#000000") {
+            state.fontColor = "#ffffff";
+          } else if (!DARK_BG_COLORS.includes(bg) && state.fontColor === "#ffffff") {
+            state.fontColor = "#000000";
+          }
           applyReaderPrefs();
         });
       });
 
-      document.querySelectorAll(".theme-btn").forEach((btn) => {
+      // 5 Pilihan Warna Font
+      document.querySelectorAll(".font-swatch-btn").forEach((btn) => {
         btn.addEventListener("click", () => {
-          state.theme = btn.getAttribute("data-theme");
+          const fg = (btn.getAttribute("data-fg") || "#000000").toLowerCase();
+          state.fontColor = fg;
           applyReaderPrefs();
-          renderBookSpread("none");
         });
       });
+
+      // Toggle Panel Pengaturan Samping Kanan di Mode HP
+      const toggleMobileBtn = document.getElementById("btn-toggle-mobile-settings");
+      if (toggleMobileBtn) {
+        toggleMobileBtn.addEventListener("click", () => {
+          setMobileSettingsOpen(!state.mobileSettingsOpen);
+        });
+      }
+      const hideMobileBtn = document.getElementById("btn-hide-mobile-settings");
+      if (hideMobileBtn) {
+        hideMobileBtn.addEventListener("click", () => {
+          setMobileSettingsOpen(false);
+        });
+      }
 
       document.getElementById("btn-close-share-modal").addEventListener("click", closeShareModal);
       document.getElementById("btn-done-share-modal").addEventListener("click", closeShareModal);
@@ -2108,6 +2377,7 @@ function doGet(e) {
         const mobileNow = window.innerWidth < 768;
         if (mobileNow !== state.isMobile) {
           state.isMobile = mobileNow;
+          if (!mobileNow) setMobileSettingsOpen(false);
           if (state.activeBook) {
             state.currentSpread = 0;
             renderBookSpread("none");
@@ -2115,6 +2385,7 @@ function doGet(e) {
         }
       });
 
+      preventMobilePullToRefresh();
       initTouchAndEdgeNavigation();
     }
 
@@ -2126,6 +2397,7 @@ function doGet(e) {
       }
 
       loadPersistedState();
+      applyReaderPrefs();
       initEventListeners();
       loadBooksCatalog(false);
     });
