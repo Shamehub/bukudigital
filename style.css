@@ -249,6 +249,42 @@ body {
   }
 }
 
+/* Mode Full Screen: Halaman Buku Memenuhi Layar Secara Luas & Dapat Diperbesar */
+.reader-fullscreen-active {
+  position: fixed !important;
+  inset: 0 !important;
+  z-index: 55 !important;
+  width: 100vw !important;
+  height: 100vh !important;
+  overflow: auto !important;
+}
+
+.reader-fullscreen-active #reader-main-area {
+  padding-top: 3.75rem !important;
+  padding-bottom: 1.25rem !important;
+  min-height: 100vh;
+}
+
+.reader-fullscreen-active #book-stage {
+  max-width: 94vw !important;
+}
+
+.reader-fullscreen-active .reader-page-box {
+  height: 87vh !important;
+  min-height: 520px !important;
+  max-height: none !important;
+}
+
+@media (max-width: 767px) {
+  .reader-fullscreen-active #book-stage {
+    max-width: 96vw !important;
+  }
+  .reader-fullscreen-active .reader-page-box {
+    height: 86vh !important;
+    min-height: 480px !important;
+  }
+}
+
 .page-left-spine {
   background-image: linear-gradient(
     to right,
@@ -372,7 +408,9 @@ body {
   animation: flipPrev 0.38s cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
 
-/* Skala Ukuran Huruf Pembaca (3x Perkecil: -3,-2,-1 | Normal: 0 | 3x Perbesar: +1,+2,+3) */
+/* Skala Ukuran Huruf Pembaca (5x Perkecil: -5..-1 | Normal: 0 | 5x Perbesar: +1..+5) */
+.text-level--5 .book-body-text { font-size: 0.68rem; line-height: 1.48; }
+.text-level--4 .book-body-text { font-size: 0.73rem; line-height: 1.53; }
 .text-level--3 .book-body-text { font-size: 0.78rem; line-height: 1.58; }
 .text-level--2 .book-body-text { font-size: 0.85rem; line-height: 1.64; }
 .text-level--1 .book-body-text { font-size: 0.92rem; line-height: 1.7; }
@@ -380,7 +418,11 @@ body {
 .text-level-1  .book-body-text { font-size: 1.09rem; line-height: 1.82; }
 .text-level-2  .book-body-text { font-size: 1.18rem; line-height: 1.88; }
 .text-level-3  .book-body-text { font-size: 1.28rem; line-height: 1.94; }
+.text-level-4  .book-body-text { font-size: 1.38rem; line-height: 2.0; }
+.text-level-5  .book-body-text { font-size: 1.48rem; line-height: 2.06; }
 
+.text-level--5 .book-arabic-text { font-size: 0.96rem; }
+.text-level--4 .book-arabic-text { font-size: 1.05rem; }
 .text-level--3 .book-arabic-text { font-size: 1.15rem; }
 .text-level--2 .book-arabic-text { font-size: 1.28rem; }
 .text-level--1 .book-arabic-text { font-size: 1.4rem; }
@@ -388,9 +430,13 @@ body {
 .text-level-1  .book-arabic-text { font-size: 1.7rem; }
 .text-level-2  .book-arabic-text { font-size: 1.85rem; }
 .text-level-3  .book-arabic-text { font-size: 2rem; }
+.text-level-4  .book-arabic-text { font-size: 2.15rem; }
+.text-level-5  .book-arabic-text { font-size: 2.3rem; }
 
 /* Penyesuaian Proporsional Khusus Mode HP (< 768px) */
 @media (max-width: 767px) {
+  .text-level--5 .book-body-text { font-size: 0.66rem; line-height: 1.46; }
+  .text-level--4 .book-body-text { font-size: 0.71rem; line-height: 1.51; }
   .text-level--3 .book-body-text { font-size: 0.76rem; line-height: 1.56; }
   .text-level--2 .book-body-text { font-size: 0.82rem; line-height: 1.62; }
   .text-level--1 .book-body-text { font-size: 0.88rem; line-height: 1.68; }
@@ -398,7 +444,11 @@ body {
   .text-level-1  .book-body-text { font-size: 1.02rem; line-height: 1.8; }
   .text-level-2  .book-body-text { font-size: 1.11rem; line-height: 1.85; }
   .text-level-3  .book-body-text { font-size: 1.2rem;  line-height: 1.9; }
+  .text-level-4  .book-body-text { font-size: 1.29rem; line-height: 1.95; }
+  .text-level-5  .book-body-text { font-size: 1.38rem; line-height: 2.0; }
 
+  .text-level--5 .book-arabic-text { font-size: 0.92rem; }
+  .text-level--4 .book-arabic-text { font-size: 1.01rem; }
   .text-level--3 .book-arabic-text { font-size: 1.1rem; }
   .text-level--2 .book-arabic-text { font-size: 1.2rem; }
   .text-level--1 .book-arabic-text { font-size: 1.3rem; }
@@ -406,6 +456,8 @@ body {
   .text-level-1  .book-arabic-text { font-size: 1.54rem; }
   .text-level-2  .book-arabic-text { font-size: 1.66rem; }
   .text-level-3  .book-arabic-text { font-size: 1.78rem; }
+  .text-level-4  .book-arabic-text { font-size: 1.9rem; }
+  .text-level-5  .book-arabic-text { font-size: 2.02rem; }
 }
 
 .selectable-text {
