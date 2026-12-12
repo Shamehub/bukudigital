@@ -9,7 +9,7 @@
   <!-- Google Fonts: Amiri (Arab Klasik), Playfair Display & Lora (Judul & Sastra), Plus Jakarta Sans (UI & Isi) -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400&family=Lora:ital,wght@0,400;0,600;0,700;1,400&family=Playfair+Display:ital,wght@0,600;0,700;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400&family=Lora:ital,wght@0,400;0,600;0,700;1,400;1,600&family=Playfair+Display:ital,wght@0,600;0,700;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
 
   <!-- File CSS Terpisah -->
   <link rel="stylesheet" href="style.css" />
@@ -42,8 +42,11 @@
               <span>Khazanah Risalah &amp; Kajian Ilmiah</span>
             </div>
             <h1 class="font-serif-display text-2xl sm:text-3xl lg:text-4xl font-bold text-[#FAF6EE] tracking-tight">
-              Buku Digital
-            </h1>            
+              Pustaka Digital <span class="text-[#C5A059]">—</span> Katalog &amp; Pembaca Buku Interaktif
+            </h1>
+            <p class="mt-1.5 text-xs sm:text-sm text-[#E2C78E]/85 max-w-2xl leading-relaxed">
+              Koleksi risalah, kajian kitab klasik, dan catatan ilmu dalam format buku digital interaktif. Dikelola otomatis melalui Google Sheets &amp; Folder Google Docs Anda.
+            </p>
           </div>
 
           <!-- Tombol Status & Pengaturan Database -->
@@ -337,7 +340,7 @@
     </div>
 
     <!-- Area Halaman Buku (Mendukung Swipe Sentuh & Klik Tepi Halaman) -->
-    <main id="reader-main-area" class="flex-1 flex flex-col items-center justify-center px-3 sm:px-6 py-4 sm:py-6 relative overflow-hidden">
+    <main id="reader-main-area" class="flex-1 flex flex-col items-center justify-center px-3 sm:px-6 py-3 sm:py-5 relative overflow-hidden">
       <div id="book-stage" class="book-wrapper w-full max-w-6xl mx-auto">
         <!-- Halaman buku di-render dinamis -->
       </div>
@@ -403,7 +406,7 @@
         <div id="toc-bookmarks-list" class="flex flex-wrap gap-1.5"></div>
       </div>
 
-      <!-- Daftar Bab (Spasi Rapat & Indentasi Bertingkat) -->
+      <!-- Daftar Bab (Hanya Heading Judul 1 - Judul 4 Google Docs) -->
       <nav id="toc-list" class="flex-1 overflow-y-auto custom-scroll px-2.5 py-2 space-y-0.5">
         <!-- Diisi dinamis -->
       </nav>
@@ -450,12 +453,12 @@
         <div class="p-4 rounded-xl bg-[#F3EDE0] border border-[#D8CEB8] space-y-2">
           <h3 class="font-semibold text-[#133A2A] flex items-center gap-2">
             <span>📊</span>
-            <span>Alur Kerja Otomatis Google Sheets + Docs</span>
+            <span>Aturan Format Google Docs &amp; Sheets</span>
           </h3>
           <ul class="space-y-1 text-xs text-[#3D3529] list-disc pl-5">
-            <li><strong>20 Pilihan Warna Sampul Kontras:</strong> Dropdown kolom <code>Warna Sampul</code> mendukung 20 warna khas (<em>emerald, navy, burgundy, amber, teal, crimson, indigo, forest, plum, chocolate, slate, sapphire, olive, maroon, bronze, charcoal, cobalt, terracotta, mahogany, midnight</em>).</li>
-            <li><strong>Deteksi Bab &amp; Daftar Isi Otomatis:</strong> Mendukung Heading 2/3/4 Google Docs maupun penomoran bab otomatis (<code>A.</code>, <code>1.</code>, <code>1.1</code>).</li>
-            <li><strong>Share Link Otomatis:</strong> Tautan bagikan buku otomatis menyertakan alamat database agar penerima langsung membuka buku.</li>
+            <li><strong>Daftar Isi (Judul 1 – Judul 4):</strong> Hanya teks yang menggunakan gaya <em>Judul 1 (Heading 1)</em>, <em>Judul 2 (Heading 2)</em>, <em>Judul 3 (Heading 3)</em>, dan <em>Judul 4 (Heading 4)</em> pada Google Docs yang ditampilkan di Daftar Isi.</li>
+            <li><strong>20 Pilihan Warna Sampul Kontras:</strong> Dropdown kolom <code>Warna Sampul</code> mendukung 20 warna khas dengan motif berbeda.</li>
+            <li><strong>Arti Bahasa Arab:</strong> Paragraf arti ayat/hadis otomatis ditampilkan miring (<em>italic</em>) dengan warna yang kontras dari kalimat biasa.</li>
           </ul>
         </div>
 
@@ -583,7 +586,6 @@ function setupAndSyncCatalog() {
     sheet.setFrozenRows(1);
   }
 
-  // Perbarui dropdown validasi ke 20 warna sampul & status
   const colorRule = SpreadsheetApp.newDataValidation()
     .requireValueInList(COVER_COLOR_LIST, true)
     .build();
@@ -655,7 +657,6 @@ function parseGoogleDocContent(docId, fallbackName) {
   const blocks = [];
   let subjudul = "";
   let ringkasan = "";
-  let titleCaptured = false;
   const arabicRegex = /[\u0600-\u06FF]/;
   const numChildren = body.getNumChildren();
 
@@ -668,36 +669,34 @@ function parseGoogleDocContent(docId, fallbackName) {
       if (!text) continue;
 
       const heading = p.getHeading();
-      const isFullBoldShort = (p.isBold() === true && text.length <= 120 && !arabicRegex.test(text));
-      const isNumberedSection = /^(BAB\s+[IVX0-9]+|[A-Z]\.|[IVX]+\.|\d+\.\d+|\d+\.)\s+/i.test(text) && text.length <= 120;
-
-      if (heading === DocumentApp.ParagraphHeading.HEADING1) {
-        if (!titleCaptured && blocks.length === 0) {
-          judul = text;
-          titleCaptured = true;
-        } else {
-          blocks.push({ type: "h2", text: text });
-        }
+      // Daftar Isi HANYA diambil dari Heading 1, Heading 2, Heading 3, dan Heading 4
+      if (heading === DocumentApp.ParagraphHeading.TITLE) {
+        judul = text;
+      } else if (heading === DocumentApp.ParagraphHeading.SUBTITLE) {
+        subjudul = text;
+      } else if (heading === DocumentApp.ParagraphHeading.HEADING1) {
+        blocks.push({ type: "h1", text: text });
       } else if (heading === DocumentApp.ParagraphHeading.HEADING2) {
         blocks.push({ type: "h2", text: text });
       } else if (heading === DocumentApp.ParagraphHeading.HEADING3) {
         blocks.push({ type: "h3", text: text });
       } else if (heading === DocumentApp.ParagraphHeading.HEADING4) {
         blocks.push({ type: "h4", text: text });
-      } else if (arabicRegex.test(text) && text.length > 15) {
+      } else if (arabicRegex.test(text) && text.length > 12) {
         blocks.push({ type: "arabic", text: text });
-      } else if ((isFullBoldShort || isNumberedSection) && blocks.length > 0) {
-        if (/^(\d+\.\d+|[a-z]\.)\s+/i.test(text)) {
-          blocks.push({ type: "h4", text: text });
-        } else if (/^\d+\.\s+/.test(text)) {
-          blocks.push({ type: "h3", text: text });
-        } else {
-          blocks.push({ type: "h2", text: text });
-        }
       } else {
         if (!subjudul && blocks.length === 0) subjudul = text;
         else if (!ringkasan) ringkasan = text;
-        blocks.push({ type: "paragraph", text: text });
+
+        const prevBlock = blocks.length > 0 ? blocks[blocks.length - 1] : null;
+        const isTranslationPrefix = /^(artinya|terjemahnya|terjemahannya|maksudnya|maknanya)\s*[:\-–—]/i.test(text);
+        const isAfterArabic = prevBlock && prevBlock.type === "arabic";
+
+        if (isTranslationPrefix || isAfterArabic || p.isItalic() === true) {
+          blocks.push({ type: "translation", text: text });
+        } else {
+          blocks.push({ type: "paragraph", text: text });
+        }
       }
     } else if (type === DocumentApp.ElementType.LIST_ITEM) {
       const liText = child.asListItem().getText().trim();
