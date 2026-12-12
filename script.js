@@ -24,6 +24,17 @@ const ALLOWED_THEME_COLORS = ["#ffffff", "#f2eeb8", "#f2d861", "#bfffc7", "#008f
 const ALLOWED_FONT_COLORS = ["#ffffff", "#000000", "#ff0000", "#e5ff1f", "#095e00"];
 const DARK_BG_COLORS = ["#008f13", "#ad1c1c", "#167324"];
 
+// Faktor skala kepadatan halaman agar tiap halaman selalu memenuhi ruang layar pada semua level ukuran huruf
+const FONT_WEIGHT_MULTIPLIERS = {
+  "-3": 0.66,
+  "-2": 0.76,
+  "-1": 0.88,
+  "0": 1.0,
+  "1": 1.15,
+  "2": 1.32,
+  "3": 1.52
+};
+
 const state = {
   books: [],
   filteredBooks: [],
@@ -155,6 +166,18 @@ function getCoverThemeClass(colorName) {
   return "cover-emerald";
 }
 
+function isTranslationText(text, prevBlock) {
+  const clean = String(text || "").trim();
+  if (!clean) return false;
+  if (/^(artinya|terjemahnya|terjemahannya|maksudnya|maknanya)\s*[:\-–—]/i.test(clean)) {
+    return true;
+  }
+  if (prevBlock && prevBlock.type === "arabic") {
+    return true;
+  }
+  return false;
+}
+
 function parsePlainTextToBlocks(text) {
   const lines = String(text || "").split(/\r?\n/);
   const blocks = [];
@@ -169,22 +192,17 @@ function parsePlainTextToBlocks(text) {
       blocks.push({ type: "h3", text: clean.replace(/^###\s+/, "") });
     } else if (clean.startsWith("## ")) {
       blocks.push({ type: "h2", text: clean.replace(/^##\s+/, "") });
-    } else if (arabicRegex.test(clean) && clean.length > 15) {
+    } else if (clean.startsWith("# ")) {
+      blocks.push({ type: "h1", text: clean.replace(/^#\s+/, "") });
+    } else if (arabicRegex.test(clean) && clean.length > 12) {
       blocks.push({ type: "arabic", text: clean });
-    } else if (
-      blocks.length > 0 &&
-      clean.length <= 115 &&
-      /^(BAB\s+[IVX0-9]+|[A-Z]\.|[IVX]+\.|\d+\.\d+|\d+\.)\s+/i.test(clean)
-    ) {
-      if (/^(\d+\.\d+|[a-z]\.)\s+/i.test(clean)) {
-        blocks.push({ type: "h4", text: clean });
-      } else if (/^\d+\.\s+/.test(clean)) {
-        blocks.push({ type: "h3", text: clean });
-      } else {
-        blocks.push({ type: "h2", text: clean });
-      }
     } else {
-      blocks.push({ type: "paragraph", text: clean });
+      const prevBlock = blocks.length > 0 ? blocks[blocks.length - 1] : null;
+      if (isTranslationText(clean, prevBlock)) {
+        blocks.push({ type: "translation", text: clean });
+      } else {
+        blocks.push({ type: "paragraph", text: clean });
+      }
     }
   });
 
@@ -194,34 +212,26 @@ function parsePlainTextToBlocks(text) {
   return blocks;
 }
 
-function upgradeNumberedParagraphsToHeadings(blocks) {
-  const arabicRegex = /[\u0600-\u06FF]/;
+function enrichBlocksWithTranslations(blocks) {
   return blocks.map((block, index) => {
-    if (block.type !== "paragraph" || index === 0) return block;
-    const text = String(block.text || "").trim();
-    if (text.length > 120 || arabicRegex.test(text)) return block;
-
-    // Deteksi otomatis paragraf berpola judul bab jika di Google Docs belum disetel Heading
-    if (/^(BAB\s+[IVX0-9]+|[A-Z]\.|[IVX]+\.)\s+/i.test(text)) {
-      return { type: "h2", text: text };
-    }
-    if (/^\d+\.\s+/.test(text) && !/[.?!]$/.test(text)) {
-      return { type: "h3", text: text };
-    }
-    if (/^(\d+\.\d+|[a-z]\.)\s+/i.test(text) && !/[.?!]$/.test(text)) {
-      return { type: "h4", text: text };
+    if (block.type === "translation") return block;
+    if (block.type === "paragraph") {
+      const prevBlock = index > 0 ? blocks[index - 1] : null;
+      if (isTranslationText(block.text, prevBlock)) {
+        return { ...block, type: "translation" };
+      }
     }
     return block;
   });
 }
 
 function normalizeRemoteBook(raw, idx) {
+  // Daftar isi TIDAK dibuat otomatis; hanya diambil dari Heading Judul 1 - Judul 4 Google Docs
   const rawBlocks = Array.isArray(raw.blocks) && raw.blocks.length > 0
     ? raw.blocks
     : parsePlainTextToBlocks(raw.isi || raw.content || raw.ringkasan || "");
 
-  const hasExplicitHeading = rawBlocks.some((b) => b.type === "h2" || b.type === "h3" || b.type === "h4");
-  const blocks = hasExplicitHeading ? rawBlocks : upgradeNumberedParagraphsToHeadings(rawBlocks);
+  const blocks = enrichBlocksWithTranslations(rawBlocks);
 
   return {
     id: String(raw.id || `doc-${idx + 1}`),
@@ -506,22 +516,22 @@ function resetCatalogFilters() {
   renderCatalog();
 }
 
-function detectHeadingLevel(block) {
-  if (block.type === "h4") return 3;
-  if (block.type === "h3") return 2;
-
-  const text = String(block.text || "").trim();
-  if (/^(\d+\.\d+|[a-z]\.|[a-z]\)|\(\d+\))\s+/i.test(text)) {
-    return 3;
-  }
-  if (/^\d+\.\s+/.test(text)) {
-    return 2;
-  }
+function getHeadingLevel(block) {
+  if (block.type === "h1") return 1;
+  if (block.type === "h2") return 2;
+  if (block.type === "h3") return 3;
+  if (block.type === "h4") return 4;
   return 1;
 }
 
 function isHeadingBlock(block) {
-  return block.type === "h2" || block.type === "h3" || block.type === "h4";
+  return block.type === "h1" || block.type === "h2" || block.type === "h3" || block.type === "h4";
+}
+
+function getEffectiveMaxWeight() {
+  const baseWeight = state.isMobile ? 540 : 620;
+  const multiplier = FONT_WEIGHT_MULTIPLIERS[String(state.fontLevel)] || 1.0;
+  return Math.round(baseWeight / multiplier);
 }
 
 function paginateBookBlocks(book) {
@@ -533,43 +543,46 @@ function paginateBookBlocks(book) {
 
   let currentBlocks = [];
   let currentWeight = 0;
-  const MAX_WEIGHT = 620;
+  const MAX_WEIGHT = getEffectiveMaxWeight();
 
   function flushPage() {
     if (currentBlocks.length > 0) {
+      const fillRatio = Math.min(1, currentWeight / MAX_WEIGHT);
       pages.push({
         type: "content",
         pageNumber: pages.length,
-        blocks: currentBlocks
+        blocks: currentBlocks,
+        fillRatio: fillRatio
       });
       currentBlocks = [];
       currentWeight = 0;
     }
   }
 
-  blocks.forEach((block) => {
-    let weight = 120;
-    if (isHeadingBlock(block)) weight = 100;
-    else if (block.type === "arabic") weight = Math.max(150, (block.text || "").length * 0.85);
-    else if (block.type === "list") weight = (block.items || []).length * 65 + 40;
-    else if (block.type === "closing") weight = 140;
-    else weight = Math.max(95, (block.text || "").length * 0.52);
+  blocks.forEach((block, blockIdx) => {
+    let weight = 110;
+    if (isHeadingBlock(block)) weight = 90;
+    else if (block.type === "arabic") weight = Math.max(145, (block.text || "").length * 0.85);
+    else if (block.type === "list") weight = (block.items || []).length * 60 + 35;
+    else if (block.type === "closing") weight = 130;
+    else weight = Math.max(90, (block.text || "").length * 0.5);
 
-    if (isHeadingBlock(block) && currentWeight > MAX_WEIGHT * 0.62) {
+    if (isHeadingBlock(block) && currentWeight > MAX_WEIGHT * 0.65) {
       flushPage();
     } else if (currentWeight + weight > MAX_WEIGHT && currentBlocks.length > 0) {
       flushPage();
     }
 
+    // Hanya blok Heading (Judul 1, Judul 2, Judul 3, Judul 4) yang masuk ke Daftar Isi
     if (isHeadingBlock(block)) {
       chapters.push({
         title: block.text,
         pageIndex: pages.length,
-        level: detectHeadingLevel(block)
+        level: getHeadingLevel(block)
       });
     }
 
-    currentBlocks.push(block);
+    currentBlocks.push({ ...block, _blockIndex: blockIdx });
     currentWeight += weight;
   });
 
@@ -579,6 +592,36 @@ function paginateBookBlocks(book) {
   pages.push({ type: "backcover" });
 
   return { pages, chapters };
+}
+
+function getCurrentAnchorBlockIndex() {
+  if (state.currentSpread <= 0 || !state.pages.length) return -1;
+  const pageIdx = state.isMobile ? state.currentSpread : Math.max(1, state.currentSpread * 2 - 1);
+  const page = state.pages[pageIdx];
+  if (page && Array.isArray(page.blocks) && page.blocks.length > 0) {
+    return page.blocks[0]._blockIndex ?? -1;
+  }
+  return -1;
+}
+
+function repaginatePreservingPosition() {
+  if (!state.activeBook) return;
+  const anchorBlockIdx = getCurrentAnchorBlockIndex();
+  const paginated = paginateBookBlocks(state.activeBook);
+  state.pages = paginated.pages;
+  state.chapters = paginated.chapters;
+
+  if (anchorBlockIdx >= 0) {
+    const foundPageIdx = state.pages.findIndex(
+      (p) =>
+        p.type === "content" &&
+        Array.isArray(p.blocks) &&
+        p.blocks.some((b) => b._blockIndex >= anchorBlockIdx)
+    );
+    if (foundPageIdx > 0) {
+      state.currentSpread = spreadIndexForPage(foundPageIdx);
+    }
+  }
 }
 
 function openBookInReader(bookId) {
@@ -604,7 +647,7 @@ function openBookInReader(bookId) {
   document.getElementById("view-reader").classList.remove("hidden");
   window.scrollTo({ top: 0, behavior: "instant" });
 
-  applyReaderPrefs();
+  applyReaderPrefs(false);
   renderTocDrawer();
   renderBookSpread("none");
 }
@@ -689,41 +732,65 @@ function spreadIndexForPage(pageIndex) {
 
 function renderSingleBlock(block) {
   if (isHeadingBlock(block)) {
-    const level = detectHeadingLevel(block);
-    if (level === 3) {
+    const level = getHeadingLevel(block);
+    // Judul 1: Paling tegas & menonjol (rata kiri dengan garis bawah emas)
+    if (level === 1) {
       return `
-        <div class="pt-0.5 pb-0.5 pl-6 sm:pl-8">
-          <h4 class="font-serif-display text-sm sm:text-[15px] font-semibold dynamic-text-color leading-snug">
+        <div class="pt-1 pb-1.5 border-b-2 border-[#C5A059]/60">
+          <h1 class="font-serif-display text-base sm:text-lg font-bold tracking-tight dynamic-text-color leading-snug">
             ${escapeHtml(block.text)}
-          </h4>
+          </h1>
         </div>
       `;
     }
+    // Judul 2: Lebih menjorok ke dalam dari Judul 1 dengan aksen garis vertikal
     if (level === 2) {
       return `
-        <div class="pt-0.5 pb-1 pl-3 sm:pl-4 border-b border-[#C5A059]/30">
-          <h3 class="font-serif-display text-[15px] sm:text-base font-bold dynamic-text-color leading-snug">
+        <div class="pt-0.5 pb-1 ml-3 sm:ml-4 pl-3 border-l-2 border-[#C5A059]/75">
+          <h2 class="font-serif-display text-[15px] sm:text-base font-bold dynamic-text-color leading-snug">
+            ${escapeHtml(block.text)}
+          </h2>
+        </div>
+      `;
+    }
+    // Judul 3: Lebih menjorok ke dalam dari Judul 2
+    if (level === 3) {
+      return `
+        <div class="pt-0.5 pb-0.5 ml-6 sm:ml-8 pl-2.5 border-l border-[#C5A059]/55">
+          <h3 class="font-serif-display text-sm sm:text-[15px] font-semibold dynamic-text-color leading-snug">
             ${escapeHtml(block.text)}
           </h3>
         </div>
       `;
     }
+    // Judul 4: Lebih menjorok ke dalam dari Judul 3
     return `
-      <div class="pt-1 pb-1 border-b border-[#C5A059]/45">
-        <h2 class="font-serif-display text-base sm:text-lg font-bold dynamic-text-color leading-snug">
+      <div class="pt-0.5 pb-0.5 ml-9 sm:ml-12 pl-2.5 border-l border-dotted border-[#C5A059]/50">
+        <h4 class="font-serif-display text-xs sm:text-sm font-semibold italic dynamic-text-color opacity-90 leading-snug">
           ${escapeHtml(block.text)}
-        </h2>
+        </h4>
       </div>
     `;
   }
+
   if (block.type === "arabic") {
     return `
       <div dir="rtl" lang="ar"
-        class="my-2 p-3.5 sm:p-4 rounded-xl book-arabic-box border-r-4 border-[#C5A059] font-arabic book-arabic-text text-right dynamic-text-color selectable-text">
+        class="my-1.5 p-3 sm:p-3.5 rounded-xl book-arabic-box border-r-4 border-[#C5A059] font-arabic book-arabic-text text-right dynamic-text-color selectable-text">
         ${escapeHtml(block.text)}
       </div>
     `;
   }
+
+  // Arti Bahasa Arab: Ditulis miring (italic) & warna berbeda yang kontras
+  if (block.type === "translation") {
+    return `
+      <p class="font-serif-book book-body-text italic arabic-translation-text text-justify leading-relaxed pl-3 border-l-2 border-[#C5A059]/55 selectable-text">
+        ${escapeHtml(block.text)}
+      </p>
+    `;
+  }
+
   if (block.type === "quote") {
     return `
       <blockquote class="pl-3.5 border-l-2 border-[#C5A059] italic font-serif-book book-body-text dynamic-text-color opacity-90 selectable-text">
@@ -731,6 +798,7 @@ function renderSingleBlock(block) {
       </blockquote>
     `;
   }
+
   if (block.type === "list") {
     const itemsHtml = (block.items || [])
       .map(
@@ -746,6 +814,7 @@ function renderSingleBlock(block) {
       .join("");
     return `<ol class="space-y-1.5 my-1">${itemsHtml}</ol>`;
   }
+
   if (block.type === "closing") {
     return `
       <div class="mt-4 pt-3 border-t border-[#C5A059]/40 text-center space-y-1">
@@ -760,6 +829,7 @@ function renderSingleBlock(block) {
       </div>
     `;
   }
+
   return `
     <p class="font-serif-book book-body-text dynamic-text-color text-justify leading-relaxed selectable-text">
       ${escapeHtml(block.text)}
@@ -772,9 +842,9 @@ function renderPaperPageHtml(pageObj, side) {
 
   if (!pageObj) {
     return `
-      <div class="h-full min-h-[500px] sm:min-h-[600px] custom-paper-surface ${
+      <div class="reader-page-box custom-paper-surface ${
       side === "left" ? "page-left-spine rounded-l-2xl" : "page-right-spine rounded-r-2xl"
-    } p-5 sm:p-9 flex flex-col justify-between">
+    } p-5 sm:p-8 flex flex-col justify-between">
         <div></div>
         <div class="text-center opacity-50 font-serif-display text-xs tracking-widest uppercase dynamic-text-color">
           — Akhir Risalah —
@@ -787,7 +857,7 @@ function renderPaperPageHtml(pageObj, side) {
   if (pageObj.type === "backcover") {
     const coverClass = getCoverThemeClass(book.warna_sampul);
     return `
-      <div class="h-full min-h-[500px] sm:min-h-[600px] ${coverClass} text-[#FAF6EE] rounded-2xl md:rounded-l-none md:rounded-r-2xl p-5 sm:p-10 flex flex-col justify-between border-2 border-[#C5A059]/60">
+      <div class="reader-page-box ${coverClass} text-[#FAF6EE] rounded-2xl md:rounded-l-none md:rounded-r-2xl p-5 sm:p-9 flex flex-col justify-between border-2 border-[#C5A059]/60">
         <div class="border border-[#C5A059]/45 rounded-xl p-5 sm:p-6 h-full flex flex-col justify-between">
           <div class="space-y-2">
             <span class="text-[10px] uppercase tracking-[0.25em] text-[#C5A059] font-semibold">
@@ -821,20 +891,27 @@ function renderPaperPageHtml(pageObj, side) {
       ? "page-right-spine rounded-r-2xl"
       : "rounded-2xl";
 
-  const contentHtml = (pageObj.blocks || []).map(renderSingleBlock).join("");
+  const blocks = pageObj.blocks || [];
+  const contentHtml = blocks.map(renderSingleBlock).join("");
+
+  // Distribusikan ruang vertikal secara merata agar setiap halaman penuh & rapi
+  const shouldDistribute = blocks.length > 1 && (pageObj.fillRatio || 0) >= 0.58;
+  const bodyLayoutClass = shouldDistribute
+    ? "flex-1 flex flex-col justify-between gap-2 overflow-y-auto custom-scroll pr-1"
+    : "flex-1 flex flex-col justify-start space-y-3 overflow-y-auto custom-scroll pr-1";
 
   return `
-    <div class="h-full min-h-[500px] sm:min-h-[600px] custom-paper-surface ${spineClass} p-5 sm:p-9 flex flex-col justify-between relative">
-      <div class="flex items-center justify-between text-[10px] uppercase tracking-wider opacity-75 pb-2.5 mb-3 border-b border-[#C5A059]/35 dynamic-text-color">
+    <div class="reader-page-box custom-paper-surface ${spineClass} p-5 sm:p-8 flex flex-col justify-between relative">
+      <div class="flex items-center justify-between text-[10px] uppercase tracking-wider opacity-75 pb-2 mb-2.5 border-b border-[#C5A059]/35 dynamic-text-color shrink-0">
         <span class="truncate max-w-[68%] font-semibold">${escapeHtml(book.judul)}</span>
         <span class="truncate max-w-[30%]">${escapeHtml(book.kategori)}</span>
       </div>
 
-      <div class="flex-1 space-y-2.5 overflow-y-auto custom-scroll pr-1">
+      <div class="${bodyLayoutClass}">
         ${contentHtml}
       </div>
 
-      <div class="pt-2.5 mt-3 border-t border-[#C5A059]/35 flex items-center justify-between text-xs opacity-80 font-serif-book dynamic-text-color">
+      <div class="pt-2 mt-2.5 border-t border-[#C5A059]/35 flex items-center justify-between text-xs opacity-80 font-serif-book dynamic-text-color shrink-0">
         <span>Pustaka Digital</span>
         <span class="font-semibold">Halaman ${pageObj.pageNumber}</span>
       </div>
@@ -861,7 +938,7 @@ function renderBookSpread(direction = "none") {
     const coverClass = getCoverThemeClass(book.warna_sampul);
     stage.innerHTML = `
       <div class="max-w-md mx-auto ${animClass}">
-        <div class="${coverClass} text-[#FAF6EE] rounded-r-3xl rounded-l-lg p-5 sm:p-7 book-shadow border-2 border-[#C5A059]/65 min-h-[500px] sm:min-h-[580px] flex flex-col justify-between relative overflow-hidden">
+        <div class="${coverClass} text-[#FAF6EE] rounded-r-3xl rounded-l-lg p-5 sm:p-7 book-shadow border-2 border-[#C5A059]/65 reader-page-box flex flex-col justify-between relative overflow-hidden">
           <div class="border border-[#C5A059]/50 rounded-2xl p-6 sm:p-8 flex-1 flex flex-col justify-between">
             <div class="flex items-center justify-between gap-2">
               <span class="px-3 py-1 rounded-full bg-black/30 border border-[#C5A059]/40 text-[#E2C78E] text-[11px] font-semibold">
@@ -1008,16 +1085,38 @@ function changeFontLevel(delta) {
     return;
   }
   state.fontLevel = nextLevel;
-  applyReaderPrefs();
+  applyReaderPrefs(true);
 }
 
 function resetFontLevel() {
   state.fontLevel = 0;
-  applyReaderPrefs();
+  applyReaderPrefs(true);
   showToast("Ukuran huruf dikembalikan ke normal.");
 }
 
-function applyReaderPrefs() {
+function getHarmonizedTranslationColor(bgHex, fgHex) {
+  const bg = bgHex.toLowerCase();
+  const fg = fgHex.toLowerCase();
+
+  // Jika tema kertas gelap (#008f13, #ad1c1c, #167324)
+  if (DARK_BG_COLORS.includes(bg)) {
+    return fg === "#e5ff1f" ? "#FFFFFF" : "#FFF3B0";
+  }
+  // Jika tema kertas kuning emas (#f2d861)
+  if (bg === "#f2d861") {
+    return fg === "#ad1c1c" || fg === "#ff0000" ? "#0C3B2E" : "#7A1C1C";
+  }
+  // Jika tema kertas hijau muda (#bfffc7)
+  if (bg === "#bfffc7") {
+    return fg === "#095e00" ? "#7C2D12" : "#0B4F32";
+  }
+  // Default untuk kertas putih (#ffffff) & krem (#f2eeb8)
+  if (fg === "#095e00") return "#8B261D";
+  if (fg === "#ff0000") return "#134E4A";
+  return "#145338";
+}
+
+function applyReaderPrefs(shouldRepaginate = false) {
   const stage = document.getElementById("book-stage");
   if (!stage) return;
 
@@ -1026,8 +1125,10 @@ function applyReaderPrefs() {
   }
   stage.classList.add(`text-level-${state.fontLevel}`);
 
+  const translationColor = getHarmonizedTranslationColor(state.themeColor, state.fontColor);
   document.documentElement.style.setProperty("--reader-bg-color", state.themeColor);
   document.documentElement.style.setProperty("--reader-font-color", state.fontColor);
+  document.documentElement.style.setProperty("--reader-translation-color", translationColor);
 
   if (DARK_BG_COLORS.includes(state.themeColor.toLowerCase())) {
     stage.classList.add("dark-theme");
@@ -1074,6 +1175,12 @@ function applyReaderPrefs() {
       btn.classList.add("border-transparent");
     }
   });
+
+  if (shouldRepaginate && state.activeBook) {
+    repaginatePreservingPosition();
+    renderTocDrawer();
+    renderBookSpread("none");
+  }
 
   savePersistedState();
 }
@@ -1131,7 +1238,7 @@ function updateBookmarkButtonState() {
 function renderTocDrawer() {
   if (!state.activeBook) return;
 
-  // Sesuaikan warna sidebar Daftar Isi dengan warna sampul buku aktif (dari 20 pilihan warna)
+  // Sesuaikan warna sidebar Daftar Isi dengan warna sampul buku aktif
   const tocDrawer = document.getElementById("toc-drawer");
   if (tocDrawer) {
     COVER_THEME_NAMES.forEach((name) => tocDrawer.classList.remove(`cover-${name}`));
@@ -1139,15 +1246,20 @@ function renderTocDrawer() {
   }
 
   const tocList = document.getElementById("toc-list");
-  tocList.innerHTML = state.chapters
+  const hasHeadings = state.chapters.length > 2;
+
+  const itemsHtml = state.chapters
     .map((ch) => {
       const level = ch.level || 1;
-      const levelClass =
-        level === 3
-          ? "pl-11 text-[11px] sm:text-xs text-[#FAF6EE]/80 font-normal"
-          : level === 2
-          ? "pl-7 text-xs sm:text-[13px] text-[#FAF6EE]/90 font-normal"
-          : "pl-3 text-xs sm:text-sm text-[#FAF6EE] font-semibold";
+      // Hierarki profesional: Judul 1 -> Judul 2 (masuk) -> Judul 3 (lebih masuk) -> Judul 4 (paling masuk)
+      let levelClass = "pl-3 text-xs sm:text-sm text-[#FAF6EE] font-semibold";
+      if (level === 2) {
+        levelClass = "pl-6 ml-1 border-l border-[#C5A059]/45 text-xs sm:text-[13px] text-[#FAF6EE]/95 font-medium";
+      } else if (level === 3) {
+        levelClass = "pl-9 ml-2 border-l border-[#C5A059]/35 text-[11px] sm:text-xs text-[#FAF6EE]/85 font-normal";
+      } else if (level === 4) {
+        levelClass = "pl-12 ml-3 border-l border-dotted border-[#C5A059]/30 text-[11px] text-[#FAF6EE]/75 italic font-normal";
+      }
 
       return `
         <button type="button" data-page-idx="${ch.pageIndex}"
@@ -1158,6 +1270,14 @@ function renderTocDrawer() {
       `;
     })
     .join("");
+
+  const hintHtml = !hasHeadings
+    ? `<p class="px-3 py-2.5 mt-1 text-[11px] text-[#E2C78E]/75 italic border-t border-[#C5A059]/20 leading-relaxed">
+        Dokumen ini belum memiliki gaya Heading (Judul 1 – Judul 4) di Google Docs.
+      </p>`
+    : "";
+
+  tocList.innerHTML = itemsHtml + hintHtml;
 
   tocList.querySelectorAll(".toc-item-btn").forEach((btn) => {
     btn.addEventListener("click", () => {
@@ -1388,7 +1508,7 @@ function initEventListeners() {
       } else if (!DARK_BG_COLORS.includes(bg) && state.fontColor === "#ffffff") {
         state.fontColor = "#000000";
       }
-      applyReaderPrefs();
+      applyReaderPrefs(false);
     });
   });
 
@@ -1396,7 +1516,7 @@ function initEventListeners() {
     btn.addEventListener("click", () => {
       const fg = (btn.getAttribute("data-fg") || "#000000").toLowerCase();
       state.fontColor = fg;
-      applyReaderPrefs();
+      applyReaderPrefs(false);
     });
   });
 
@@ -1445,7 +1565,8 @@ function initEventListeners() {
       state.isMobile = mobileNow;
       if (!mobileNow) setMobileSettingsOpen(false);
       if (state.activeBook) {
-        state.currentSpread = 0;
+        repaginatePreservingPosition();
+        renderTocDrawer();
         renderBookSpread("none");
       }
     }
@@ -1463,7 +1584,7 @@ window.addEventListener("DOMContentLoaded", () => {
   }
 
   loadPersistedState();
-  applyReaderPrefs();
+  applyReaderPrefs(false);
   initEventListeners();
   loadBooksCatalog(false);
 });
