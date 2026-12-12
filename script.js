@@ -24,15 +24,19 @@ const ALLOWED_THEME_COLORS = ["#ffffff", "#f2eeb8", "#f2d861", "#bfffc7", "#008f
 const ALLOWED_FONT_COLORS = ["#ffffff", "#000000", "#ff0000", "#e5ff1f", "#095e00"];
 const DARK_BG_COLORS = ["#008f13", "#ad1c1c", "#167324"];
 
-// Faktor skala kepadatan halaman agar tiap halaman selalu memenuhi ruang layar pada semua level ukuran huruf
+// Faktor skala kepadatan halaman untuk 5x perkecil (-5..-1) s/d 5x perbesar (+1..+5)
 const FONT_WEIGHT_MULTIPLIERS = {
+  "-5": 0.50,
+  "-4": 0.58,
   "-3": 0.66,
   "-2": 0.76,
   "-1": 0.88,
   "0": 1.0,
   "1": 1.15,
   "2": 1.32,
-  "3": 1.52
+  "3": 1.52,
+  "4": 1.74,
+  "5": 1.98
 };
 
 const state = {
@@ -48,10 +52,12 @@ const state = {
   chapters: [],
   currentSpread: 0,
   isMobile: window.innerWidth < 768,
-  fontLevel: 0, // -3 s/d +3 (3x perkecil dan 3x perbesar)
+  fontLevel: 0, // -5 s/d +5 (5x perkecil dan 5x perbesar)
   themeColor: "#ffffff",
   fontColor: "#000000",
   mobileSettingsOpen: false,
+  isFullscreen: false,
+  fullscreenZoom: 1.0, // 0.85 s/d 1.60 saat mode Full Screen
   bookmarksMap: {},
   progressMap: {},
   pendingBookId: "",
@@ -86,7 +92,7 @@ function loadPersistedState() {
     const prefs = JSON.parse(localStorage.getItem(STORAGE_KEYS.PREFS) || "{}");
 
     if (typeof prefs.fontLevel === "number") {
-      state.fontLevel = Math.max(-3, Math.min(3, prefs.fontLevel));
+      state.fontLevel = Math.max(-5, Math.min(5, prefs.fontLevel));
     }
     if (prefs.themeColor && ALLOWED_THEME_COLORS.includes(prefs.themeColor.toLowerCase())) {
       state.themeColor = prefs.themeColor.toLowerCase();
@@ -226,7 +232,6 @@ function enrichBlocksWithTranslations(blocks) {
 }
 
 function normalizeRemoteBook(raw, idx) {
-  // Daftar isi TIDAK dibuat otomatis; hanya diambil dari Heading Judul 1 - Judul 4 Google Docs
   const rawBlocks = Array.isArray(raw.blocks) && raw.blocks.length > 0
     ? raw.blocks
     : parsePlainTextToBlocks(raw.isi || raw.content || raw.ringkasan || "");
@@ -530,8 +535,9 @@ function isHeadingBlock(block) {
 
 function getEffectiveMaxWeight() {
   const baseWeight = state.isMobile ? 540 : 620;
+  const fsBonus = state.isFullscreen ? 1.18 : 1.0;
   const multiplier = FONT_WEIGHT_MULTIPLIERS[String(state.fontLevel)] || 1.0;
-  return Math.round(baseWeight / multiplier);
+  return Math.round((baseWeight * fsBonus) / multiplier);
 }
 
 function paginateBookBlocks(book) {
@@ -573,7 +579,6 @@ function paginateBookBlocks(book) {
       flushPage();
     }
 
-    // Hanya blok Heading (Judul 1, Judul 2, Judul 3, Judul 4) yang masuk ke Daftar Isi
     if (isHeadingBlock(block)) {
       chapters.push({
         title: block.text,
@@ -653,11 +658,111 @@ function openBookInReader(bookId) {
 }
 
 function closeReaderToCatalog() {
+  if (state.isFullscreen) {
+    exitFullscreenMode(false);
+  }
   syncBookUrlParam(null);
   setMobileSettingsOpen(false);
   document.getElementById("view-reader").classList.add("hidden");
   document.getElementById("view-catalog").classList.remove("hidden");
   renderCatalog();
+}
+
+/* ========================================================================= */
+/* FITUR MODE FULL SCREEN & PERBESAR TAMPILAN BUKU (ZOOM)                    */
+/* ========================================================================= */
+function enterFullscreenMode() {
+  setMobileSettingsOpen(false);
+  state.isFullscreen = true;
+  state.fullscreenZoom = 1.0;
+
+  const readerView = document.getElementById("view-reader");
+  const topHeader = document.getElementById("reader-top-header");
+  const bottomFooter = document.getElementById("reader-bottom-footer");
+  const mobileSettings = document.getElementById("mobile-right-settings-wrapper");
+  const fsFloatingBar = document.getElementById("fullscreen-floating-bar");
+
+  if (readerView) readerView.classList.add("reader-fullscreen-active");
+  if (topHeader) topHeader.classList.add("hidden");
+  if (bottomFooter) bottomFooter.classList.add("hidden");
+  if (mobileSettings) mobileSettings.classList.add("hidden");
+  if (fsFloatingBar) fsFloatingBar.classList.remove("hidden");
+
+  try {
+    if (document.documentElement.requestFullscreen && !document.fullscreenElement) {
+      document.documentElement.requestFullscreen().catch(() => {});
+    }
+  } catch (e) {}
+
+  applyFullscreenZoom();
+  repaginatePreservingPosition();
+  renderBookSpread("none");
+  showToast("Mode Full Screen aktif. Gunakan tombol + / - di atas untuk memperbesar buku.");
+}
+
+function exitFullscreenMode(shouldRepaginate = true) {
+  state.isFullscreen = false;
+  state.fullscreenZoom = 1.0;
+
+  const readerView = document.getElementById("view-reader");
+  const topHeader = document.getElementById("reader-top-header");
+  const bottomFooter = document.getElementById("reader-bottom-footer");
+  const mobileSettings = document.getElementById("mobile-right-settings-wrapper");
+  const fsFloatingBar = document.getElementById("fullscreen-floating-bar");
+  const bookStage = document.getElementById("book-stage");
+
+  if (readerView) readerView.classList.remove("reader-fullscreen-active");
+  if (topHeader) topHeader.classList.remove("hidden");
+  if (bottomFooter) bottomFooter.classList.remove("hidden");
+  if (mobileSettings) mobileSettings.classList.remove("hidden");
+  if (fsFloatingBar) fsFloatingBar.classList.add("hidden");
+  if (bookStage) {
+    bookStage.style.transform = "";
+    bookStage.style.marginBottom = "";
+  }
+
+  try {
+    if (document.fullscreenElement && document.exitFullscreen) {
+      document.exitFullscreen().catch(() => {});
+    }
+  } catch (e) {}
+
+  if (shouldRepaginate && state.activeBook) {
+    repaginatePreservingPosition();
+    renderBookSpread("none");
+  }
+}
+
+function changeFullscreenZoom(delta) {
+  const nextZoom = Math.round(Math.max(0.85, Math.min(1.60, state.fullscreenZoom + delta)) * 100) / 100;
+  if (nextZoom === state.fullscreenZoom) {
+    showToast(delta > 0 ? "Tampilan buku sudah maksimal (160%)." : "Tampilan buku sudah minimal (85%).");
+    return;
+  }
+  state.fullscreenZoom = nextZoom;
+  applyFullscreenZoom();
+}
+
+function resetFullscreenZoom() {
+  state.fullscreenZoom = 1.0;
+  applyFullscreenZoom();
+}
+
+function applyFullscreenZoom() {
+  const bookStage = document.getElementById("book-stage");
+  const zoomLabel = document.getElementById("btn-fs-zoom-reset");
+  if (zoomLabel) {
+    zoomLabel.textContent = `${Math.round(state.fullscreenZoom * 100)}%`;
+  }
+  if (!bookStage) return;
+
+  if (state.isFullscreen && state.fullscreenZoom !== 1.0) {
+    bookStage.style.transform = `scale(${state.fullscreenZoom})`;
+    bookStage.style.marginBottom = `${Math.max(0, (state.fullscreenZoom - 1) * 52)}vh`;
+  } else {
+    bookStage.style.transform = "";
+    bookStage.style.marginBottom = "";
+  }
 }
 
 function buildBookShareUrl(bookId) {
@@ -733,7 +838,6 @@ function spreadIndexForPage(pageIndex) {
 function renderSingleBlock(block) {
   if (isHeadingBlock(block)) {
     const level = getHeadingLevel(block);
-    // Judul 1: Paling tegas & menonjol (rata kiri dengan garis bawah emas)
     if (level === 1) {
       return `
         <div class="pt-1 pb-1.5 border-b-2 border-[#C5A059]/60">
@@ -743,7 +847,6 @@ function renderSingleBlock(block) {
         </div>
       `;
     }
-    // Judul 2: Lebih menjorok ke dalam dari Judul 1 dengan aksen garis vertikal
     if (level === 2) {
       return `
         <div class="pt-0.5 pb-1 ml-3 sm:ml-4 pl-3 border-l-2 border-[#C5A059]/75">
@@ -753,7 +856,6 @@ function renderSingleBlock(block) {
         </div>
       `;
     }
-    // Judul 3: Lebih menjorok ke dalam dari Judul 2
     if (level === 3) {
       return `
         <div class="pt-0.5 pb-0.5 ml-6 sm:ml-8 pl-2.5 border-l border-[#C5A059]/55">
@@ -763,7 +865,6 @@ function renderSingleBlock(block) {
         </div>
       `;
     }
-    // Judul 4: Lebih menjorok ke dalam dari Judul 3
     return `
       <div class="pt-0.5 pb-0.5 ml-9 sm:ml-12 pl-2.5 border-l border-dotted border-[#C5A059]/50">
         <h4 class="font-serif-display text-xs sm:text-sm font-semibold italic dynamic-text-color opacity-90 leading-snug">
@@ -782,7 +883,6 @@ function renderSingleBlock(block) {
     `;
   }
 
-  // Arti Bahasa Arab: Ditulis miring (italic) & warna berbeda yang kontras
   if (block.type === "translation") {
     return `
       <p class="font-serif-book book-body-text italic arabic-translation-text text-justify leading-relaxed pl-3 border-l-2 border-[#C5A059]/55 selectable-text">
@@ -894,7 +994,6 @@ function renderPaperPageHtml(pageObj, side) {
   const blocks = pageObj.blocks || [];
   const contentHtml = blocks.map(renderSingleBlock).join("");
 
-  // Distribusikan ruang vertikal secara merata agar setiap halaman penuh & rapi
   const shouldDistribute = blocks.length > 1 && (pageObj.fillRatio || 0) >= 0.58;
   const bodyLayoutClass = shouldDistribute
     ? "flex-1 flex flex-col justify-between gap-2 overflow-y-auto custom-scroll pr-1"
@@ -1009,6 +1108,9 @@ function updateReaderControls() {
   const totalSpreads = getTotalSpreads();
   const prevBtn = document.getElementById("btn-prev");
   const nextBtn = document.getElementById("btn-next");
+  const fsPrevBtn = document.getElementById("fs-btn-prev");
+  const fsNextBtn = document.getElementById("fs-btn-next");
+  const fsIndicator = document.getElementById("fs-page-indicator");
   const nextLabel = document.getElementById("btn-next-label");
   const indicator = document.getElementById("page-indicator");
   const progressFill = document.getElementById("progress-fill");
@@ -1016,20 +1118,25 @@ function updateReaderControls() {
 
   prevBtn.disabled = state.currentSpread <= 0;
   nextBtn.disabled = state.currentSpread >= totalSpreads - 1;
+  if (fsPrevBtn) fsPrevBtn.disabled = state.currentSpread <= 0;
+  if (fsNextBtn) fsNextBtn.disabled = state.currentSpread >= totalSpreads - 1;
 
+  let indicatorText = "Sampul Depan";
   if (state.currentSpread === 0) {
     nextLabel.textContent = "Buka Buku";
-    indicator.textContent = "Sampul Depan";
   } else {
     nextLabel.textContent = "Berikutnya";
     if (state.isMobile) {
-      indicator.textContent = `Halaman ${state.currentSpread} / ${totalSpreads - 1}`;
+      indicatorText = `Halaman ${state.currentSpread} / ${totalSpreads - 1}`;
     } else {
       const leftNum = state.currentSpread * 2 - 1;
       const rightNum = Math.min(state.currentSpread * 2, state.pages.length - 1);
-      indicator.textContent = `Hal. ${leftNum}–${rightNum} dari ${state.pages.length - 1}`;
+      indicatorText = `Hal. ${leftNum}–${rightNum} dari ${state.pages.length - 1}`;
     }
   }
+
+  indicator.textContent = indicatorText;
+  if (fsIndicator) fsIndicator.textContent = indicatorText;
 
   const pct =
     totalSpreads <= 1
@@ -1079,9 +1186,9 @@ function goToPageIndex(pageIndex) {
 }
 
 function changeFontLevel(delta) {
-  const nextLevel = Math.max(-3, Math.min(3, state.fontLevel + delta));
+  const nextLevel = Math.max(-5, Math.min(5, state.fontLevel + delta));
   if (nextLevel === state.fontLevel) {
-    showToast(delta < 0 ? "Batas minimal ukuran huruf (3x perkecil)." : "Batas maksimal ukuran huruf (3x perbesar).");
+    showToast(delta < 0 ? "Batas minimal ukuran huruf (5x perkecil)." : "Batas maksimal ukuran huruf (5x perbesar).");
     return;
   }
   state.fontLevel = nextLevel;
@@ -1098,19 +1205,15 @@ function getHarmonizedTranslationColor(bgHex, fgHex) {
   const bg = bgHex.toLowerCase();
   const fg = fgHex.toLowerCase();
 
-  // Jika tema kertas gelap (#008f13, #ad1c1c, #167324)
   if (DARK_BG_COLORS.includes(bg)) {
     return fg === "#e5ff1f" ? "#FFFFFF" : "#FFF3B0";
   }
-  // Jika tema kertas kuning emas (#f2d861)
   if (bg === "#f2d861") {
     return fg === "#ad1c1c" || fg === "#ff0000" ? "#0C3B2E" : "#7A1C1C";
   }
-  // Jika tema kertas hijau muda (#bfffc7)
   if (bg === "#bfffc7") {
     return fg === "#095e00" ? "#7C2D12" : "#0B4F32";
   }
-  // Default untuk kertas putih (#ffffff) & krem (#f2eeb8)
   if (fg === "#095e00") return "#8B261D";
   if (fg === "#ff0000") return "#134E4A";
   return "#145338";
@@ -1120,7 +1223,7 @@ function applyReaderPrefs(shouldRepaginate = false) {
   const stage = document.getElementById("book-stage");
   if (!stage) return;
 
-  for (let lvl = -3; lvl <= 3; lvl++) {
+  for (let lvl = -5; lvl <= 5; lvl++) {
     stage.classList.remove(`text-level-${lvl}`);
   }
   stage.classList.add(`text-level-${state.fontLevel}`);
@@ -1146,12 +1249,12 @@ function applyReaderPrefs(shouldRepaginate = false) {
   }
 
   document.querySelectorAll(".btn-font-dec").forEach((btn) => {
-    btn.disabled = state.fontLevel <= -3;
-    btn.classList.toggle("opacity-40", state.fontLevel <= -3);
+    btn.disabled = state.fontLevel <= -5;
+    btn.classList.toggle("opacity-40", state.fontLevel <= -5);
   });
   document.querySelectorAll(".btn-font-inc").forEach((btn) => {
-    btn.disabled = state.fontLevel >= 3;
-    btn.classList.toggle("opacity-40", state.fontLevel >= 3);
+    btn.disabled = state.fontLevel >= 5;
+    btn.classList.toggle("opacity-40", state.fontLevel >= 5);
   });
 
   document.querySelectorAll(".theme-swatch-btn").forEach((btn) => {
@@ -1238,7 +1341,6 @@ function updateBookmarkButtonState() {
 function renderTocDrawer() {
   if (!state.activeBook) return;
 
-  // Sesuaikan warna sidebar Daftar Isi dengan warna sampul buku aktif
   const tocDrawer = document.getElementById("toc-drawer");
   if (tocDrawer) {
     COVER_THEME_NAMES.forEach((name) => tocDrawer.classList.remove(`cover-${name}`));
@@ -1251,7 +1353,6 @@ function renderTocDrawer() {
   const itemsHtml = state.chapters
     .map((ch) => {
       const level = ch.level || 1;
-      // Hierarki profesional: Judul 1 -> Judul 2 (masuk) -> Judul 3 (lebih masuk) -> Judul 4 (paling masuk)
       let levelClass = "pl-3 text-xs sm:text-sm text-[#FAF6EE] font-semibold";
       if (level === 2) {
         levelClass = "pl-6 ml-1 border-l border-[#C5A059]/45 text-xs sm:text-[13px] text-[#FAF6EE]/95 font-medium";
@@ -1471,6 +1572,23 @@ function initEventListeners() {
   document.getElementById("btn-prev").addEventListener("click", goPrevSpread);
   document.getElementById("btn-next").addEventListener("click", goNextSpread);
 
+  // Tombol Mode Full Screen & Kendali Zoom saat Full Screen
+  document.querySelectorAll(".action-fullscreen-btn").forEach((btn) => {
+    btn.addEventListener("click", enterFullscreenMode);
+  });
+  document.getElementById("btn-exit-fullscreen").addEventListener("click", () => exitFullscreenMode(true));
+  document.getElementById("fs-btn-prev").addEventListener("click", goPrevSpread);
+  document.getElementById("fs-btn-next").addEventListener("click", goNextSpread);
+  document.getElementById("btn-fs-zoom-in").addEventListener("click", () => changeFullscreenZoom(0.15));
+  document.getElementById("btn-fs-zoom-out").addEventListener("click", () => changeFullscreenZoom(-0.15));
+  document.getElementById("btn-fs-zoom-reset").addEventListener("click", resetFullscreenZoom);
+
+  document.addEventListener("fullscreenchange", () => {
+    if (!document.fullscreenElement && state.isFullscreen) {
+      exitFullscreenMode(true);
+    }
+  });
+
   document.querySelectorAll(".action-bookmark-btn").forEach((btn) => {
     btn.addEventListener("click", toggleBookmark);
   });
@@ -1522,16 +1640,27 @@ function initEventListeners() {
 
   const toggleMobileBtn = document.getElementById("btn-toggle-mobile-settings");
   if (toggleMobileBtn) {
-    toggleMobileBtn.addEventListener("click", () => {
+    toggleMobileBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
       setMobileSettingsOpen(!state.mobileSettingsOpen);
     });
   }
   const hideMobileBtn = document.getElementById("btn-hide-mobile-settings");
   if (hideMobileBtn) {
-    hideMobileBtn.addEventListener("click", () => {
+    hideMobileBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
       setMobileSettingsOpen(false);
     });
   }
+
+  // Otomatis sembunyikan tombol/panel pengaturan ketika area di luar diklik
+  document.addEventListener("click", (e) => {
+    if (!state.mobileSettingsOpen) return;
+    const settingsWrapper = document.getElementById("mobile-right-settings-wrapper");
+    if (settingsWrapper && !settingsWrapper.contains(e.target)) {
+      setMobileSettingsOpen(false);
+    }
+  });
 
   document.getElementById("btn-close-share-modal").addEventListener("click", closeShareModal);
   document.getElementById("btn-done-share-modal").addEventListener("click", closeShareModal);
@@ -1557,6 +1686,7 @@ function initEventListeners() {
     if (!readerVisible) return;
     if (e.key === "ArrowRight") goNextSpread();
     else if (e.key === "ArrowLeft") goPrevSpread();
+    else if (e.key === "Escape" && state.isFullscreen) exitFullscreenMode(true);
   });
 
   window.addEventListener("resize", () => {
