@@ -1,5 +1,5 @@
 // Tempelkan URL Web App Google Apps Script Anda di sini jika ingin tertanam permanen di GitHub Pages:
-const DEFAULT_WEB_APP_URL = "https://script.google.com/macros/s/AKfycbyy1Vy_pR_DWxGILxE-9rdMCwg3mA45CV4XEIoywKqIX10QmkCxv6avW7UCpCp-JhwK/exec";
+const DEFAULT_WEB_APP_URL = "https://script.google.com/macros/s/AKfycbx8Z7kpybJ593riNUQqUfJ8LHXsmAba2ysJ6ik_-LhWg5nNTiiRnuewl8ZpbobZz_yb/exec";
 
 const DRIVE_CONFIG = {
   FOLDER_ID: "1eXJdxNR61w8vE768LzzM16K4Gdpw6rM1",
