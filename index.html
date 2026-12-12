@@ -880,10 +880,13 @@ function doGet() {
      * =========================================================================
      * 1. KONFIGURASI DATABASE GOOGLE SHEETS & FOLDER DOCS
      * =========================================================================
+     * Tempelkan URL Web App Google Apps Script Anda di WEB_APP_URL agar semua
+     * pengunjung website otomatis terhubung tanpa perlu pengaturan manual.
      */
     const DRIVE_CONFIG = {
       FOLDER_ID: "1eXJdxNR61w8vE768LzzM16K4Gdpw6rM1",
-      SPREADSHEET_ID: "1NHtLrvWBqZ5gWPWzkfOU9Tf7IHF1JoA0BKDfQoUrj0I"
+      SPREADSHEET_ID: "1NHtLrvWBqZ5gWPWzkfOU9Tf7IHF1JoA0BKDfQoUrj0I",
+      WEB_APP_URL: "" // Contoh: "https://script.google.com/macros/s/AKfycb.../exec"
     };
 
     /**
@@ -919,9 +922,34 @@ function doGet() {
       initialDeepLinkHandled: false
     };
 
+    function resolveGasUrlFromQuery() {
+      try {
+        const params = new URLSearchParams(window.location.search);
+        const dbParam = (params.get("db") || "").trim();
+        if (!dbParam) return "";
+        if (dbParam.startsWith("https://")) return dbParam;
+        return `https://script.google.com/macros/s/${encodeURIComponent(dbParam)}/exec`;
+      } catch (e) {
+        return "";
+      }
+    }
+
+    function extractGasDeploymentId(url) {
+      const match = String(url || "").match(/\/macros\/s\/([^/]+)\/exec/);
+      return match ? match[1] : "";
+    }
+
     function loadPersistedState() {
       try {
-        state.gasUrl = localStorage.getItem(STORAGE_KEYS.GAS_URL) || "";
+        const queryGasUrl = resolveGasUrlFromQuery();
+        const savedGasUrl = localStorage.getItem(STORAGE_KEYS.GAS_URL) || "";
+        state.gasUrl = queryGasUrl || DRIVE_CONFIG.WEB_APP_URL.trim() || savedGasUrl;
+
+        // Simpan URL dari tautan bagikan ke penyimpanan lokal agar kunjungan berikutnya tetap terhubung
+        if (queryGasUrl) {
+          localStorage.setItem(STORAGE_KEYS.GAS_URL, queryGasUrl);
+        }
+
         state.progressMap = JSON.parse(localStorage.getItem(STORAGE_KEYS.PROGRESS) || "{}");
         state.bookmarksMap = JSON.parse(localStorage.getItem(STORAGE_KEYS.BOOKMARKS) || "{}");
         const prefs = JSON.parse(localStorage.getItem(STORAGE_KEYS.PREFS) || "{}");
@@ -1423,7 +1451,18 @@ function doGet() {
      */
     function buildBookShareUrl(bookId) {
       const baseUrl = window.location.href.split("#")[0].split("?")[0];
-      return `${baseUrl}?book=${encodeURIComponent(bookId)}`;
+      const params = new URLSearchParams();
+      params.set("book", bookId);
+
+      // Sertakan ID deployment Apps Script jika belum di-hardcode di WEB_APP_URL
+      // agar penerima tautan otomatis terhubung ke database tanpa konfigurasi ulang
+      const activeGasUrl = state.gasUrl || DRIVE_CONFIG.WEB_APP_URL.trim();
+      if (activeGasUrl && !DRIVE_CONFIG.WEB_APP_URL.trim()) {
+        const deployId = extractGasDeploymentId(activeGasUrl);
+        params.set("db", deployId || activeGasUrl);
+      }
+
+      return `${baseUrl}?${params.toString()}`;
     }
 
     function syncBookUrlParam(bookId) {
@@ -1996,9 +2035,9 @@ function doGet() {
       });
 
       document.getElementById("btn-reset-gas-url").addEventListener("click", () => {
-        state.gasUrl = "";
+        state.gasUrl = DRIVE_CONFIG.WEB_APP_URL.trim() || "";
         localStorage.removeItem(STORAGE_KEYS.GAS_URL);
-        document.getElementById("input-gas-url").value = "";
+        document.getElementById("input-gas-url").value = state.gasUrl;
         closeGasModal();
         loadBooksCatalog(true);
       });
