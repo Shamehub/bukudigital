@@ -10,7 +10,8 @@ const STORAGE_KEYS = {
   GAS_URL: "pustaka_digital_gas_url_v2",
   PROGRESS: "pustaka_digital_progress_v2",
   BOOKMARKS: "pustaka_digital_bookmarks_v2",
-  PREFS: "pustaka_digital_prefs_v2"
+  PREFS: "pustaka_digital_prefs_v2",
+  ACCESS_CODE: "pustaka_digital_access_code_v2"
 };
 
 const COVER_THEME_NAMES = [
@@ -46,6 +47,9 @@ const state = {
   searchQuery: "",
   gasUrl: "",
   isRemoteData: false,
+  sheetAccessCode: "123456",
+  gearUnlocked: false,
+  gearMenuOpen: false,
 
   activeBook: null,
   pages: [],
@@ -90,6 +94,8 @@ function loadPersistedState() {
     state.progressMap = JSON.parse(localStorage.getItem(STORAGE_KEYS.PROGRESS) || "{}");
     state.bookmarksMap = JSON.parse(localStorage.getItem(STORAGE_KEYS.BOOKMARKS) || "{}");
     const prefs = JSON.parse(localStorage.getItem(STORAGE_KEYS.PREFS) || "{}");
+    const cachedCode = localStorage.getItem(STORAGE_KEYS.ACCESS_CODE);
+    if (cachedCode) state.sheetAccessCode = cachedCode;
 
     if (typeof prefs.fontLevel === "number") {
       state.fontLevel = Math.max(-5, Math.min(5, prefs.fontLevel));
@@ -266,6 +272,105 @@ function updateDataSourceBadge() {
   }
 }
 
+/* ========================================================================= */
+/* PENGELOLAAN IKON GEAR & VERIFIKASI KODE AKSES DARI SPREADSHEET            */
+/* ========================================================================= */
+function setGearMenuOpen(isOpen) {
+  state.gearMenuOpen = Boolean(isOpen);
+  const menu = document.getElementById("admin-gear-menu");
+  if (!menu) return;
+  if (state.gearMenuOpen) {
+    menu.classList.remove("hidden");
+  } else {
+    menu.classList.add("hidden");
+  }
+}
+
+function openAccessCodeModal() {
+  setGearMenuOpen(false);
+  const modal = document.getElementById("access-code-modal");
+  const input = document.getElementById("input-access-code");
+  const errText = document.getElementById("access-code-error");
+  if (!modal || !input) return;
+
+  input.value = "";
+  if (errText) errText.classList.add("hidden");
+  modal.classList.remove("hidden");
+  setTimeout(() => input.focus(), 60);
+}
+
+function closeAccessCodeModal() {
+  const modal = document.getElementById("access-code-modal");
+  if (modal) modal.classList.add("hidden");
+}
+
+function openAdminGearWithAccess() {
+  if (state.gearUnlocked) {
+    setGearMenuOpen(!state.gearMenuOpen);
+  } else {
+    openAccessCodeModal();
+  }
+}
+
+async function verifyAccessCodeAndUnlock(enteredCode) {
+  const cleanInput = String(enteredCode || "").trim();
+  const submitBtn = document.getElementById("btn-submit-access-code");
+  const errText = document.getElementById("access-code-error");
+  if (!cleanInput) return;
+
+  if (submitBtn) {
+    submitBtn.disabled = true;
+    submitBtn.textContent = "Memeriksa...";
+  }
+  if (errText) errText.classList.add("hidden");
+
+  let isValid = false;
+
+  // Cek langsung ke Spreadsheet via Apps Script agar perubahan kode di Sheet langsung terbaca
+  if (state.gasUrl) {
+    try {
+      const verifyUrl = `${state.gasUrl}${state.gasUrl.includes("?") ? "&" : "?"}action=verify&code=${encodeURIComponent(cleanInput)}`;
+      const res = await fetch(verifyUrl, { method: "GET" });
+      if (res.ok) {
+        const data = await res.json();
+        if (typeof data.valid === "boolean") {
+          isValid = data.valid;
+          if (isValid) {
+            state.sheetAccessCode = cleanInput;
+            try {
+              localStorage.setItem(STORAGE_KEYS.ACCESS_CODE, cleanInput);
+            } catch (e) {}
+          }
+        }
+      }
+    } catch (err) {
+      // Fallback jika Apps Script belum di-redeploy ke versi verify
+      isValid = cleanInput === String(state.sheetAccessCode || "").trim();
+    }
+  } else {
+    isValid = cleanInput === String(state.sheetAccessCode || "").trim();
+  }
+
+  if (submitBtn) {
+    submitBtn.disabled = false;
+    submitBtn.textContent = "Buka Menu";
+  }
+
+  if (isValid) {
+    state.gearUnlocked = true;
+    closeAccessCodeModal();
+    setGearMenuOpen(true);
+    showToast("Kode akses diterima. Menu pengaturan terbuka.");
+  } else {
+    if (errText) errText.classList.remove("hidden");
+    const input = document.getElementById("input-access-code");
+    if (input) {
+      input.focus();
+      input.select();
+    }
+  }
+}
+
 async function loadBooksCatalog(forceToast = false) {
   const loadingEl = document.getElementById("catalog-loading");
   const gridEl = document.getElementById("catalog-grid");
@@ -300,6 +405,13 @@ async function loadBooksCatalog(forceToast = false) {
     const res = await fetch(state.gasUrl, { method: "GET" });
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
     const data = await res.json();
+
+    if (data && data.accessCode) {
+      state.sheetAccessCode = String(data.accessCode).trim();
+      try {
+        localStorage.setItem(STORAGE_KEYS.ACCESS_CODE, state.sheetAccessCode);
+      } catch (e) {}
+    }
 
     const rawList = Array.isArray(data) ? data : Array.isArray(data.books) ? data.books : [];
     const published = rawList
@@ -349,7 +461,7 @@ function renderCatalog() {
         <button type="button" data-cat="${escapeHtml(cat)}"
           class="cat-tab-btn px-3.5 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap transition ${
             isActive
-              ? "bg-[#133A2A] text-[#FAF6EE] shadow-sm border border-[#C5A059]/50"
+              ? "bg-[#157A3C] text-[#FAF6EE] shadow-sm border border-[#C5A059]/50"
               : "bg-[#FAF8F5] hover:bg-[#EFE8D8] text-[#5C5141] border border-[#E5DEC9]"
           }">
           ${escapeHtml(cat)}
@@ -435,7 +547,7 @@ function renderCatalog() {
               </div>
 
               <div class="flex-1 min-w-0">
-                <span class="inline-block px-2.5 py-0.5 rounded-full bg-[#F3EDE0] text-[#133A2A] border border-[#D8CEB8] text-[10px] font-semibold mb-2">
+                <span class="inline-block px-2.5 py-0.5 rounded-full bg-[#F3EDE0] text-[#157A3C] border border-[#D8CEB8] text-[10px] font-semibold mb-2">
                   ${escapeHtml(book.kategori)}
                 </span>
                 <h3 class="font-serif-display text-base sm:text-lg font-bold text-[#133A2A] group-hover:text-[#8E6B23] transition leading-snug line-clamp-2">
@@ -467,7 +579,7 @@ function renderCatalog() {
                 prog.percent > 0
                   ? `<div class="space-y-1">
                       <div class="flex items-center justify-between text-[11px]">
-                        <span class="text-[#133A2A] font-semibold">Progres Baca</span>
+                        <span class="text-[#157A3C] font-semibold">Progres Baca</span>
                         <span class="text-[#8E6B23] font-bold">${prog.percent}%</span>
                       </div>
                       <div class="w-full h-1.5 bg-[#EFE8D8] rounded-full overflow-hidden">
@@ -480,13 +592,13 @@ function renderCatalog() {
 
             <div class="flex items-center gap-1.5 shrink-0">
               <button type="button" data-share-book-id="${escapeHtml(book.id)}" title="Bagikan Tautan Buku"
-                class="btn-card-share p-2 rounded-xl bg-[#FAF8F5] hover:bg-[#EFE8D8] text-[#133A2A] border border-[#D8CEB8] transition">
+                class="btn-card-share p-2 rounded-xl bg-[#FAF8F5] hover:bg-[#EFE8D8] text-[#157A3C] border border-[#D8CEB8] transition">
                 <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                   <path stroke-linecap="round" stroke-linejoin="round" d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z"/>
                 </svg>
               </button>
 
-              <span class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#133A2A] group-hover:bg-[#C5A059] text-[#FAF6EE] group-hover:text-[#133A2A] text-xs font-semibold transition">
+              <span class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#157A3C] group-hover:bg-[#C5A059] text-[#FAF6EE] group-hover:text-[#133A2A] text-xs font-semibold transition">
                 <span>${prog.percent > 0 && prog.percent < 100 ? "Lanjut Baca" : "Baca Buku"}</span>
                 <span>&rarr;</span>
               </span>
@@ -1428,6 +1540,7 @@ function closeTocDrawer() {
 }
 
 function openGasModal() {
+  setGearMenuOpen(false);
   document.getElementById("input-gas-url").value = state.gasUrl || "";
   const sourceEl = document.getElementById("apps-script-source");
   const textareaEl = document.getElementById("gas-script-textarea");
@@ -1525,7 +1638,39 @@ function initEventListeners() {
     renderCatalog();
   });
 
+  // Ikon Gear + Kode Akses
+  document.getElementById("btn-admin-gear").addEventListener("click", (e) => {
+    e.stopPropagation();
+    openAdminGearWithAccess();
+  });
+
+  document.getElementById("btn-lock-gear").addEventListener("click", (e) => {
+    e.stopPropagation();
+    state.gearUnlocked = false;
+    setGearMenuOpen(false);
+    showToast("Menu pengaturan dikunci kembali.");
+  });
+
+  document.getElementById("access-code-form").addEventListener("submit", (e) => {
+    e.preventDefault();
+    const code = document.getElementById("input-access-code").value;
+    verifyAccessCodeAndUnlock(code);
+  });
+
+  document.getElementById("btn-close-access-modal").addEventListener("click", closeAccessCodeModal);
+  document.getElementById("btn-cancel-access-modal").addEventListener("click", closeAccessCodeModal);
+  document.getElementById("access-code-backdrop").addEventListener("click", closeAccessCodeModal);
+
+  document.addEventListener("click", (e) => {
+    if (!state.gearMenuOpen) return;
+    const gearWrapper = document.getElementById("admin-gear-wrapper");
+    if (gearWrapper && !gearWrapper.contains(e.target)) {
+      setGearMenuOpen(false);
+    }
+  });
+
   document.getElementById("btn-sync-sheets").addEventListener("click", () => {
+    setGearMenuOpen(false);
     loadBooksCatalog(true);
   });
 
@@ -1655,7 +1800,6 @@ function initEventListeners() {
     });
   }
 
-  // Otomatis sembunyikan tombol/panel pengaturan ketika area di luar diklik
   document.addEventListener("click", (e) => {
     if (!state.mobileSettingsOpen) return;
     const settingsWrapper = document.getElementById("mobile-right-settings-wrapper");
