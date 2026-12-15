@@ -944,7 +944,7 @@ function renderPaperPageHtml(pageObj, side) {
     return `
       <div class="reader-page-box custom-paper-surface ${
       side === "left" ? "page-left-spine rounded-l-2xl" : "page-right-spine rounded-r-2xl"
-    } p-5 sm:p-8 flex flex-col justify-between">
+    } p-5 sm:p-8 flex flex-col justify-between overflow-hidden">
         <div></div>
         <div class="text-center opacity-50 font-serif-display text-xs tracking-widest uppercase dynamic-text-color">
           — Akhir Risalah —
@@ -957,25 +957,27 @@ function renderPaperPageHtml(pageObj, side) {
   if (pageObj.type === "backcover") {
     const coverClass = getCoverThemeClass(book.warna_sampul);
     return `
-      <div class="reader-page-box ${coverClass} text-[#FAF6EE] rounded-2xl md:rounded-l-none md:rounded-r-2xl p-5 sm:p-9 flex flex-col justify-between border-2 border-[#C5A059]/60">
-        <div class="border border-[#C5A059]/45 rounded-xl p-5 sm:p-6 h-full flex flex-col justify-between">
-          <div class="space-y-2">
+      <div class="reader-page-box ${coverClass} text-[#FAF6EE] rounded-2xl md:rounded-l-none md:rounded-r-2xl p-4 sm:p-8 flex flex-col justify-between border-2 border-[#C5A059]/60 overflow-hidden">
+        <div class="border border-[#C5A059]/45 rounded-xl p-4 sm:p-6 flex-1 min-h-0 flex flex-col justify-between gap-3 overflow-hidden">
+          <div class="space-y-1.5 shrink-0">
             <span class="text-[10px] uppercase tracking-[0.25em] text-[#C5A059] font-semibold">
               Penutup Risalah
             </span>
-            <h3 class="font-serif-display text-xl sm:text-2xl font-bold text-[#FAF6EE]">
+            <h3 class="font-serif-display text-lg sm:text-2xl font-bold text-[#FAF6EE] leading-snug line-clamp-2">
               ${escapeHtml(book.judul)}
             </h3>
           </div>
 
-          <p class="font-serif-book text-sm sm:text-base text-[#E2C78E]/90 leading-relaxed">
-            ${escapeHtml(book.ringkasan || "Semoga risalah ini menjadi ilmu yang bermanfaat dan pemberat timbangan amal saleh.")}
-          </p>
+          <div class="flex-1 min-h-0 overflow-y-auto custom-scroll pr-1 my-1">
+            <p class="font-serif-book book-body-text text-[#E2C78E]/95 leading-relaxed text-justify selectable-text">
+              ${escapeHtml(book.ringkasan || "Semoga risalah ini menjadi ilmu yang bermanfaat dan pemberat timbangan amal saleh.")}
+            </p>
+          </div>
 
-          <div class="pt-4 border-t border-[#C5A059]/30 flex items-center justify-between text-xs text-[#E2C78E]/80">
-            <span>${escapeHtml(book.penulis)}</span>
+          <div class="pt-3 border-t border-[#C5A059]/30 flex items-center justify-between gap-2 text-xs text-[#E2C78E]/80 shrink-0">
+            <span class="truncate">${escapeHtml(book.penulis)}</span>
             <button type="button" onclick="closeReaderToCatalog()"
-              class="px-3.5 py-1.5 rounded-xl bg-[#C5A059] text-[#133A2A] font-bold hover:bg-[#d4b068] transition">
+              class="px-3.5 py-1.5 rounded-xl bg-[#C5A059] text-[#133A2A] font-bold hover:bg-[#d4b068] transition shrink-0">
               Kembali ke Katalog
             </button>
           </div>
@@ -1000,7 +1002,7 @@ function renderPaperPageHtml(pageObj, side) {
     : "flex-1 flex flex-col justify-start space-y-3 overflow-y-auto custom-scroll pr-1";
 
   return `
-    <div class="reader-page-box custom-paper-surface ${spineClass} p-5 sm:p-8 flex flex-col justify-between relative">
+    <div class="reader-page-box custom-paper-surface ${spineClass} p-5 sm:p-8 flex flex-col justify-between relative overflow-hidden">
       <div class="flex items-center justify-between text-[10px] uppercase tracking-wider opacity-75 pb-2 mb-2.5 border-b border-[#C5A059]/35 dynamic-text-color shrink-0">
         <span class="truncate max-w-[68%] font-semibold">${escapeHtml(book.judul)}</span>
         <span class="truncate max-w-[30%]">${escapeHtml(book.kategori)}</span>
@@ -1038,16 +1040,16 @@ function renderBookSpread(direction = "none") {
     stage.innerHTML = `
       <div class="max-w-md mx-auto ${animClass}">
         <div class="${coverClass} text-[#FAF6EE] rounded-r-3xl rounded-l-lg p-5 sm:p-7 book-shadow border-2 border-[#C5A059]/65 reader-page-box flex flex-col justify-between relative overflow-hidden">
-          <div class="border border-[#C5A059]/50 rounded-2xl p-6 sm:p-8 flex-1 flex flex-col justify-between">
-            <div class="flex items-center justify-between gap-2">
-              <span class="px-3 py-1 rounded-full bg-black/30 border border-[#C5A059]/40 text-[#E2C78E] text-[11px] font-semibold">
+          <div class="border border-[#C5A059]/50 rounded-2xl p-5 sm:p-7 flex-1 min-h-0 flex flex-col justify-between gap-3 overflow-hidden">
+            <div class="flex items-center justify-between gap-2 shrink-0">
+              <span class="px-3 py-1 rounded-full bg-black/30 border border-[#C5A059]/40 text-[#E2C78E] text-[11px] font-semibold truncate">
                 ${escapeHtml(book.kategori)}
               </span>
-              <span class="text-xs text-[#C5A059] font-serif-display">❖</span>
+              <span class="text-xs text-[#C5A059] font-serif-display shrink-0">❖</span>
             </div>
 
-            <div class="my-6 space-y-4">
-              <div class="w-12 h-0.5 bg-[#C5A059]"></div>
+            <div class="flex-1 min-h-0 overflow-y-auto custom-scroll pr-1 flex flex-col justify-center space-y-3.5 my-1">
+              <div class="w-12 h-0.5 bg-[#C5A059] shrink-0"></div>
               <h1 class="font-serif-display text-2xl sm:text-3xl font-bold leading-tight text-[#FAF6EE]">
                 ${escapeHtml(book.judul)}
               </h1>
@@ -1060,7 +1062,7 @@ function renderBookSpread(direction = "none") {
               }
             </div>
 
-            <div class="space-y-4 pt-4 border-t border-[#C5A059]/30">
+            <div class="space-y-3.5 pt-3 border-t border-[#C5A059]/30 shrink-0">
               <div class="text-xs text-[#E2C78E]/85 space-y-0.5">
                 <p class="font-semibold text-[#FAF6EE]">${escapeHtml(book.penulis)}</p>
                 ${book.tanggal ? `<p>${escapeHtml(book.tanggal)}</p>` : ""}
