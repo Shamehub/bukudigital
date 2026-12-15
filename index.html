@@ -27,69 +27,81 @@
   <!-- VIEW 1: KATALOG BUKU (RAK PUSTAKA DIGITAL)                            -->
   <!-- ===================================================================== -->
   <div id="view-catalog" class="min-h-screen flex flex-col">
-    <!-- Header Pustaka -->
-    <header class="bg-[#133A2A] text-[#FAF6EE] border-b-2 border-[#C5A059]/60 relative overflow-hidden">
-      <div class="absolute inset-0 opacity-10 pointer-events-none"
-        style="background-image: url('data:image/svg+xml,%3Csvg width=\'80\' height=\'80\' viewBox=\'0 0 80 80\' xmlns=\'http://www.w3.org/2000/svg\'%3E%3Cg fill=\'none\' stroke=\'%23C5A059\' stroke-width=\'1\'%3E%3Cpath d=\'M40 0L51.7 28.3L80 40L51.7 51.7L40 80L28.3 51.7L0 40L28.3 28.3Z\'/%3E%3Ccircle cx=\'40\' cy=\'40\' r=\'14\'/%3E%3C/g%3E%3C/svg%3E');">
+    <!-- Header Pustaka (Warna Hijau NU Sedikit Terang) -->
+    <header class="nu-header-bg text-[#FAF6EE] border-b-2 border-[#C5A059]/70 relative">
+      <div class="absolute inset-0 opacity-15 pointer-events-none overflow-hidden"
+        style="background-image: url('data:image/svg+xml,%3Csvg width=\'80\' height=\'80\' viewBox=\'0 0 80 80\' xmlns=\'http://www.w3.org/2000/svg\'%3E%3Cg fill=\'none\' stroke=\'%23E2C78E\' stroke-width=\'1\'%3E%3Cpath d=\'M40 0L51.7 28.3L80 40L51.7 51.7L40 80L28.3 51.7L0 40L28.3 28.3Z\'/%3E%3Ccircle cx=\'40\' cy=\'40\' r=\'14\'/%3E%3C/g%3E%3C/svg%3E');">
       </div>
 
-      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 relative z-10">
-        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-5">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 relative z-20">
+        <div class="flex items-start justify-between gap-4">
           <!-- Identitas Katalog -->
-          <div>
-            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#0C271C] border border-[#C5A059]/40 text-[#E2C78E] text-xs font-medium mb-2.5">
-              <span class="w-1.5 h-1.5 rounded-full bg-[#C5A059]"></span>
+          <div class="min-w-0 flex-1">
+            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#0E5428]/90 border border-[#C5A059]/50 text-[#FAF6EE] text-xs font-medium mb-2.5 shadow-sm">
+              <span class="w-1.5 h-1.5 rounded-full bg-[#E2C78E]"></span>
               <span>Pustaka BankSAM Digital</span>
             </div>
-            <h1 class="font-serif-display text-2xl sm:text-3xl lg:text-4xl font-bold text-[#FAF6EE] tracking-tight">
-              Mading Online <span class="text-[#C5A059]">—</span> Bacalah !
+            <h1 class="font-serif-display text-2xl sm:text-3xl lg:text-4xl font-bold text-[#FAF6EE] tracking-tight drop-shadow-sm">
+              Mading Online <span class="text-[#F3D78B]">—</span> Bacalah !
             </h1>
-            <p class="mt-1.5 text-xs sm:text-sm text-[#E2C78E]/85 max-w-2xl leading-relaxed">
+            <p class="mt-1.5 text-xs sm:text-sm text-[#F4FBF6]/90 max-w-2xl leading-relaxed">
               Koleksi Artikel, Risalah, Sejarah, Cerpen, Novel dan berbagai wawasan & pengetahuan yang disajikan secara online.
             </p>
           </div>
 
-          <!-- Tombol Status & Pengaturan Database -->
-          <div class="flex flex-wrap items-center gap-2.5 shrink-0">
-            <div id="data-source-badge"
-              class="px-3 py-2 rounded-xl bg-[#0C271C]/90 border border-[#C5A059]/30 text-xs text-[#E2C78E] flex items-center gap-2">
-              <span id="source-dot" class="w-2 h-2 rounded-full bg-amber-400"></span>
-              <span id="source-label">Belum Terhubung Database</span>
+          <!-- Ikon Gear Pengaturan Terproteksi Kode Akses -->
+          <div id="admin-gear-wrapper" class="relative shrink-0">
+            <button id="btn-admin-gear" type="button" title="Menu Pengaturan Database (Perlu Kode Akses)"
+              class="w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-[#0E5428]/90 hover:bg-[#0A421F] text-[#FAF6EE] border border-[#C5A059]/60 flex items-center justify-center transition shadow-md">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
+                <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+              </svg>
+            </button>
+
+            <!-- Dropdown Tersembunyi (Muncul Setelah Kode Akses Benar) -->
+            <div id="admin-gear-menu"
+              class="hidden absolute right-0 mt-2 w-60 rounded-2xl bg-[#FAF8F5] text-[#231F1A] border-2 border-[#C5A059]/70 shadow-2xl p-2.5 space-y-2 z-40">
+              <div class="px-2.5 py-1.5 border-b border-[#E5DEC9] flex items-center justify-between">
+                <span class="text-[11px] font-bold uppercase tracking-wider text-[#157A3C]">Panel Admin</span>
+                <button id="btn-lock-gear" type="button" title="Kunci Kembali Menu"
+                  class="text-[10px] px-2 py-0.5 rounded-md bg-stone-200 hover:bg-stone-300 text-stone-700 font-semibold transition">
+                  Kunci 🔒
+                </button>
+              </div>
+
+              <button id="btn-sync-sheets" type="button"
+                class="w-full inline-flex items-center justify-center gap-2 px-3.5 py-2.5 rounded-xl bg-[#157A3C] hover:bg-[#116431] text-[#FAF6EE] border border-[#C5A059]/45 text-xs font-semibold transition shadow-sm">
+                <span id="sync-icon" class="inline-block">↻</span>
+                <span>Sinkronkan Sheets</span>
+              </button>
+
+              <button id="btn-open-gas-modal" type="button"
+                class="w-full inline-flex items-center justify-center gap-2 px-3.5 py-2.5 rounded-xl bg-[#C5A059] hover:bg-[#d4b068] text-[#133A2A] font-bold text-xs transition shadow-sm">
+                <span>⚙</span>
+                <span>Hubungkan Sheets + Docs</span>
+              </button>
             </div>
-
-            <button id="btn-sync-sheets" type="button"
-              class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#1B4D38] hover:bg-[#236147] text-[#FAF6EE] border border-[#C5A059]/45 text-xs sm:text-sm font-medium transition shadow-sm">
-              <span id="sync-icon" class="inline-block">↻</span>
-              <span>Sinkronkan Sheets</span>
-            </button>
-
-            <button id="btn-open-gas-modal" type="button"
-              class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#C5A059] hover:bg-[#d4b068] text-[#133A2A] font-semibold text-xs sm:text-sm transition shadow-md">
-              <span>⚙</span>
-              <span>Hubungkan Sheets + Docs</span>
-            </button>
           </div>
         </div>
 
         <!-- Bar Statistik Koleksi -->
-        <div class="mt-6 pt-5 border-t border-[#C5A059]/25 flex flex-wrap items-center justify-between gap-4 text-xs sm:text-sm">
+        <div class="mt-6 pt-5 border-t border-[#FAF6EE]/20 flex flex-wrap items-center justify-between gap-4 text-xs sm:text-sm">
           <div class="flex flex-wrap items-center gap-4 sm:gap-6">
             <div class="flex items-center gap-2">
-              <span class="text-[#E2C78E]/75">Total Koleksi:</span>
-              <span id="stat-total-books" class="font-bold text-[#FAF6EE] bg-[#0C271C] px-2.5 py-0.5 rounded-md border border-[#C5A059]/30">0 Buku</span>
+              <span class="text-[#F4FBF6]/85">Total Koleksi:</span>
+              <span id="stat-total-books" class="font-bold text-[#FAF6EE] bg-[#0E5428]/90 px-2.5 py-0.5 rounded-md border border-[#C5A059]/45">0 Buku</span>
             </div>
             <div class="flex items-center gap-2">
-              <span class="text-[#E2C78E]/75">Kategori:</span>
-              <span id="stat-total-categories" class="font-bold text-[#FAF6EE] bg-[#0C271C] px-2.5 py-0.5 rounded-md border border-[#C5A059]/30">0 Topik</span>
+              <span class="text-[#F4FBF6]/85">Kategori:</span>
+              <span id="stat-total-categories" class="font-bold text-[#FAF6EE] bg-[#0E5428]/90 px-2.5 py-0.5 rounded-md border border-[#C5A059]/45">0 Topik</span>
             </div>
             <div class="flex items-center gap-2">
-              <span class="text-[#E2C78E]/75">Sedang Dibaca:</span>
-              <span id="stat-reading-count" class="font-bold text-[#C5A059] bg-[#0C271C] px-2.5 py-0.5 rounded-md border border-[#C5A059]/30">0 Buku</span>
+              <span class="text-[#F4FBF6]/85">Sedang Dibaca:</span>
+              <span id="stat-reading-count" class="font-bold text-[#F3D78B] bg-[#0E5428]/90 px-2.5 py-0.5 rounded-md border border-[#C5A059]/45">0 Buku</span>
             </div>
           </div>
-          <p class="text-[11px] sm:text-xs text-[#E2C78E]/70">
-            
-          </p>
+          <p class="text-[11px] sm:text-xs text-[#F4FBF6]/75"></p>
         </div>
       </div>
     </header>
@@ -107,7 +119,7 @@
           <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-[#8A7D68] text-xs pointer-events-none">🔍</span>
           <input id="catalog-search" type="search"
             placeholder="Cari judul, penulis, atau topik..."
-            class="w-full pl-9 pr-3.5 py-2 rounded-xl bg-[#FAF8F5] border border-[#D8CEB8] focus:border-[#133A2A] focus:ring-2 focus:ring-[#133A2A]/15 outline-none text-xs sm:text-sm text-[#231F1A] placeholder:text-[#8A7D68]" />
+            class="w-full pl-9 pr-3.5 py-2 rounded-xl bg-[#FAF8F5] border border-[#D8CEB8] focus:border-[#157A3C] focus:ring-2 focus:ring-[#157A3C]/15 outline-none text-xs sm:text-sm text-[#231F1A] placeholder:text-[#8A7D68]" />
         </div>
       </div>
     </section>
@@ -120,7 +132,7 @@
           <p class="font-semibold">Gagal memuat data dari Google Sheets + Docs</p>
           <p id="catalog-error-detail" class="text-red-800 mt-0.5">Periksa kembali URL Web App Google Apps Script atau izin akses deployment Anda.</p>
         </div>
-        <button type="button" onclick="openGasModal()"
+        <button type="button" onclick="openAdminGearWithAccess()"
           class="px-3.5 py-1.5 rounded-xl bg-red-900 text-white text-xs font-medium hover:bg-red-800 transition shrink-0 self-start sm:self-center">
           Periksa Konfigurasi
         </button>
@@ -128,13 +140,13 @@
 
       <!-- Indikator Memuat -->
       <div id="catalog-loading" class="hidden py-16 text-center space-y-3">
-        <div class="w-10 h-10 border-4 border-[#C5A059]/30 border-t-[#133A2A] rounded-full animate-spin mx-auto"></div>
-        <p class="text-sm font-medium text-[#133A2A]">Menyinkronkan katalog dari Google Sheets &amp; Docs...</p>
+        <div class="w-10 h-10 border-4 border-[#C5A059]/30 border-t-[#157A3C] rounded-full animate-spin mx-auto"></div>
+        <p class="text-sm font-medium text-[#157A3C]">Menyinkronkan katalog dari Google Sheets &amp; Docs...</p>
       </div>
 
       <!-- State Belum Terhubung Database -->
       <div id="catalog-setup-state" class="hidden py-14 px-6 rounded-3xl bg-white border border-[#E5DEC9] text-center max-w-2xl mx-auto shadow-sm space-y-4">
-        <div class="w-14 h-14 rounded-2xl bg-[#133A2A] text-[#C5A059] flex items-center justify-center mx-auto text-2xl shadow">
+        <div class="w-14 h-14 rounded-2xl bg-[#157A3C] text-[#FAF6EE] flex items-center justify-center mx-auto text-2xl shadow">
           📚
         </div>
         <div class="space-y-1.5">
@@ -142,14 +154,14 @@
             Database Katalog Belum Dihubungkan
           </h3>
           <p class="text-xs sm:text-sm text-[#6E6352] max-w-lg mx-auto leading-relaxed">
-            Katalog ini menampilkan data murni dari <strong>Google Sheets &amp; Folder Google Docs</strong> Anda tanpa data contoh. Silakan pasang kode Apps Script dan masukkan URL Web App Anda untuk memuat daftar buku.
+            Katalog ini menampilkan data murni dari <strong>Google Sheets &amp; Folder Google Docs</strong> Anda tanpa data contoh. Silakan buka menu pengaturan ikon gear untuk menghubungkan database.
           </p>
         </div>
         <div class="pt-2">
-          <button type="button" onclick="openGasModal()"
-            class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#133A2A] hover:bg-[#1B4D38] text-[#FAF6EE] border border-[#C5A059]/50 text-xs sm:text-sm font-semibold transition shadow">
+          <button type="button" onclick="openAdminGearWithAccess()"
+            class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#157A3C] hover:bg-[#116431] text-[#FAF6EE] border border-[#C5A059]/50 text-xs sm:text-sm font-semibold transition shadow">
             <span>⚙</span>
-            <span>Hubungkan Google Sheets + Docs Sekarang</span>
+            <span>Buka Pengaturan Database</span>
           </button>
         </div>
       </div>
@@ -164,7 +176,7 @@
           Tidak ada judul yang sesuai dengan kata kunci pencarian atau belum ada dokumen berstatus Publish di Spreadsheet Anda.
         </p>
         <button id="btn-reset-filters" type="button" onclick="resetCatalogFilters()"
-          class="px-4 py-2 rounded-xl bg-[#133A2A] text-[#FAF6EE] text-xs font-medium hover:bg-[#1B4D38] transition">
+          class="px-4 py-2 rounded-xl bg-[#157A3C] text-[#FAF6EE] text-xs font-medium hover:bg-[#116431] transition">
           Tampilkan Semua Kategori
         </button>
       </div>
@@ -179,7 +191,7 @@
     <footer class="bg-white border-t border-[#E5DEC9] py-5 px-4 sm:px-6 text-center text-xs text-[#6E6352]">
       <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-2">
         <p>Mading Online — Powered by BankSAM Digital</p>
-        <p class="text-[#133A2A] font-medium">Jayalah Indonesiaku</p>
+        <p class="text-[#157A3C] font-medium">Jayalah Indonesiaku</p>
       </div>
     </footer>
   </div>
@@ -194,7 +206,7 @@
         <!-- Kiri: Kembali ke Katalog & Daftar Isi -->
         <div class="flex items-center gap-2 min-w-0">
           <button id="btn-back-catalog" type="button"
-            class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-[#133A2A] hover:bg-[#1B4D38] text-[#FAF6EE] border border-[#C5A059]/45 text-xs sm:text-sm font-medium transition shrink-0">
+            class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-[#157A3C] hover:bg-[#116431] text-[#FAF6EE] border border-[#C5A059]/45 text-xs sm:text-sm font-medium transition shrink-0">
             <span>&larr;</span>
             <span>Katalog</span>
           </button>
@@ -214,7 +226,7 @@
         <div id="pc-settings-bar" class="hidden md:flex items-center gap-1.5 lg:gap-2 shrink-0">
           <!-- Bagikan -->
           <button type="button" title="Bagikan Tautan Buku Ini"
-            class="action-share-reader inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-[#133A2A] hover:bg-[#1B4D38] text-[#E2C78E] border border-[#C5A059]/45 text-xs font-medium transition">
+            class="action-share-reader inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-[#157A3C] hover:bg-[#116431] text-[#FAF6EE] border border-[#C5A059]/45 text-xs font-medium transition">
             <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z"/>
             </svg>
@@ -298,7 +310,7 @@
           &minus;
         </button>
         <button id="btn-fs-zoom-reset" type="button"
-          class="px-2 py-1 rounded-lg font-bold bg-[#133A2A] text-[#E2C78E] border border-[#C5A059]/40 min-w-[44px] text-center transition">
+          class="px-2 py-1 rounded-lg font-bold bg-[#157A3C] text-[#FAF6EE] border border-[#C5A059]/40 min-w-[44px] text-center transition">
           100%
         </button>
         <button id="btn-fs-zoom-in" type="button"
@@ -318,11 +330,11 @@
       </button>
     </div>
 
-    <!-- PANEL PENGATURAN SAMPING KANAN KHUSUS MODE HP (OTOMATIS TERTUTUP JIKA AREA LUAR DIKLIK) -->
+    <!-- PANEL PENGATURAN SAMPING KANAN KHUSUS MODE HP -->
     <div id="mobile-right-settings-wrapper" class="md:hidden fixed right-0 top-1/2 -translate-y-1/2 z-40 flex items-center">
       <!-- Tombol Tab Buka/Sembunyikan Panel Kanan -->
       <button id="btn-toggle-mobile-settings" type="button" aria-label="Buka atau Sembunyikan Pengaturan"
-        class="flex flex-col items-center justify-center gap-1 py-3 px-2 rounded-l-2xl bg-[#133A2A]/95 text-[#E2C78E] border border-r-0 border-[#C5A059]/60 shadow-2xl backdrop-blur-md active:scale-95 transition">
+        class="flex flex-col items-center justify-center gap-1 py-3 px-2 rounded-l-2xl bg-[#157A3C]/95 text-[#FAF6EE] border border-r-0 border-[#C5A059]/60 shadow-2xl backdrop-blur-md active:scale-95 transition">
         <span id="mobile-settings-toggle-icon" class="text-sm font-bold">⚙</span>
         <span id="mobile-settings-toggle-arrow" class="text-[10px] leading-none">◀</span>
       </button>
@@ -397,14 +409,14 @@
           </button>
 
           <button type="button"
-            class="action-share-reader inline-flex items-center justify-center gap-1 px-2 py-2 rounded-xl bg-[#133A2A] hover:bg-[#1B4D38] text-[#FAF6EE] border border-[#C5A059]/45 text-[11px] font-medium transition">
+            class="action-share-reader inline-flex items-center justify-center gap-1 px-2 py-2 rounded-xl bg-[#157A3C] hover:bg-[#116431] text-[#FAF6EE] border border-[#C5A059]/45 text-[11px] font-medium transition">
             <span>Bagikan</span>
           </button>
         </div>
       </div>
     </div>
 
-    <!-- Area Halaman Buku (Mendukung Swipe Sentuh, Klik Tepi Halaman & Perbesar Saat Full Screen) -->
+    <!-- Area Halaman Buku -->
     <main id="reader-main-area" class="flex-1 flex flex-col items-center justify-center px-3 sm:px-6 py-3 sm:py-5 relative overflow-auto">
       <div id="book-stage" class="book-wrapper w-full max-w-6xl mx-auto transition-transform duration-200 origin-top">
         <!-- Halaman buku di-render dinamis -->
@@ -420,7 +432,7 @@
             Sampul
           </button>
           <div id="progress-track" class="flex-1 h-2 bg-stone-800 rounded-full overflow-hidden cursor-pointer relative">
-            <div id="progress-fill" class="h-full bg-gradient-to-r from-[#133A2A] via-[#C5A059] to-[#E2C78E] rounded-full transition-all duration-300" style="width: 0%;"></div>
+            <div id="progress-fill" class="h-full bg-gradient-to-r from-[#157A3C] via-[#C5A059] to-[#E2C78E] rounded-full transition-all duration-300" style="width: 0%;"></div>
           </div>
           <span id="progress-percent" class="text-[11px] font-semibold text-[#C5A059] w-9 text-right shrink-0">0%</span>
         </div>
@@ -438,7 +450,7 @@
           </div>
 
           <button id="btn-next" type="button"
-            class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-[#133A2A] hover:bg-[#1B4D38] disabled:opacity-35 disabled:pointer-events-none text-[#FAF6EE] text-xs sm:text-sm font-semibold border border-[#C5A059]/50 transition">
+            class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-[#157A3C] hover:bg-[#116431] disabled:opacity-35 disabled:pointer-events-none text-[#FAF6EE] text-xs sm:text-sm font-semibold border border-[#C5A059]/50 transition">
             <span id="btn-next-label">Buka Buku</span>
             <span>&rarr;</span>
           </button>
@@ -485,19 +497,67 @@
   </div>
 
   <!-- ===================================================================== -->
+  <!-- MODAL VERIFIKASI KODE AKSES IKON GEAR                                 -->
+  <!-- ===================================================================== -->
+  <div id="access-code-modal" class="fixed inset-0 z-[70] hidden flex items-center justify-center p-4">
+    <div id="access-code-backdrop" class="absolute inset-0 bg-black/65 backdrop-blur-sm"></div>
+    <div class="relative w-full max-w-sm bg-[#FAF8F5] text-[#231F1A] rounded-2xl border-2 border-[#C5A059]/70 shadow-2xl overflow-hidden">
+      <div class="nu-header-bg text-[#FAF6EE] px-5 py-4 border-b border-[#C5A059]/50 flex items-center justify-between">
+        <div>
+          <p class="text-[10px] uppercase tracking-[0.2em] text-[#F3D78B] font-semibold">Keamanan Pengaturan</p>
+          <h3 class="font-serif-display text-lg font-bold mt-0.5">Masukkan Kode Akses</h3>
+        </div>
+        <button id="btn-close-access-modal" type="button"
+          class="p-1.5 rounded-lg bg-[#0E5428] hover:bg-[#0A421F] text-[#FAF6EE] text-xs transition">
+          ✕
+        </button>
+      </div>
+
+      <form id="access-code-form" class="p-5 space-y-4 text-xs sm:text-sm">
+        <p class="text-[#5C5141] leading-relaxed">
+          Masukkan <strong>Kode Akses</strong> yang tersimpan pada sheet <code>Pengaturan</code> di Spreadsheet untuk membuka menu pengaturan database.
+        </p>
+
+        <div>
+          <label for="input-access-code" class="block font-semibold text-[#133A2A] mb-1.5">
+            Kode Akses
+          </label>
+          <input id="input-access-code" type="password" autocomplete="off" required
+            placeholder="Ketik kode akses..."
+            class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-[#D8CEB8] focus:border-[#157A3C] focus:ring-2 focus:ring-[#157A3C]/20 outline-none text-sm font-mono tracking-widest text-center text-[#133A2A]" />
+          <p id="access-code-error" class="hidden text-xs text-red-600 font-medium mt-1.5">
+            Kode akses salah. Silakan periksa kembali kode pada Spreadsheet Anda.
+          </p>
+        </div>
+
+        <div class="pt-1 flex items-center justify-end gap-2">
+          <button id="btn-cancel-access-modal" type="button"
+            class="px-4 py-2 rounded-xl border border-[#D8CEB8] hover:bg-[#EFE8D8] text-xs font-medium transition">
+            Batal
+          </button>
+          <button id="btn-submit-access-code" type="submit"
+            class="px-5 py-2 rounded-xl bg-[#157A3C] hover:bg-[#116431] text-[#FAF6EE] border border-[#C5A059]/50 text-xs font-semibold transition shadow">
+            Buka Menu
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
   <!-- MODAL PENGATURAN "HUBUNGKAN SHEETS + DOCS"                            -->
   <!-- ===================================================================== -->
   <div id="gas-modal" class="fixed inset-0 z-[60] hidden flex items-center justify-center p-4">
     <div id="gas-modal-backdrop" class="absolute inset-0 bg-black/65 backdrop-blur-sm"></div>
 
     <div class="relative w-full max-w-2xl bg-[#FAF8F5] text-[#231F1A] rounded-2xl border-2 border-[#C5A059]/60 shadow-2xl overflow-hidden flex flex-col max-h-[90vh]">
-      <div class="bg-[#133A2A] text-[#FAF6EE] px-6 py-4 border-b border-[#C5A059]/40 flex items-center justify-between">
+      <div class="nu-header-bg text-[#FAF6EE] px-6 py-4 border-b border-[#C5A059]/40 flex items-center justify-between">
         <div>
-          <p class="text-[11px] uppercase tracking-[0.2em] text-[#C5A059] font-semibold">Kontrol via Google Sheets + Docs</p>
+          <p class="text-[11px] uppercase tracking-[0.2em] text-[#F3D78B] font-semibold">Kontrol via Google Sheets + Docs</p>
           <h2 class="font-serif-display text-xl font-bold mt-0.5">Hubungkan Spreadsheet &amp; Folder Docs</h2>
         </div>
         <button id="btn-close-gas-modal" type="button"
-          class="p-2 rounded-xl bg-[#0C271C] hover:bg-[#1B4D38] text-[#E2C78E] transition">
+          class="p-2 rounded-xl bg-[#0E5428] hover:bg-[#0A421F] text-[#FAF6EE] transition">
           ✕
         </button>
       </div>
@@ -509,9 +569,9 @@
           </label>
           <input id="input-gas-url" type="url"
             placeholder="https://script.google.com/macros/s/AKfycb.../exec"
-            class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-[#D8CEB8] focus:border-[#133A2A] focus:ring-2 focus:ring-[#133A2A]/15 outline-none text-xs sm:text-sm font-mono text-[#231F1A]" />
+            class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-[#D8CEB8] focus:border-[#157A3C] focus:ring-2 focus:ring-[#157A3C]/15 outline-none text-xs sm:text-sm font-mono text-[#231F1A]" />
           <p class="text-xs text-[#6E6352] mt-1.5">
-            Script sudah tertanam dengan <strong>Folder ID</strong> dan <strong>Spreadsheet ID</strong> Anda. Kolom identitas buku otomatis dibuat saat script dijalankan.
+            Script sudah tertanam dengan <strong>Folder ID</strong> dan <strong>Spreadsheet ID</strong> Anda. Kode akses pengaturan tersimpan pada sheet <code>Pengaturan</code> sel <code>B1</code>.
           </p>
         </div>
 
@@ -521,9 +581,9 @@
             <span>Aturan Format Google Docs &amp; Sheets</span>
           </h3>
           <ul class="space-y-1 text-xs text-[#3D3529] list-disc pl-5">
-            <li><strong>Daftar Isi (Judul 1 – Judul 4):</strong> Hanya teks yang menggunakan gaya <em>Judul 1 (Heading 1)</em>, <em>Judul 2 (Heading 2)</em>, <em>Judul 3 (Heading 3)</em>, dan <em>Judul 4 (Heading 4)</em> pada Google Docs yang ditampilkan di Daftar Isi.</li>
+            <li><strong>Kode Akses Ikon Gear:</strong> Disimpan pada sheet <code>Pengaturan</code> kolom <code>B1</code> (default awal: <code>123456</code>). Ubah nilai sel <code>B1</code> kapan saja untuk mengganti kode akses.</li>
+            <li><strong>Daftar Isi (Judul 1 – Judul 4):</strong> Hanya teks yang menggunakan gaya <em>Judul 1 (Heading 1)</em> sampai <em>Judul 4 (Heading 4)</em> pada Google Docs yang ditampilkan di Daftar Isi.</li>
             <li><strong>20 Pilihan Warna Sampul Kontras:</strong> Dropdown kolom <code>Warna Sampul</code> mendukung 20 warna khas dengan motif berbeda.</li>
-            <li><strong>Arti Bahasa Arab:</strong> Paragraf arti ayat/hadis otomatis ditampilkan miring (<em>italic</em>) dengan warna yang kontras dari kalimat biasa.</li>
           </ul>
         </div>
 
@@ -531,7 +591,7 @@
           <div class="flex items-center justify-between">
             <span class="font-semibold text-[#133A2A] text-xs">Kode Google Apps Script (Salin ke script.google.com)</span>
             <button id="btn-copy-gas-code" type="button"
-              class="px-3 py-1 rounded-lg bg-[#133A2A] hover:bg-[#1B4D38] text-[#FAF6EE] text-[11px] font-medium transition">
+              class="px-3 py-1 rounded-lg bg-[#157A3C] hover:bg-[#116431] text-[#FAF6EE] text-[11px] font-medium transition">
               Salin Kode Script
             </button>
           </div>
@@ -551,7 +611,7 @@
             Batal
           </button>
           <button id="btn-save-gas-url" type="button"
-            class="px-5 py-2 rounded-xl bg-[#133A2A] hover:bg-[#1B4D38] text-[#FAF6EE] border border-[#C5A059]/50 text-xs sm:text-sm font-semibold transition shadow">
+            class="px-5 py-2 rounded-xl bg-[#157A3C] hover:bg-[#116431] text-[#FAF6EE] border border-[#C5A059]/50 text-xs sm:text-sm font-semibold transition shadow">
             Simpan &amp; Muat Sheets
           </button>
         </div>
@@ -565,13 +625,13 @@
   <div id="share-modal" class="fixed inset-0 z-[65] hidden flex items-center justify-center p-4">
     <div id="share-modal-backdrop" class="absolute inset-0 bg-black/65 backdrop-blur-sm"></div>
     <div class="relative w-full max-w-md bg-[#FAF8F5] text-[#231F1A] rounded-2xl border-2 border-[#C5A059]/60 shadow-2xl overflow-hidden">
-      <div class="bg-[#133A2A] text-[#FAF6EE] px-5 py-4 border-b border-[#C5A059]/40 flex items-center justify-between">
+      <div class="nu-header-bg text-[#FAF6EE] px-5 py-4 border-b border-[#C5A059]/40 flex items-center justify-between">
         <div>
-          <p class="text-[10px] uppercase tracking-[0.2em] text-[#C5A059] font-semibold">Bagikan Risalah</p>
+          <p class="text-[10px] uppercase tracking-[0.2em] text-[#F3D78B] font-semibold">Bagikan Risalah</p>
           <h3 id="share-modal-title" class="font-serif-display text-base font-bold mt-0.5 line-clamp-1">Judul Buku</h3>
         </div>
         <button id="btn-close-share-modal" type="button"
-          class="p-1.5 rounded-lg bg-[#0C271C] hover:bg-[#1B4D38] text-[#E2C78E] text-xs transition">
+          class="p-1.5 rounded-lg bg-[#0E5428] hover:bg-[#0A421F] text-[#FAF6EE] text-xs transition">
           ✕
         </button>
       </div>
@@ -583,7 +643,7 @@
           <input id="share-url-input" type="text" readonly
             class="flex-1 px-3 py-2.5 rounded-xl bg-white border border-[#D8CEB8] text-xs font-mono text-[#133A2A] outline-none" />
           <button id="btn-copy-share-url" type="button"
-            class="px-4 py-2.5 rounded-xl bg-[#133A2A] hover:bg-[#1B4D38] text-[#FAF6EE] font-semibold text-xs transition shrink-0">
+            class="px-4 py-2.5 rounded-xl bg-[#157A3C] hover:bg-[#116431] text-[#FAF6EE] font-semibold text-xs transition shrink-0">
             Salin
           </button>
         </div>
@@ -607,6 +667,8 @@
   <script type="text/plain" id="apps-script-source">const FOLDER_ID = "1eXJdxNR61w8vE768LzzM16K4Gdpw6rM1";
 const SPREADSHEET_ID = "1NHtLrvWBqZ5gWPWzkfOU9Tf7IHF1JoA0BKDfQoUrj0I";
 const SHEET_NAME = "Katalog_Buku";
+const SETTINGS_SHEET_NAME = "Pengaturan";
+const DEFAULT_ACCESS_CODE = "123456";
 
 const COVER_COLOR_LIST = [
   "emerald", "navy", "burgundy", "amber", "teal",
@@ -622,8 +684,29 @@ function onOpen() {
     .addToUi();
 }
 
+function getOrCreateAccessCode(ss) {
+  let settingSheet = ss.getSheetByName(SETTINGS_SHEET_NAME);
+  if (!settingSheet) {
+    settingSheet = ss.insertSheet(SETTINGS_SHEET_NAME);
+    settingSheet.getRange("A1").setValue("Kode Akses");
+    settingSheet.getRange("B1").setValue(DEFAULT_ACCESS_CODE);
+    settingSheet.getRange("A1:B1").setFontWeight("bold");
+    settingSheet.getRange("A1").setBackground("#157A3C").setFontColor("#FAF6EE");
+    settingSheet.getRange("B1").setNumberFormat("@");
+    settingSheet.autoResizeColumns(1, 2);
+  }
+  const codeVal = String(settingSheet.getRange("B1").getDisplayValue() || "").trim();
+  if (!codeVal) {
+    settingSheet.getRange("B1").setNumberFormat("@").setValue(DEFAULT_ACCESS_CODE);
+    return DEFAULT_ACCESS_CODE;
+  }
+  return codeVal;
+}
+
 function setupAndSyncCatalog() {
   const ss = SpreadsheetApp.openById(SPREADSHEET_ID);
+  getOrCreateAccessCode(ss);
+
   let sheet = ss.getSheetByName(SHEET_NAME);
   if (!sheet) {
     sheet = ss.insertSheet(SHEET_NAME);
@@ -645,7 +728,7 @@ function setupAndSyncCatalog() {
   if (sheet.getLastRow() === 0 || String(sheet.getRange(1, 1).getValue()).trim() !== "ID Dokumen") {
     sheet.getRange(1, 1, 1, headers.length).setValues([headers]);
     sheet.getRange(1, 1, 1, headers.length)
-      .setBackground("#133A2A")
+      .setBackground("#157A3C")
       .setFontColor("#FAF6EE")
       .setFontWeight("bold");
     sheet.setFrozenRows(1);
@@ -734,7 +817,6 @@ function parseGoogleDocContent(docId, fallbackName) {
       if (!text) continue;
 
       const heading = p.getHeading();
-      // Daftar Isi HANYA diambil dari Heading 1, Heading 2, Heading 3, dan Heading 4
       if (heading === DocumentApp.ParagraphHeading.TITLE) {
         judul = text;
       } else if (heading === DocumentApp.ParagraphHeading.SUBTITLE) {
@@ -779,6 +861,16 @@ function parseGoogleDocContent(docId, fallbackName) {
 }
 
 function doGet(e) {
+  const ss = SpreadsheetApp.openById(SPREADSHEET_ID);
+  const accessCode = getOrCreateAccessCode(ss);
+
+  if (e && e.parameter && e.parameter.action === "verify") {
+    const inputCode = String(e.parameter.code || "").trim();
+    return ContentService
+      .createTextOutput(JSON.stringify({ valid: inputCode !== "" && inputCode === accessCode }))
+      .setMimeType(ContentService.MimeType.JSON);
+  }
+
   const sheet = setupAndSyncCatalog();
   const lastRow = sheet.getLastRow();
   const books = [];
@@ -819,7 +911,7 @@ function doGet(e) {
   }
 
   return ContentService
-    .createTextOutput(JSON.stringify({ books: books }))
+    .createTextOutput(JSON.stringify({ books: books, accessCode: accessCode }))
     .setMimeType(ContentService.MimeType.JSON);
 }</script>
 
