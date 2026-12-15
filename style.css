@@ -9,6 +9,12 @@
   --reader-translation-color: #135E3D;
 }
 
+/* Warna Header Hijau NU Sedikit Terang */
+.nu-header-bg {
+  background-color: #16803C;
+  background-image: linear-gradient(135deg, #1B8F45 0%, #157A3C 55%, #116632 100%);
+}
+
 html, body {
   overscroll-behavior-y: none;
   overscroll-behavior: none;
