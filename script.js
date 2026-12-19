@@ -40,8 +40,10 @@ const FONT_WEIGHT_MULTIPLIERS = {
   "5": 1.98
 };
 
-// Ukuran huruf dikunci statis pada level paling kecil (-5)
+// Ukuran huruf standar & batas pengaturan (-5 s/d +5), sementara paginasi halaman tetap terkunci
 const STATIC_FONT_LEVEL = -5;
+const MIN_FONT_LEVEL = -5;
+const MAX_FONT_LEVEL = 5;
 
 const state = {
   books: [],
@@ -100,8 +102,12 @@ function loadPersistedState() {
     const cachedCode = localStorage.getItem(STORAGE_KEYS.ACCESS_CODE);
     if (cachedCode) state.sheetAccessCode = cachedCode;
 
-    // Ukuran huruf selalu dikunci statis pada -5
-    state.fontLevel = STATIC_FONT_LEVEL;
+    // Muat level ukuran huruf tersimpan (-5 s/d +5), default ke -5
+    if (typeof prefs.fontLevel === "number" && !Number.isNaN(prefs.fontLevel)) {
+      state.fontLevel = Math.max(MIN_FONT_LEVEL, Math.min(MAX_FONT_LEVEL, Math.round(prefs.fontLevel)));
+    } else {
+      state.fontLevel = STATIC_FONT_LEVEL;
+    }
 
     if (prefs.themeColor && ALLOWED_THEME_COLORS.includes(prefs.themeColor.toLowerCase())) {
       state.themeColor = prefs.themeColor.toLowerCase();
@@ -136,7 +142,7 @@ function savePersistedState() {
     localStorage.setItem(
       STORAGE_KEYS.PREFS,
       JSON.stringify({
-        fontLevel: STATIC_FONT_LEVEL,
+        fontLevel: state.fontLevel,
         themeColor: state.themeColor,
         fontColor: state.fontColor
       })
@@ -154,14 +160,14 @@ function showToast(message) {
   if (!toastEl || !textEl) return;
 
   textEl.textContent = message;
-  toastEl.classList.remove("opacity-0", "-translate-y-2");
+  toastEl.classList.remove("opacity-0", "translate-y-2");
   toastEl.classList.add("opacity-100", "translate-y-0");
 
   if (toastTimer) clearTimeout(toastTimer);
   toastTimer = setTimeout(() => {
     toastEl.classList.remove("opacity-100", "translate-y-0");
-    toastEl.classList.add("opacity-0", "-translate-y-2");
-  }, 3000);
+    toastEl.classList.add("opacity-0", "translate-y-2");
+  }, 2600);
 }
 
 let zoomBadgeTimer = null;
@@ -1360,10 +1366,12 @@ function goToPageIndex(pageIndex) {
   closeTocDrawer();
 }
 
-// Ukuran huruf statis (-5) tidak dapat diperbesar / diperkecil
-function changeFontLevel() {
-  state.fontLevel = STATIC_FONT_LEVEL;
-  showToast("Ukuran huruf dikunci statis pada level -5.");
+// Ukuran huruf dapat diubah (-5 s/d +5) tanpa mengubah susunan/jumlah halaman
+function changeFontLevel(delta) {
+  const next = Math.max(MIN_FONT_LEVEL, Math.min(MAX_FONT_LEVEL, state.fontLevel + delta));
+  if (next === state.fontLevel) return;
+  state.fontLevel = next;
+  applyReaderPrefs(false);
 }
 
 function resetFontLevel() {
@@ -1393,12 +1401,12 @@ function applyReaderPrefs(shouldRepaginate = false) {
   const stage = document.getElementById("book-stage");
   if (!stage) return;
 
-  // Pastikan ukuran font selalu terkunci di -5
-  state.fontLevel = STATIC_FONT_LEVEL;
-  for (let lvl = -5; lvl <= 5; lvl++) {
+  // Terapkan level huruf saat ini (-5 s/d +5) tanpa mengubah jumlah halaman
+  state.fontLevel = Math.max(MIN_FONT_LEVEL, Math.min(MAX_FONT_LEVEL, state.fontLevel));
+  for (let lvl = MIN_FONT_LEVEL; lvl <= MAX_FONT_LEVEL; lvl++) {
     stage.classList.remove(`text-level-${lvl}`);
   }
-  stage.classList.add(`text-level-${STATIC_FONT_LEVEL}`);
+  stage.classList.add(`text-level-${state.fontLevel}`);
 
   const translationColor = getHarmonizedTranslationColor(state.themeColor, state.fontColor);
   document.documentElement.style.setProperty("--reader-bg-color", state.themeColor);
@@ -1411,18 +1419,27 @@ function applyReaderPrefs(shouldRepaginate = false) {
     stage.classList.remove("dark-theme");
   }
 
+  const levelLabel = state.fontLevel > 0 ? `+${state.fontLevel}` : `${state.fontLevel}`;
   document.querySelectorAll(".btn-font-reset").forEach((btn) => {
-    btn.textContent = "-5";
-    btn.disabled = true;
+    btn.textContent = levelLabel;
+    btn.disabled = false;
   });
   const mobileBadge = document.getElementById("mobile-font-level-badge");
   if (mobileBadge) {
-    mobileBadge.textContent = "Statis (-5)";
+    mobileBadge.textContent = `Level ${levelLabel}`;
   }
 
-  document.querySelectorAll(".btn-font-dec, .btn-font-inc").forEach((btn) => {
-    btn.disabled = true;
-    btn.classList.add("opacity-40", "cursor-not-allowed");
+  document.querySelectorAll(".btn-font-dec").forEach((btn) => {
+    const isMin = state.fontLevel <= MIN_FONT_LEVEL;
+    btn.disabled = isMin;
+    btn.classList.toggle("opacity-40", isMin);
+    btn.classList.toggle("cursor-not-allowed", isMin);
+  });
+  document.querySelectorAll(".btn-font-inc").forEach((btn) => {
+    const isMax = state.fontLevel >= MAX_FONT_LEVEL;
+    btn.disabled = isMax;
+    btn.classList.toggle("opacity-40", isMax);
+    btn.classList.toggle("cursor-not-allowed", isMax);
   });
 
   document.querySelectorAll(".theme-swatch-btn").forEach((btn) => {
@@ -1859,6 +1876,17 @@ function initEventListeners() {
     btn.addEventListener("click", () => {
       if (state.activeBook) openShareModal(state.activeBook.id);
     });
+  });
+
+  // Tombol Pengaturan Ukuran Huruf (tanpa mengubah halaman)
+  document.querySelectorAll(".btn-font-dec").forEach((btn) => {
+    btn.addEventListener("click", () => changeFontLevel(-1));
+  });
+  document.querySelectorAll(".btn-font-inc").forEach((btn) => {
+    btn.addEventListener("click", () => changeFontLevel(1));
+  });
+  document.querySelectorAll(".btn-font-reset").forEach((btn) => {
+    btn.addEventListener("click", resetFontLevel);
   });
 
   document.getElementById("progress-track").addEventListener("click", (e) => {
