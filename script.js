@@ -11,7 +11,8 @@ const STORAGE_KEYS = {
   PROGRESS: "pustaka_digital_progress_v2",
   BOOKMARKS: "pustaka_digital_bookmarks_v2",
   PREFS: "pustaka_digital_prefs_v2",
-  ACCESS_CODE: "pustaka_digital_access_code_v2"
+  ACCESS_CODE: "pustaka_digital_access_code_v2",
+  CATALOG_CACHE: "pustaka_digital_catalog_cache_v2"
 };
 
 const COVER_THEME_NAMES = [
@@ -57,6 +58,7 @@ const state = {
   gearMenuOpen: false,
 
   activeBook: null,
+  bookContentCache: {},
   pages: [],
   chapters: [],
   currentSpread: 0,
@@ -150,6 +152,27 @@ function savePersistedState() {
   } catch (e) {
     console.warn("Gagal menyimpan localStorage:", e);
   }
+}
+
+function saveCatalogCache(url, books) {
+  try {
+    localStorage.setItem(
+      STORAGE_KEYS.CATALOG_CACHE,
+      JSON.stringify({ url: url, books: books, savedAt: Date.now() })
+    );
+  } catch (e) {}
+}
+
+function loadCatalogCache(url) {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEYS.CATALOG_CACHE);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw);
+    if (parsed && parsed.url === url && Array.isArray(parsed.books)) {
+      return parsed.books;
+    }
+  } catch (e) {}
+  return null;
 }
 
 let toastTimer = null;
@@ -259,11 +282,13 @@ function enrichBlocksWithTranslations(blocks) {
 }
 
 function normalizeRemoteBook(raw, idx) {
-  const rawBlocks = Array.isArray(raw.blocks) && raw.blocks.length > 0
-    ? raw.blocks
-    : parsePlainTextToBlocks(raw.isi || raw.content || raw.ringkasan || "");
-
-  const blocks = enrichBlocksWithTranslations(rawBlocks);
+  const hasBlocks = Array.isArray(raw.blocks) && raw.blocks.length > 0;
+  const cachedBlocks = state.bookContentCache[String(raw.id || "")];
+  const blocks = hasBlocks
+    ? enrichBlocksWithTranslations(raw.blocks)
+    : Array.isArray(cachedBlocks) && cachedBlocks.length > 0
+    ? cachedBlocks
+    : null;
 
   return {
     id: String(raw.id || `doc-${idx + 1}`),
@@ -275,7 +300,8 @@ function normalizeRemoteBook(raw, idx) {
     ringkasan: String(raw.ringkasan || raw.summary || raw.subjudul || ""),
     warna_sampul: String(raw.warna_sampul || COVER_THEME_NAMES[idx % COVER_THEME_NAMES.length]),
     status: String(raw.status || "Publish"),
-    blocks: blocks
+    blocks: blocks,
+    contentLoaded: Boolean(blocks)
   };
 }
 
@@ -390,7 +416,7 @@ async function verifyAccessCodeAndUnlock(enteredCode) {
   }
 }
 
-async function loadBooksCatalog(forceToast = false) {
+async function loadBooksCatalog(forceSync = false) {
   const loadingEl = document.getElementById("catalog-loading");
   const gridEl = document.getElementById("catalog-grid");
   const errBanner = document.getElementById("catalog-error-banner");
@@ -409,19 +435,38 @@ async function loadBooksCatalog(forceToast = false) {
     renderCatalog();
     setupState.classList.remove("hidden");
     emptyEl.classList.add("hidden");
-    if (forceToast) {
+    if (forceSync) {
       showToast("Silakan masukkan URL Web App Google Apps Script terlebih dahulu.");
     }
     return;
   }
 
   setupState.classList.add("hidden");
-  loadingEl.classList.remove("hidden");
-  gridEl.classList.add("hidden");
+
+  // Tampilkan cache katalog seketika agar tidak menunggu lama (Stale-While-Revalidate)
+  const cachedBooks = !forceSync ? loadCatalogCache(state.gasUrl) : null;
+  if (cachedBooks && cachedBooks.length > 0) {
+    state.books = cachedBooks.map((item, idx) => normalizeRemoteBook(item, idx));
+    state.isRemoteData = true;
+    updateDataSourceBadge();
+    renderCatalog();
+    handleInitialDeepLink();
+    loadingEl.classList.add("hidden");
+    gridEl.classList.remove("hidden");
+  } else {
+    loadingEl.classList.remove("hidden");
+    gridEl.classList.add("hidden");
+  }
+
   if (syncIcon) syncIcon.classList.add("animate-spin");
+  if (forceSync) {
+    state.bookContentCache = {};
+  }
 
   try {
-    const res = await fetch(state.gasUrl, { method: "GET" });
+    const actionParam = forceSync ? "sync" : "catalog";
+    const fetchUrl = `${state.gasUrl}${state.gasUrl.includes("?") ? "&" : "?"}action=${actionParam}`;
+    const res = await fetch(fetchUrl, { method: "GET" });
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
     const data = await res.json();
 
@@ -439,11 +484,12 @@ async function loadBooksCatalog(forceToast = false) {
 
     state.books = published;
     state.isRemoteData = true;
+    saveCatalogCache(state.gasUrl, rawList.filter((item) => String(item.status || "Publish").trim().toLowerCase() === "publish"));
     updateDataSourceBadge();
     renderCatalog();
     handleInitialDeepLink();
 
-    if (forceToast) {
+    if (forceSync) {
       showToast(
         published.length > 0
           ? `Berhasil memuat ${published.length} buku dari Google Sheets + Docs.`
@@ -452,13 +498,15 @@ async function loadBooksCatalog(forceToast = false) {
     }
   } catch (err) {
     console.error("Error fetch GAS:", err);
-    state.books = [];
-    state.isRemoteData = false;
-    updateDataSourceBadge();
-    errDetail.textContent = `Detail: ${err.message}. Pastikan deployment Apps Script disetel ke "Anyone".`;
-    errBanner.classList.remove("hidden");
-    renderCatalog();
-    if (forceToast) showToast("Gagal terhubung ke Google Sheets + Docs.");
+    if (!cachedBooks || cachedBooks.length === 0) {
+      state.books = [];
+      state.isRemoteData = false;
+      updateDataSourceBadge();
+      errDetail.textContent = `Detail: ${err.message}. Pastikan deployment Apps Script disetel ke "Anyone".`;
+      errBanner.classList.remove("hidden");
+      renderCatalog();
+    }
+    if (forceSync) showToast("Gagal terhubung ke Google Sheets + Docs.");
   } finally {
     loadingEl.classList.add("hidden");
     gridEl.classList.remove("hidden");
@@ -743,7 +791,7 @@ function getCurrentAnchorBlockIndex() {
 }
 
 function repaginatePreservingPosition() {
-  if (!state.activeBook) return;
+  if (!state.activeBook || !Array.isArray(state.activeBook.blocks)) return;
   const anchorBlockIdx = getCurrentAnchorBlockIndex();
   const paginated = paginateBookBlocks(state.activeBook);
   state.pages = paginated.pages;
@@ -762,18 +810,29 @@ function repaginatePreservingPosition() {
   }
 }
 
-function openBookInReader(bookId) {
+function renderBookLoadingState(book) {
+  const stage = document.getElementById("book-stage");
+  if (!stage) return;
+  const coverClass = getCoverThemeClass(book.warna_sampul);
+  stage.innerHTML = `
+    <div class="max-w-md mx-auto">
+      <div class="${coverClass} text-[#FAF6EE] rounded-r-3xl rounded-l-lg p-5 sm:p-7 book-shadow border-2 border-[#C5A059]/65 reader-page-box flex flex-col items-center justify-center text-center gap-4">
+        <div class="w-10 h-10 border-4 border-[#E2C78E]/30 border-t-[#E2C78E] rounded-full animate-spin"></div>
+        <div class="space-y-1 px-2">
+          <p class="font-serif-display text-lg font-bold text-[#FAF6EE] line-clamp-2">${escapeHtml(book.judul)}</p>
+          <p class="text-xs text-[#E2C78E]/90">Memuat isi dokumen...</p>
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+async function openBookInReader(bookId) {
   const book = state.books.find((b) => b.id === bookId);
   if (!book) return;
 
   state.activeBook = book;
   state.fullscreenZoom = 1.0;
-  const paginated = paginateBookBlocks(book);
-  state.pages = paginated.pages;
-  state.chapters = paginated.chapters;
-
-  const saved = state.progressMap[book.id];
-  state.currentSpread = saved && typeof saved.spread === "number" ? saved.spread : 0;
 
   syncBookUrlParam(book.id);
 
@@ -788,6 +847,51 @@ function openBookInReader(bookId) {
 
   applyReaderPrefs(false);
   applyFullscreenZoom();
+
+  // Muat isi buku per judul (on-demand) jika belum ada di memori
+  if (!Array.isArray(book.blocks)) {
+    const cached = state.bookContentCache[book.id];
+    if (Array.isArray(cached) && cached.length > 0) {
+      book.blocks = cached;
+      book.contentLoaded = true;
+    } else if (state.gasUrl) {
+      renderBookLoadingState(book);
+      try {
+        const bookUrl = `${state.gasUrl}${state.gasUrl.includes("?") ? "&" : "?"}action=book&id=${encodeURIComponent(book.id)}`;
+        const res = await fetch(bookUrl, { method: "GET" });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const data = await res.json();
+
+        // Pastikan pengguna belum berpindah ke buku lain
+        if (!state.activeBook || state.activeBook.id !== book.id) return;
+
+        if (data && Array.isArray(data.blocks) && data.blocks.length > 0) {
+          const enriched = enrichBlocksWithTranslations(data.blocks);
+          book.blocks = enriched;
+          book.contentLoaded = true;
+          state.bookContentCache[book.id] = enriched;
+        } else {
+          book.blocks = parsePlainTextToBlocks(book.ringkasan || data.error || "Naskah belum memiliki isi paragraf.");
+          book.contentLoaded = true;
+        }
+      } catch (err) {
+        if (!state.activeBook || state.activeBook.id !== book.id) return;
+        console.error("Gagal memuat isi buku:", err);
+        book.blocks = parsePlainTextToBlocks(book.ringkasan || "Gagal memuat isi dokumen dari server.");
+        showToast("Gagal memuat isi dokumen. Menampilkan ringkasan.");
+      }
+    } else {
+      book.blocks = parsePlainTextToBlocks(book.ringkasan || "");
+    }
+  }
+
+  const paginated = paginateBookBlocks(book);
+  state.pages = paginated.pages;
+  state.chapters = paginated.chapters;
+
+  const saved = state.progressMap[book.id];
+  state.currentSpread = saved && typeof saved.spread === "number" ? saved.spread : 0;
+
   renderTocDrawer();
   renderBookSpread("none");
 }
@@ -1837,6 +1941,7 @@ function initEventListeners() {
     state.gasUrl = "";
     try {
       localStorage.removeItem(STORAGE_KEYS.GAS_URL);
+      localStorage.removeItem(STORAGE_KEYS.CATALOG_CACHE);
     } catch (e) {}
     document.getElementById("input-gas-url").value = "";
     closeGasModal();
